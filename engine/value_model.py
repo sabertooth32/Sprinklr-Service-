@@ -207,6 +207,7 @@ def compute(dossier, defaults=None):
             "assisted_contacts": assisted_total,
             "cost_to_serve": cost_today,
             "agents_fte": agents,
+            "agents_implied": assisted_total / per_agent,  # what the contact volume alone implies. The validator bounds agents_fte by it
             "agents_remaining": agents_remaining,
             "levers": levers,
             "total": total,
@@ -222,6 +223,7 @@ def compute(dossier, defaults=None):
     out["currency"] = CURRENCY
     out["currency_note"] = CURRENCY_NOTE
     out["override_problems"] = problems
+    out["contacts_per_agent_per_year"] = per_agent
     out["agent_cost_country"] = country if country_known else "default"
     out["unit_costs_benchmark"] = benchmark
     out["unit_cost_factor"] = factor

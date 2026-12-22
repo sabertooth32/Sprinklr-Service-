@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Mutation tests for the code gates in engine/validate.py, and end-to-end checks of digest.py and merge_parts.py.
+It also runs tests/test_digest.py and tests/test_pages.py, so this one command runs every test.
 
 Usage: python3 tests/test_gates.py
 Exit 0 = every test passed. Exit 1 = at least one failed. No pytest needed.
@@ -318,6 +319,56 @@ must_fail("a versus-Sprinklr verdict with a made-up source", comparison_with_bad
 must_fail("an unknown capability in pitch_what", unknown_pitch_capability, "unknown Sprinklr capability")
 
 
+# ------------------------------------------------------------------ round 2: decision windows rest on a stated source
+def stated_window(d):
+    return next(i for i in d["incumbents"] if (i.get("decision_window") or {}).get("basis") == "stated_term")
+
+
+def support_window(d):
+    return next(i for i in d["incumbents"] if (i.get("decision_window") or {}).get("basis") == "vendor_end_of_support")
+
+
+def window_arithmetic(text):
+    return lambda d: stated_window(d)["decision_window"].__setitem__("arithmetic", text)
+
+
+def window_cites(row_of, refs):
+    return lambda d: row_of(d)["decision_window"].__setitem__("evidence", refs(d))
+
+
+def usual_term_in_the_source(d):
+    ref = stated_window(d)["decision_window"]["evidence"][0]
+    evidence(d, id=ref)["claim"] += " Contracts of this kind usually run for three years."
+
+
+def confirmed_row_with_no_scorecard_fields(d):
+    row = incumbent(d, status="confirmed")
+    for key in gates.SCORECARD_FIELDS:
+        row.pop(key, None)
+
+
+def retrieved_in_the_future(d):
+    evidence(d, how_checked="page")["retrieved_on"] = "2099-01-01"
+
+
+COMPANY_FACT = next(e["id"] for e in SAMPLE["evidence"] if e.get("category") == "strategy" and e.get("prospect_safe"))
+must_fail("a window from a typical term", window_arithmetic("Signed 2025-03. Typical three-year term, so ends 2028-Q1."), "assumes a term ('Typical'")
+must_fail("a window from a standard term", window_arithmetic("Signed 2025-03. Standard three-year term. Ends 2028-Q1."), "assumes a term")
+must_fail("a window from what most contracts do", window_arithmetic("Signed 2025-03. Most contracts run three years."), "assumes a term")
+must_fail("a window from an industry norm", window_arithmetic("Signed 2025-03. The industry norm is three years."), "assumes a term")
+must_fail("a window whose source only says what is usual", usual_term_in_the_source, "assumes a term ('usually' in evidence")
+must_fail("a window that cites a record about something else", window_cites(stated_window, lambda d: [COMPANY_FACT]), "which does not name")
+must_fail("a window that cites a record that does not exist", window_cites(stated_window, lambda d: ["R9-99"]), "unknown evidence id R9-99")
+must_fail("a stated-term window whose source states no term",
+          window_cites(stated_window, lambda d: [r for r in stated_window(d)["evidence"] if r not in stated_window(d)["decision_window"]["evidence"]][:1]),
+          "no cited source states a term")
+must_fail("an end-of-support window whose source gives no such date", window_cites(support_window, lambda d: support_window(d)["since"]["evidence"]),
+          "no cited source gives an end-of-support date")
+must_fail("a confirmed row stripped of its scorecard fields, beside scored rows", confirmed_row_with_no_scorecard_fields,
+          "needs evidence grade A, not none")
+must_fail("a retrieved_on date in the future", retrieved_in_the_future, "retrieved_on 2099-01-01")
+
+
 # ------------------------------------------------------------------ names and timing words (spec B2)
 def short_vendor_name_in_outreach(d):
     row = incumbent(d, vendor="VoxCore CX")
@@ -386,6 +437,140 @@ must_fail("'end-of-support' in the prospect view", end_of_support_in_prospect_vi
 must_pass("the brand's own in-house assistant in the prospect view", in_house_product_in_prospect_view)
 
 
+# ------------------------------------------------------------------ round 2: every form of a timing word
+def say(text):
+    """A change that adds one sentence to the first email."""
+    return lambda d: first_email(d).__setitem__("body", first_email(d)["body"] + " " + text)
+
+
+for word, label in (("renew", "renewal"), ("renews", "renewal"), ("renewing", "renewal"), ("up for renewal", "renewal"),
+                    ("expiry", "expires"), ("expiring", "expires"), ("term ends", "term ends"), ("end of contract", "end of contract"),
+                    ("contract is ending", "contract end"), ("contract\nend", "contract end"), ("contract\u00a0end", "contract end"),
+                    ("end   of support", "end of support"), ("end\u2013of\u2013life", "end of life")):
+    must_fail(f"timing word {word!r} in outreach", say(f"We hear the {word} date is close."), f"says '{label}'")
+must_pass("'renewable' is not a timing word", say("Your renewable energy plan is public."))
+must_pass("'a renewed focus' is not a timing word", say("Your plan shows a renewed focus on service."))
+must_fail("'renewed' about a contract in outreach", say("We saw you renewed last spring."), "says 'renewal'")
+
+
+# ------------------------------------------------------------------ round 2: in-house means the vendor field says so
+def in_house_status_on_a_named_vendor(d):
+    row = incumbent(d, vendor="VoxCore CX")
+    row["status"] = "in-house"
+    say(f"We know you run {row['vendor']} today.")(d)
+
+
+def in_house_status_only(d):
+    incumbent(d, vendor="VoxCore CX")["status"] = "in-house"
+
+
+def in_house_vendor_in_capitals(d):
+    incumbent(d, vendor="In-house")["vendor"] = "IN-HOUSE"
+    in_house_product_in_prospect_view(d)
+
+
+def in_house_status_without_the_vendor_word(d):
+    row = incumbent(d, vendor="In-house")
+    row["vendor"], row["product"] = "Not public", "Madeup Helper"
+
+
+must_fail("status in-house on a named vendor, named in outreach", in_house_status_on_a_named_vendor, "names incumbent 'VoxCore CX'")
+must_pass("status in-house on a named vendor warns", in_house_status_only, warn="status 'in-house' but the vendor is 'VoxCore CX'")
+must_pass("vendor 'IN-HOUSE' in capitals is still in-house", in_house_vendor_in_capitals)
+must_fail("status in-house with another vendor word: the product must be in the evidence", in_house_status_without_the_vendor_word,
+          "'Madeup Helper' is not named in the claim or quote")
+
+
+# ------------------------------------------------------------------ round 2: every word of a contact name
+def family_name_first(d):
+    old = d["contacts"][0]["name"]
+    d["contacts"][0]["name"] = "Tan Wei Ming"
+    for seq in d["outreach"]["sequences"]:
+        seq["for_contacts"] = ["Tan Wei Ming" if x == old else x for x in seq["for_contacts"]]
+    say("Mr Tan said this last month.")(d)
+
+
+def greet(name):
+    def change(d):
+        st = first_email(d)
+        assert st["body"].startswith("Hi {{first_name}},")
+        st["body"] = st["body"].replace("Hi {{first_name}},", f"Hi {name},", 1)
+    return change
+
+
+def everyday_first_name(d):
+    old = d["contacts"][0]["name"]
+    new = "May " + old.split(" ", 1)[1]
+    d["contacts"][0]["name"] = new
+    for seq in d["outreach"]["sequences"]:
+        seq["for_contacts"] = [new if x == old else x for x in seq["for_contacts"]]
+    say("May I share the view?")(d)
+
+
+FIRST, DOUBLE = SAMPLE["contacts"][0]["name"].split()  # the sample's first contact has a double surname
+HALF_ONE, HALF_TWO = DOUBLE.split("-")
+OTHER_FIRST = SAMPLE["contacts"][1]["name"].split()[0]
+must_fail("a family name written first", family_name_first, "names a contact (Tan)")
+must_fail("the first half of a double surname", say(f"Ms {HALF_ONE} said this last month."), f"names a contact ({HALF_ONE})")
+must_fail("the second half of a double surname", say(f"Ms {HALF_TWO} said this last month."), f"names a contact ({HALF_TWO})")
+must_fail("a first name in the body of a message", say(f"{FIRST} said this last month."), f"names a contact ({FIRST})")
+must_pass("a first name in the greeting of a message to that person", greet(FIRST))
+must_fail("another contact's first name in the greeting", greet(OTHER_FIRST), f"names a contact ({OTHER_FIRST})")
+must_pass("a name that is also an everyday word warns", everyday_first_name, warn="may name a contact ('May'")
+
+
+def surname_shared_with_the_account(d):
+    brand = d["meta"]["account"].split()[0]  # a family firm: a director carries the firm's name
+    old = d["contacts"][0]["name"]
+    new = f"{old.split()[0]} {brand}"
+    d["contacts"][0]["name"] = new
+    for seq in d["outreach"]["sequences"]:
+        seq["for_contacts"] = [new if x == old else x for x in seq["for_contacts"]]
+
+
+must_pass("a surname that is also the account's name warns", surname_shared_with_the_account, warn="is also part of the account's name")
+
+
+# ------------------------------------------------------------------ round 2: ratings, review counts, index scores, value numbers
+RATING = SAMPLE["voice_of_customer"]["ratings"][0]  # the first public rating in the sample
+INDEX = gates.indexes(SAMPLE)["experience"]
+BASE_VALUE = value_model.compute(SAMPLE)["scenarios"]["base"]["total"]
+LEVER = value_model.sig2(value_model.compute(SAMPLE)["scenarios"]["base"]["levers"]["quality_automation"])
+
+
+def rating_in_prospect_view(d):
+    d["prospect_view"]["strengths"][0]["text"] += f" The app is rated {RATING['rating']}."
+
+
+def rating_in_subject(d):
+    first_email(d)["subject"] = "Your app has 4.5 stars"
+
+
+def rating_in_opener(d):
+    d["contacts"][0]["opener"] = f"Your app holds {RATING['rating']} on the main store. May I share our view?"
+
+
+must_fail("a rating and a review count in outreach", say(f"The app holds a {RATING['rating']} rating from {RATING['review_count']:,} ratings."),
+          "quotes a rating or a review count")
+must_fail("the bare rating number in outreach", say(f"Customers score the app {RATING['rating']} on the main store."), "quotes a rating")
+must_fail("a review count written short", say(f"More than {RATING['review_count'] // 1000}K people have rated the app."), "quotes a review count")
+must_fail("stars in an email subject", rating_in_subject, "quotes a star rating")
+must_fail("'out of 5' in outreach", say("Customers give the app four out of 5."), "quotes a score out of 5")
+must_fail("the index score in outreach", say(f"Your service sits at {INDEX} on our experience index."), "quotes an index score")
+must_fail("the index score at the end of a sentence", say(f"On experience, Northstar scores {INDEX}."), "quotes an index score")
+must_fail("the index score out of 100", say(f"We place the journey at {INDEX} out of 100."), "quotes an index score")
+must_fail("a value number in outreach", say(f"We see {value_model.money(BASE_VALUE)} a year in the visible levers."), "quotes a value number")
+must_fail("a value number with no currency sign", say(f"We see {value_model.sig2(BASE_VALUE) / 1e6:g} million a year in the visible levers."),
+          "quotes a value number")
+must_fail("a rating in the prospect view", rating_in_prospect_view, "prospect_view: quotes a rating")
+must_fail("a rating in a contact opener", rating_in_opener, "quotes a rating")
+must_pass("a rating said in words", say("The app is well rated."))
+must_pass("a count of customers that equals a value lever", say(f"The pilot has {int(LEVER):,} customers."))
+must_pass("the index number used as a plain count", say(f"We read {INDEX} public posts."))
+must_pass("a year before the word review", say("Your 2026 review of complaint handling is public."))
+must_pass("the rating number followed by a unit", say(f"You serve {RATING['rating']} million customers."))
+
+
 # ------------------------------------------------------------------ ICP, people, references, value model
 def hard_stop_missing(d):
     d["icp"]["hard_stops"] = [h for h in d["icp"]["hard_stops"] if "B2B" not in h["stop"]]
@@ -437,6 +622,54 @@ must_fail("a unit cost ten times the benchmark", ten_times_unit_cost, "3 times t
 must_pass("a sane, typed override", sane_override)
 
 
+# ------------------------------------------------------------------ round 2: hard stops one by one, agent count, named AI
+def hard_stops_in_one_row(d):
+    d["icp"]["hard_stops"] = [{"stop": "B2B, under 100 agents, competitor signed, sanctions, open opportunity: none apply",
+                               "triggered": False, "note": "All clear."}]
+
+
+def two_hard_stops_share_a_row(d):
+    rows = d["icp"]["hard_stops"]
+    rows[0]["stop"] = "Fewer than 100 service agents, or pure B2B"
+    rows[1]["stop"] = "Not a hard stop at all"
+
+
+def agents(times):
+    def change(d):
+        implied = value_model.compute(d)["scenarios"]
+        d["business_case"]["agents_fte"].update({s: round(implied[s]["agents_implied"] * times) for s in value_model.SCENARIOS})
+    return change
+
+
+def no_agent_estimate(d):
+    d["business_case"]["agents_fte"] = None
+
+
+def named_ai_in_no_inventory(d):
+    for ch in d["channels"]:
+        for a in ch.get("ai_inventory") or []:
+            if a["kind"] == "customer_facing":
+                a["name"] = "Unnamed web assistant"
+
+
+must_fail("all five hard stops answered in one row", hard_stops_in_one_row, "hard stop not listed in a row of its own")
+must_fail("two hard stops share one row", two_hard_stops_share_a_row, "hard stop not listed in a row of its own: 'Pure B2B")
+must_fail("agents_fte at 27 times what the volume implies", agents(27), "Above 10 times fails")
+must_pass("agents_fte at 5 times what the volume implies warns", agents(5), warn="Above 3 times needs a reason")
+must_pass("agents_fte at twice what the volume implies", agents(2))
+must_pass("no agent estimate at all", no_agent_estimate)
+must_pass("an AI named on the scorecard but in no inventory warns", named_ai_in_no_inventory, warn="sit in no channel's ai_inventory")
+
+
+def no_agents_warning_on_honest_counts():
+    d = copy.deepcopy(SAMPLE)
+    agents(2)(d)
+    return not any("agents_fte" in w for w in gates.validate(d)[1]) and not any("ai_inventory" in w for w in gates.validate(SAMPLE)[1])
+
+
+check("no agent-count or AI-inventory warning on honest content", no_agents_warning_on_honest_counts)
+
+
 # ------------------------------------------------------------------ schema failures say why, in a few words
 def schema_error(change):
     d = copy.deepcopy(SAMPLE)
@@ -463,6 +696,36 @@ def wrong_question_id():
 check("schema: too few questions prints the count, not the list", nine_questions)
 check("schema: a missing versus-Sprinklr row names the criterion", missing_criterion)
 check("schema: a wrong question id prints every allowed id", wrong_question_id)
+
+
+def repeated_criterion():
+    errors = schema_error(lambda d: d["incumbents"][0]["vs_sprinklr"][1].update({"criterion": "one_desk"}))
+    return len(errors) == 1 and "List each of the seven criteria once" in errors[0] and len(errors[0]) < 260
+
+
+def bad_quarter():
+    errors = schema_error(lambda d: stated_window(d)["decision_window"].update({"from": "2027-09"}))
+    return len(errors) == 1 and "Write a quarter, like 2027-Q3" in errors[0] and "has no dates" not in errors[0]
+
+
+def six_path_steps():
+    def change(d):
+        steps = d["journey"]["paths"][0]["steps"]
+        while len(steps) < 6:
+            steps.append(dict(steps[0], n=len(steps) + 1))
+    errors = schema_error(change)
+    return len(errors) == 1 and "at most 5 allowed" in errors[0] and "at most five steps" in errors[0]
+
+
+def thirteen_do_not_say_lines():
+    errors = schema_error(lambda d: d["do_not_say"].extend(["One more line."] * (13 - len(d["do_not_say"]))))
+    return len(errors) == 1 and "has 13 rows, at most 12 allowed" in errors[0]
+
+
+check("schema: a repeated versus-Sprinklr criterion says list each once", repeated_criterion)
+check("schema: a bad quarter on a dated window says write a quarter", bad_quarter)
+check("schema: a paper path of six steps is refused", six_path_steps)
+check("schema: thirteen do-not-say lines are refused", thirteen_do_not_say_lines)
 
 
 # ------------------------------------------------------------------ older dossiers: warn, do not fail
@@ -792,6 +1055,32 @@ def checkpoint_round_trip():
                 and "skipped 2" in restored.stdout)
 
 
+def validator_command_line_never_shows_a_traceback():
+    """A missing path, a folder, bad UTF-8 and bad JSON: one plain line each, exit 1."""
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        (folder / "not-utf8.json").write_bytes(b"\xff\xfe{}")
+        (folder / "cut-short.json").write_text('{"meta": ')
+        (folder / "a-list.json").write_text("[1]")
+        runs = {name: run_engine("validate.py", target) for name, target in (
+            ("missing", folder / "nowhere" / "dossier.json"), ("folder", folder), ("not UTF-8", folder / "not-utf8.json"),
+            ("not JSON", folder / "cut-short.json"), ("not an object", folder / "a-list.json"))}
+        wrong = [name for name, r in runs.items()
+                 if r.returncode != 1 or "Traceback" in r.stdout + r.stderr or "FAIL" not in r.stdout + r.stderr
+                 or (name != "not an object" and len((r.stdout + r.stderr).strip().splitlines()) != 1)]
+        if wrong:
+            raise RuntimeError("; ".join(f"{name}: exit {runs[name].returncode}: {(runs[name].stdout + runs[name].stderr)[-160:]}" for name in wrong))
+        return ("no such file" in runs["missing"].stdout and "it is a folder" in runs["folder"].stdout
+                and "not UTF-8" in runs["not UTF-8"].stdout and "not valid JSON" in runs["not JSON"].stdout)
+
+
+def value_model_shows_the_implied_agents():
+    res = value_model.compute(SAMPLE)
+    base = res["scenarios"]["base"]
+    return (res["contacts_per_agent_per_year"] == value_model.load_defaults()["contacts_per_agent_per_year"]["value"]
+            and abs(base["agents_implied"] - base["assisted_contacts"] / res["contacts_per_agent_per_year"]) < 1e-9)
+
+
 def build_no_pdf(dossier):
     """Render the pages of a dossier in a scratch folder, without the PDF step. Returns (exit code, output, out folder files, report)."""
     import os
@@ -853,7 +1142,247 @@ check("digest: verdicts, how_checked, tool findings, people blocks and stats", d
 check("digest: exits non-zero on an empty folder or a bad run date", digest_fails_loudly)
 check("merge: digest records only, live-test notes kept, blocked ids stop it", merge_end_to_end)
 check("checkpoint: saves text files, restores them, never writes outside the folder", checkpoint_round_trip)
+check("validate.py command line: one plain line for a path it cannot read", validator_command_line_never_shows_a_traceback)
+check("value model: the agent count the volume implies is in the result", value_model_shows_the_implied_agents)
 
-failed = results.count(False)
-print(f"\n{len(results) - failed} of {len(results)} tests passed")
+# ------------------------------------------------------------------ round two, second review: holes on both sides
+def email_says(text):
+    return lambda d: first_email(d).__setitem__("body", first_email(d)["body"] + " " + text)
+
+
+for said in ("We hear the support ends date is close.", "We know your contract runs out in 2027.", "We hear your agreement ends in 2027.",
+             "The platform goes out of support in 2027.", "We hear the licence ends soon.", "Let us talk before the end of your current contract.",
+             "We hear your subscription lapses in May.", "Your support plan expires in May."):
+    must_fail(f"timing words in a message: '{said}'", email_says(said), "Contract timing is internal")
+for said in ("Card renewal takes two calls today.", "A customer with an expired card is sent to the phone.",
+             "Customers renewing a policy wait on hold.", "Passport expiry reminders arrive by text.",
+             "At the end of the term deposit, customers get a text.", "It is a 5 minute read.", "You invest in renewable energy.",
+             "We saw a renewed focus on service.", "Phone support ends at 8pm on weekdays."):
+    must_pass(f"a customer's own product or an everyday phrase is not contract timing: '{said}'", email_says(said))
+check("the timing message says how to reword a line about a customer's card or policy",
+      lambda: "replacement card" in gates.TIMING_HELP and "extend a policy" in gates.TIMING_HELP)
+
+
+def rating_in_the_sample():
+    return next(f"{gates._as_number(r['rating']):g}" for r in SAMPLE["voice_of_customer"]["ratings"]
+                if gates._as_number(r.get("rating")) and gates._as_number(r["rating"]) != int(gates._as_number(r["rating"])))
+
+
+RATING = rating_in_the_sample()
+must_pass("a percentage equal to a rating is not a rating", email_says(f"Complaints rose {RATING}% last year."))
+must_pass("a percentage with a space before the sign is not a rating", email_says(f"About {RATING} % of calls drop."))
+must_fail("the rating itself still fails", email_says(f"Your app sits at {RATING} in the store."), "quotes a rating")
+
+
+def contact_named(name, text, where="email"):
+    def change(d):
+        d["contacts"][-1]["name"] = name
+        if where == "email":
+            first_email(d)["body"] += "\n" + text  # on a line of its own, after the sign-off
+        else:
+            d["prospect_view"]["observations"][0]["text"] += " " + text
+    return change
+
+
+must_pass("a contact 'Hong Li' and the words 'Hong Kong'", contact_named("Hong Li", "We compared this with banks in Hong Kong."), warn="may name a contact")
+must_pass("a contact 'An Do' and a sentence that opens 'Do you'", contact_named("An Do", "Do you see the same?"), warn="opens a sentence")
+must_pass("a contact 'Tran Thi My' and 'My team'", contact_named("Tran Thi My", "My team read the public pages."), warn="opens a sentence")
+must_pass("a contact 'Christian Lim' and 'Christian holidays'", contact_named("Christian Lim", "Waits rise over the Christian holidays."),
+          warn="may name a contact")
+must_pass("a contact 'Selanta Tan' and the market Selanta, which is in meta.region",
+          contact_named("Selanta Tan", "Waits are longer in Selanta."), warn="also in the account's region")
+must_fail("the surname of that contact still fails", contact_named("Hong Li", "Li told us the plan."), "names a contact (Li)")
+must_fail("a first name that is no place, used as a person, still fails", contact_named("Zofia Li", "Zofia told us the plan."), "names a contact (Zofia)")
+must_fail("a two-letter surname in the middle of a sentence still fails", contact_named("An Do", "We heard from Do about this."), "names a contact (Do)")
+
+
+def opener_names_another_contact(d):
+    other = d["contacts"][0]["name"].split()[0]
+    d["contacts"][1]["opener"] = f"{other} told us you own chat."
+
+
+def opener_uses_own_name(d):
+    first = d["contacts"][1]["name"].split()[0]
+    d["contacts"][1]["opener"] = f"{first}, we looked at the journey your customers see today."
+
+
+must_fail("an opener that names another contact", opener_names_another_contact, "names another contact")
+must_pass("an opener may use the name of the person it is said to", opener_uses_own_name)
+
+
+def ask_line(row_filter, text):
+    return lambda d: next(i for i in d["incumbents"] if row_filter(i)).__setitem__("ask_line", text)
+
+
+def ask_only(i):
+    return i.get("say_rule") == "ask_only" and gates.incumbent_names(i)
+
+
+def objection_says(text):
+    return lambda d: d["objections"][0].__setitem__("response", text)
+
+
+ASK_ONLY_TOOL = gates.incumbent_names(next(i for i in SAMPLE["incumbents"] if ask_only(i)))[0]
+MAY_NAME_ROW = next(i for i in SAMPLE["incumbents"] if i.get("say_rule") == "may_name" and not gates._is_in_house(i))
+MAY_NAME_TOOL = gates.incumbent_names(MAY_NAME_ROW)[0]
+must_fail("an ask_line that names the tool of an ask_only row", ask_line(ask_only, f"How is {ASK_ONLY_TOOL} working for you today?"),
+          "this row's say_rule is 'ask_only'")
+must_fail("an ask_line that says renewal", ask_line(ask_only, "What are your plans at renewal?"), "ask_line: says 'renewal'")
+must_fail("an ask_line that names a contact", ask_line(ask_only, f"Does {SAMPLE['contacts'][0]['name']} own this tool?"), "ask_line: names a contact")
+must_pass("an ask_line may name the tool of its own may_name row",
+          ask_line(lambda i: i is not None and i.get("layer") == MAY_NAME_ROW["layer"], f"How many screens sit beside {MAY_NAME_TOOL} today?"))
+must_fail("an objection response that names an ask_only tool", objection_says(f"Keep {ASK_ONLY_TOOL}. We sit beside it."), "objection 1 response: names incumbent")
+must_fail("an objection response that states contract timing", objection_says("Then we talk when the contract ends in 2028."),
+          "objection 1 response: says 'contract end'")
+must_fail("an objection response that names a contact", objection_says(f"{SAMPLE['contacts'][0]['name']} said the same."), "objection 1 response: names a contact")
+
+
+def window_source(row_of, basis, claim, grade=None):
+    def change(d):
+        row = row_of(d)
+        d["evidence"].append({"id": "R3-90", "claim": claim, "quote": "", "evidence_type": "third_party", "source_url": "https://news.example.org/x",
+                              "source_title": "FICTIONAL notice", "source_date": "2026-06", "confidence": "medium", "verdict": "confirmed",
+                              "how_checked": "page", "via": "page", "category": "technology", "prospect_safe": False})
+        row["decision_window"] = {"basis": basis, "from": "2027-Q1", "to": "2027-Q2", "confidence": "low",
+                                  "arithmetic": "Signed 2024-06. Three-year term stated. Ends 2027-Q2.", "evidence": ["R3-90"]}
+        if grade:
+            row["evidence_grade"] = grade
+    return change
+
+
+def telephony(d):
+    return incumbent(d, vendor="VoxCore CX")
+
+
+def candidate_only_row(d):
+    return next(i for i in d["incumbents"] if i.get("candidate_vendor") and i.get("evidence_grade") == "C")
+
+
+CANDIDATE = gates._clean_name(candidate_only_row(SAMPLE)["candidate_vendor"])
+for claim in ("Northstar has used VoxCore CX for six years.", "VoxCore CX cut waits in the last 12 months.",
+              "Northstar moved to VoxCore CX from 2019 to 2021.", "Northstar signed VoxCore CX in 2024."):
+    must_fail(f"a stated-term window whose source says only '{claim}'", window_source(telephony, "stated_term", claim), "no cited source states a term")
+for claim in ("Northstar signed a five-year contract with VoxCore CX in June 2022.", "The VoxCore CX agreement runs until March 2028.",
+              "Northstar extended its VoxCore CX agreement for a further three years.", "The contract with VoxCore CX was signed for 60 months."):
+    must_pass(f"a stated-term window whose source says '{claim}'", window_source(telephony, "stated_term", claim))
+for claim in ("The VoxCore CX support team won an award in 2025.", "VoxCore CX has a maintenance window on 3 May 2026."):
+    must_fail(f"an end-of-support window whose source says only '{claim}'", window_source(telephony, "vendor_end_of_support", claim),
+              "no cited source gives an end-of-support date")
+for claim in ("VoxCore CX On-Premise reaches end of support in June 2027.", "VoxCore CX will retire the on-premise platform in 2027.",
+              "Support for VoxCore CX On-Premise ends on 30 June 2027."):
+    must_pass(f"an end-of-support window whose source says '{claim}'", window_source(telephony, "vendor_end_of_support", claim))
+must_fail("a stated-term window on a grade C row with only a candidate name",
+          window_source(candidate_only_row, "stated_term", f"{CANDIDATE} signed a five-year contract with a bank in 2022."),
+          "a dated decision window needs evidence grade A or B, not C")
+for words in ("Signed 2025-03. Customary three-year term, so ends 2028-Q1.", "Signed 2025-03. Probably a three-year deal, so ends 2028-Q1.",
+              "Signed 2025-03. We estimate three years, so ends 2028-Q1.", "Signed 2025-03. Likely 3 years. Ends 2028-Q1.",
+              "Signed 2025-03. Three to five years is common. Ends 2028-Q1.", "Signed 2025-03. Normal term three years.",
+              "Signed 2025-03. Default term of 36 months.", "Guess."):
+    must_fail(f"a window whose arithmetic says '{words}'", window_arithmetic(words), "assumes a term")
+must_pass("'review likely from' in the arithmetic is not an assumed term",
+          window_arithmetic("Extended 2025-03. Three-year term stated, to March 2028. Review likely from 2027-Q1."))
+
+
+def since_in_the_future(d):
+    incumbent(d, vendor="VoxCore CX")["since"]["date"] = "2031-06"
+
+
+def last_seen_in_the_future(d):
+    incumbent(d, vendor="VoxCore CX")["last_seen"] = "2040-01"
+
+
+must_fail("a tool in use since a date after the run", since_in_the_future, "since.date 2031-06 is after the run date")
+must_fail("a tool last seen after the run", last_seen_in_the_future, "last_seen 2040-01 is after the run date")
+
+
+def grade_a_on_unchecked_evidence(d):
+    row = incumbent(d, vendor=MAY_NAME_ROW["vendor"])
+    assert row["evidence_grade"] == "A"
+    for ref in set(row["evidence"]) | set((row.get("since") or {}).get("evidence") or []):
+        e = evidence(d, id=ref)
+        e["verdict"], e["how_checked"], e["prospect_safe"] = "unverified", "summary", False
+
+
+def grade_a_possible_row_on_unchecked_evidence(d):
+    grade_a_on_unchecked_evidence(d)
+    row = incumbent(d, vendor=MAY_NAME_ROW["vendor"])
+    row["status"], row["say_rule"] = "likely", "ask_only"
+    if (row.get("decision_window") or {}).get("basis") != "unknown":
+        row["decision_window"] = {"basis": "unknown", "from": None, "to": None, "confidence": "low", "arithmetic": "", "evidence": []}
+    row["ask_line"] = "How many screens does an agent open to close one case?"
+
+
+must_fail("grade A with no confirmed source, on a row that may be named", grade_a_on_unchecked_evidence,
+          "grade A needs one dated, confirmed, fresh source. Use grade C, 'possible' and 'ask_only'")
+check("grade A with no confirmed source, on an ask-only row, still warns", lambda: any(
+    "grade A but no dated, confirmed source" in w for w in gates.validate(
+        (lambda d: (grade_a_possible_row_on_unchecked_evidence(d), d)[1])(copy.deepcopy(SAMPLE)))[1]))
+
+
+def volume_without_basis(d):
+    ch = next(c for c in d["channels"] if isinstance(c.get("volume"), dict))
+    ch["volume"].pop("basis")
+
+
+def agents_without_basis(d):
+    d["business_case"]["agents_fte"] = {"low": 900, "base": 1000, "high": 1100}
+
+
+def schema_errors(change):
+    d = copy.deepcopy(SAMPLE)
+    change(d)
+    return gates.validate(d)[0]
+
+
+must_fail("a channel volume with no basis gets a short reason", volume_without_basis, "volume: 'basis' is a required property. Give low, base, high and basis, or null")
+must_fail("an agent count with no basis gets a short reason", agents_without_basis, "agents_fte: 'basis' is a required property. Give low, base, high and basis, or null")
+check("neither message dumps the value", lambda: all(len(e) < 160 and "{" not in e for e in schema_errors(volume_without_basis) + schema_errors(agents_without_basis)))
+check("a volume of the wrong type says which type", lambda: any(
+    "volume: 'lots' must be of type" in e for e in schema_errors(lambda d: d["channels"][0].__setitem__("volume", "lots"))))
+
+for said in ("We see about 2 million dollars a year.", "We see $2 million a year.", "We see US$2 million a year.",
+             "We see 2.2 million US dollars a year.", "The gaps cost about two million dollars a year.", "That is worth 2 million a year.",
+             "The prize is SGD 3M."):
+    must_fail(f"money in a message, whole or in words: '{said}'", email_says(said), "a money figure")
+must_fail("money in an opener", lambda d: d["contacts"][0].__setitem__("opener", "We see $2 million a year in your service."), "a money figure")
+for said in ("Your team answers over four million calls a year.", "You serve 6.1 million customers in three markets.",
+             "We read 60 public replies from October.", "From 2027 you publish complaint handling times."):
+    must_pass(f"a count is not money: '{said}'", email_says(said))
+
+
+def two_observations_in_one_stage(d):
+    obs = d["prospect_view"]["observations"]
+    obs[1]["stage"] = obs[0]["stage"]
+
+
+must_fail("two observations in one journey stage", two_observations_in_one_stage, "The page has room for one per stage")
+
+
+def run_dated(when):
+    def change(d):
+        d["meta"]["run_date"] = when
+        d["meta"].pop("reverify_by", None)
+    return change
+
+
+must_fail("a run dated far in the future", run_dated("2099-06-30"), "is after today")
+must_fail("a run dated three days from now", run_dated((gates.date.today() + gates.timedelta(days=3)).isoformat()), "A run cannot be dated in the future")
+check("a run dated today is not refused for its date", lambda: not any(
+    "is after today" in e for e in schema_errors(run_dated(gates.date.today().isoformat()))))
+
+
+# tests/test_digest.py and tests/test_pages.py, when they are there, are part of this one command. Each run() returns (passed, total).
+more_passed = more_total = 0
+sys.path.insert(0, str(Path(__file__).parent))
+for other in ("test_digest", "test_pages"):
+    if (Path(__file__).parent / f"{other}.py").is_file():
+        try:
+            done, of = __import__(other).run()
+            more_passed, more_total = more_passed + done, more_total + of
+        except Exception as e:  # a crash there is one failed test here, never a silent pass
+            report(f"tests/{other}.py runs", False, f"crashed: {type(e).__name__}: {e}")
+
+failed = results.count(False) + (more_total - more_passed)
+total = len(results) + more_total
+print(f"\n{total - failed} of {total} tests passed")
 sys.exit(1 if failed else 0)

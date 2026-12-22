@@ -45,12 +45,20 @@ Grade a row by its best `usage`, `since` or `in_house` finding. Findings with `a
 | An in-house build | `vendor` is "In-house". `product` is the build's public name, as the source writes it |
 | `confidence` | high only with grade A and two agreeing sources. Grade C or D is always low |
 
+| Code checks grade A | Detail |
+|---|---|
+| What it needs | One cited finding with a date, that a validator later confirms, and that is not stale |
+| So you | Cite the dated finding itself in `evidence`. An undated source never carries grade A |
+| When it fails | A `confirmed` or `may_name` row with no such finding fails the pack. It drops to grade C, `possible`, `ask_only` |
+| "In-house" | Write it only when the brand built the tool itself. Status `in-house` beside a named vendor exempts nothing: code checks that name like any vendor's |
+
 ## 2. Since and last seen
 | Field | Rule |
 |---|---|
 | `since.date` | The earliest dated evidence of signing, go-live or use |
 | `since.kind` | `signed`, `went_live` or `first_seen`. Use `first_seen` when the source only shows the tool in use |
 | `last_seen` | The newest dated evidence that the tool is still in use |
+| Both dates | Never after the run date. A planned go-live is not a since date. Code fails a future date |
 | No dated evidence | Leave `since` and `last_seen` out of the row. Never write `null` or an empty string. Common on grade C or D rows from an undated technology list |
 
 The same holds for every optional field: `candidate_vendor`, `review_signal`, `since`, `last_seen`, `product`. When it does not apply, leave the key out. The schema refuses `null`. Only `decision_window.from` and `decision_window.to` may be `null`.
@@ -70,6 +78,16 @@ It is an estimated decision window. It is never a "contract end date". It is int
 - If a later source reports an extension, count from the extension.
 - With `basis: "unknown"`, write `arithmetic` as: "In use since at least <year>. End date unknown. Ask."
 - `decision_window.evidence` holds the `contract_term` or `end_of_support` finding ids. Empty when the basis is unknown.
+
+Code fails a dated window unless all of these hold. If one is missing, write `unknown`.
+
+| A dated window needs | Detail |
+|---|---|
+| Grade A or B on the row, and a named tool | Both bases. A tool we are not sure of has no window |
+| A cited finding that names the row's tool | Word for word, in its `claim` or `quote` |
+| For `stated_term`: the finding states the term or an end date of the deal | "a five-year contract", "agreement for three years", "runs until March 2028" |
+| For `vendor_end_of_support`: the finding states the end of support, with a year | "end of support", "support ends", "retire", "sunset" or "discontinue" |
+| No guessed term, in `arithmetic` or in the finding | Never "assumed", "typical", "usual", "standard term", "industry norm", "most contracts", "likely 3 years" |
 
 ## 4. Versus Sprinklr
 Write exactly these seven rows, in this order, for every scorecard row.
@@ -124,8 +142,8 @@ Write exactly these seven rows, in this order, for every scorecard row.
 |---|---|
 | `pitch_when` | Max 14 words. The moment to raise it: "When they mention the 2027 platform review" |
 | `pitch_what` | Capability ids from the facts file |
-| `ask_line` | The question the SDR asks. Max 22 words. Names the tool only when `say_rule` is `may_name` |
-| Words to avoid in `ask_line` | Never "contract end", "renewal", "end of support", "end of life" or "expires". Ask about plans and reviews instead |
+| `ask_line` | The question the SDR asks. Max 22 words. Names its own row's tool only when `say_rule` is `may_name`. No other tool. No person's name. No number |
+| Words to avoid in `ask_line` | No contract or support timing word, in any form: "contract end", "term ends", "renew", "renewal", "end of support", "end of life", "expiry", "expires". Code fails each. Ask about plans and reviews instead |
 | `so_what` | One line an SDR can act on. Max 18 words |
 
 ## Extra block

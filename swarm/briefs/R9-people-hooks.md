@@ -30,6 +30,7 @@
 - Copy `lusha_id`, `linkedin_url`, `location` and `career` from R2. Correct them only with a dated source.
 - Write one finding per role check and one finding per public statement. The people checker gives a verdict on each id.
 - A quote you saw only in a search summary is `via: search_summary`. Say so. The SDR must open the source before using it.
+- Never write `category: "ai"` on a person finding, even when the statement is about AI. Leave `category` out. A person finding ages on the 6-month people window, and code ignores the label.
 
 ## Extra block
 `people`: [{name, title, location, linkedin_url, lusha_id, role_check: "confirmed"|"unconfirmed"|"failed", role_check_source, role_finding_id, remit, career[], public_statements[{date, where, quote, url, finding_id}], care_about[], hook, opener, avoid[], best_channel, finding_ids[]}]

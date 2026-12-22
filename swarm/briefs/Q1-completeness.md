@@ -20,6 +20,22 @@ The template prints some words on every account: page titles, column headings, l
 4. Trace 15 facts to evidence. See "The 15-fact trace".
 5. Numbers agree everywhere: ICP score, indexes, volumes, value range, counts on the validation page.
 6. Layout: read every page. Flag cut-off text, overlaps, empty areas, unreadable tables.
+7. The writing rules that code also gates. See the table below. Flag each one you find under `fixes`.
+
+| Read | Flag when |
+|---|---|
+| The infographic, every message and every first line in the kit | A rating, a review count, an index or a value is written as a number. It must be in words |
+| The same, plus every ask line and every objection response | A contract or support timing word in any form: "renew", "renewal", "expires", "expiry", "contract end", "end of support" |
+| Every message | It names a contact other than the person it is sent to, or names that person outside the greeting line |
+| The infographic | Two observations sit in one journey stage. `framing` mentions scores while both score switches are `false` |
+| The incumbent scorecard | A dated decision window on a grade C or D row. A row that names a vendor but has status `in-house` |
+| The channel count | It is not written one way: "N service channels, plus the <row name>". The cover, the ICP reason and the channels page disagree |
+| The cover fact "Assisted contacts a year" | It differs from the value model's base total on the channels page |
+| Channel cards | A card prints "Not researched in this run": the channel has no `ai_inventory` key. It needs one, with `[]` when none was found |
+| Paper paths | A path has more than five steps, or a scenario has two paths. "No path traced in this run" is not a fault |
+| Do-not-say boxes | A box prints "+n more in the dossier": more than six lines on one side |
+| The validation page | A gate names an agent code in place of plain words. "G7 not run" is expected when you read: the editor adds the G7 row after you. Do not flag it |
+| The outreach kit | The first-lines table has no "When" column, or leaves out a contact a sequence names. A priority 2 or 3 contact shows "Day 1" |
 
 | Page | Printed only when the dossier has | If the section is missing |
 |---|---|---|

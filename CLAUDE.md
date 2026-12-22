@@ -13,7 +13,9 @@ This repo is a tool for Sprinklr Service SDRs in APJI. One account name in, one 
 | `framework/data/sprinklr-service-facts.json` | The only Sprinklr facts agents may use |
 | `.claude/skills/portal-runner/SKILL.md` | Runs requests from the SDR portal queue, unattended |
 | `engine/` | Schema, fact join (`digest.py`), code gates (`validate.py`), value model, templates, PDF renderer |
-| `tests/test_gates.py` | Breaks a copy of the sample on purpose. Every break must fail the gates |
+| `tests/test_gates.py` | Breaks a copy of the sample on purpose. Every break must fail the gates. Also runs the two files below |
+| `tests/test_digest.py` | Tests of the digest and the part merge |
+| `tests/test_pages.py` | Tests of the built pages and the layout gate |
 | `web/` | Portal page and clickable prototype |
 | `accounts/_sample/` | Fictional sample account, safe to commit |
 | `accounts/<slug>/` | Real account work. Git-ignored. Never commit. Source PDFs go in its `inputs/` folder |
@@ -24,7 +26,9 @@ This repo is a tool for Sprinklr Service SDRs in APJI. One account name in, one 
 python3 engine/validate.py accounts/<slug>/dossier.json    # code gates G5, G6
 python3 engine/build.py accounts/<slug>/dossier.json       # deletes old outputs, then HTML + PDF + outreach kit + out/build_report.json. Exit 2 = layout gate failed, no PDF
 python3 engine/digest.py accounts/<slug> --run-date YYYY-MM-DD   # joins findings to their check results
-python3 tests/test_gates.py                                # gate tests; run before committing engine changes
+python3 tests/test_gates.py                                # all tests (gate, digest, page); about 1 minute; needs Node + Playwright
+python3 tests/test_digest.py                               # digest and merge tests only
+python3 tests/test_pages.py                                # page tests only; layout tests are skipped without Node + Chromium
 python3 engine/checkpoint.py save accounts/<slug>          # one JSON file of the work folder; `restore` puts it back
 NO_BRAND_ASSETS=1 python3 engine/build.py accounts/_sample/dossier.json          # build the sample: no logo, no licensed fonts
 SHOTS=1 NO_BRAND_ASSETS=1 python3 engine/build.py accounts/_sample/dossier.json  # also writes page images to out/shots/

@@ -115,41 +115,43 @@ A full run ends with `pack_status`: `ready`, `built with gaps` or `needs attenti
 
 The workflow sets a model and an effort level for every agent. "Inherit" means the agent uses the model of the session that runs the workflow. Run that session on the top model.
 
+The table gives each agent's tier: strong, mid or small. The real model names are in the `MODEL` map in `.claude/workflows/account-radar.js`.
+
 | Agent | Model | Effort | Why |
 |---|---|---|---|
-| R1 Company and board | opus | high | Board numbers must be right |
-| R2 Buying centres | sonnet | medium | The connector does the lifting. V3 re-checks every name |
-| R3a, R3b, R3c Harvest | sonnet | medium | Search and extract, with capped query lists |
+| R1 Company and board | strong | high | Board numbers must be right |
+| R2 Buying centres | mid | medium | The connector does the lifting. V3 re-checks every name |
+| R3a, R3b, R3c Harvest | mid | medium | Search and extract, with capped query lists |
 | R3j Scorecard judge | inherit | high | Dating, the window and the comparison need judgement |
-| R4 Channels and volume | sonnet | medium | A roster and arithmetic |
-| R5 Voice of customer | opus | medium | Customer pain is the point of the pack |
-| C1 to C4 Channel agents | opus | medium | Channel depth is the first objective |
-| R6 Paper paths | sonnet | medium | It reads help content |
-| R7 AI governance and merge | opus | high | AI claims are an owner priority and embarrass most when wrong |
-| R8 Why now | sonnet | medium | Dated news extraction |
-| R9 People hooks | sonnet | medium | Search plus short copy. Covered by V3 |
-| V1 Fact check | sonnet | medium | Read and compare |
-| V2 Fact check: tools and AI | opus | high | It decides the scorecard |
-| V3 People check | opus | high | One wrong name is the costliest error |
-| V4 ICP judge | sonnet | medium | Rubric scoring, no search |
+| R4 Channels and volume | mid | medium | A roster and arithmetic |
+| R5 Voice of customer | strong | medium | Customer pain is the point of the pack |
+| C1 to C4 Channel agents | strong | medium | Channel depth is the first objective |
+| R6 Paper paths | mid | medium | It reads help content |
+| R7 AI governance and merge | strong | high | AI claims are an owner priority and embarrass most when wrong |
+| R8 Why now | mid | medium | Dated news extraction |
+| R9 People hooks | mid | medium | Search plus short copy. Covered by V3 |
+| V1 Fact check | mid | medium | Read and compare |
+| V2 Fact check: tools and AI | strong | high | It decides the scorecard |
+| V3 People check | strong | high | One wrong name is the costliest error |
+| V4 ICP judge | mid | medium | Rubric scoring, no search |
 | V5 Red team | inherit | high | Never cheaper. It protects the brand |
-| D1 Digest | haiku | low | It runs one command |
-| S1a Account and people | opus | high | Careful transfer, plus the board links |
+| D1 Digest | small | low | It runs one command |
+| S1a Account and people | strong | high | Careful transfer, plus the board links |
 | S1b Experience | inherit | high | It drives the scores, the cards and the scorecard |
 | S1c Commercial and content | inherit | high | It writes what the customer reads |
-| V6 Catch-up | sonnet | medium | A narrow list of records to open |
-| B1 Build | sonnet | low | Code does the work |
-| Q1 Completeness | sonnet | medium | A checklist and a trace |
-| Q2 Plain English | sonnet | low | A reading check |
+| V6 Catch-up | mid | medium | A narrow list of records to open |
+| B1 Build | mid | low | Code does the work |
+| Q1 Completeness | mid | medium | A checklist and a trace |
+| Q2 Plain English | mid | low | A reading check |
 | Q3 Prospect lens | inherit | high | The last adversarial read |
-| F1 Editor | opus | medium | Careful edits, no new facts |
+| F1 Editor | strong | medium | Careful edits, no new facts |
 
 ### How we chose
 
 | Kind of work | Model | Reason |
 |---|---|---|
-| Search and extract. Mechanical steps | Cheaper models: sonnet, or haiku for one command | The work is narrow. A later agent checks it |
-| People checks, the red team, scoring, and what the customer reads | The strongest models: opus, or the session model | One error here costs a conversation, or the brand's name |
+| Search and extract. Mechanical steps | Cheaper tiers: mid, or small for one command | The work is narrow. A later agent checks it |
+| People checks, the red team, scoring, and what the customer reads | The strong tier, or the session's own model | One error here costs a conversation, or the brand's name |
 
 - The model map lives in `.claude/workflows/account-radar.js`. The brief prints the models used on its validation page.
 - These choices are a starting point. They are not yet measured. Change one tier at a time, and compare the validators' verdicts on the same findings.

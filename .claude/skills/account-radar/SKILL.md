@@ -126,6 +126,16 @@ Also read `missing_agents`. If an agent is listed, say in the hand-over what the
 
 The build deletes old outputs first and writes `out/build_report.json`: `validation_passed`, `layout_passed`, `outputs`. A failed build leaves no PDF. It exits with code 2 on a layout failure. Trust that file over any agent's word.
 
+On bad input each command stops with one plain line and exit code 1. No dossier and no pack is written.
+
+| Command | The line | What you do |
+|---|---|---|
+| `engine/merge_parts.py` | Starts `merge:` or with a part's file name. It names the file and the field: a part that is not valid JSON, a section of the wrong shape, or a digest that was not run | Fix that part, or run `engine/digest.py` first. Merge again. No `dossier.json` was written |
+| `engine/validate.py` | `FAIL  cannot read <path>: ...` or `FAIL  dossier is not valid JSON` | Check the path. It must be the `dossier.json` file, not the folder. Nothing was checked |
+| `engine/build.py` | `Build refused: cannot read <path>: <reason>. Nothing was built.` | Check the path and build again. No `out/` folder was made |
+| `engine/build.py` | `Build refused: the dossier is not valid JSON`, `is not UTF-8 text` or `must be one JSON object` | Old outputs were deleted. `out/build_report.json` says `validation_passed: false`. Repair the dossier, or merge the parts again. Then build |
+| `engine/portal_summary.py` | `Refused: no dossier at <path>.` | Check the slug. Build first |
+
 Never edit templates to make one account fit. Shorten the dossier text.
 
 ## 4. Look before you hand over
@@ -150,6 +160,7 @@ The SDR's own tests are the only evidence a person saw first-hand. When they sha
 3. Update the matching channel scores, journey break points and prospect observations. Remove any point the test disproved.
 4. Rebuild and re-run the gates. Tell the SDR what changed.
 5. A later `engine/merge_parts.py` run keeps the `LT-n` records and puts each answer back on its channel question. It prints what else cited a live test. Put those back by hand: scores, break points, prospect observations.
+6. If that merge stops with one plain line, it wrote no dossier. Your live-test records are still in the old `dossier.json`. Fix the part and the field the line names, then merge again.
 
 ## 6. Hand over
 
@@ -169,6 +180,16 @@ Then give this summary, nothing longer:
 | Still to check | The top 3 open questions from the brief |
 | Re-verify by | The date on the cover |
 | Your next step | "Open the brief at 'Your play'. Do the five checks before you send." |
+
+The outreach kit lists first lines by contact, with a "When" column. Tell the SDR how to read it:
+
+| "When" says | Meaning |
+|---|---|
+| Day 1 | Start here. One priority-1 person per team |
+| N working days later | A colleague in the same team. Wait, so two people never get a note on the same day |
+| After a first reply, or in week two | A priority 2 contact |
+| Know the name. Do not contact cold | A priority 3 contact |
+| Not in a sequence | A priority-1 contact no sequence names |
 
 ## Guardrails
 

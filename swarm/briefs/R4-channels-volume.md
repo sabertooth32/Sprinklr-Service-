@@ -45,6 +45,7 @@ The roster is the list of channels the pack will cover. Max 12 rows.
 - Do not give a single number when confidence is low. Give a range.
 - Never size the two fixed rows. They are not sized channels.
 - Use the roster `id` as `channel_id` everywhere in your file.
+- Count channels one way, in every sentence: "N service channels, plus the <fixed row's name>". N leaves out the rows with `exclude_from_index: true`. With both fixed rows, name both after the count.
 
 ## Extra block
 `roster`: [{id, name, type, market, owner: "C1"|"C2"|"C3"|"C4", exclude_from_index: true|false}]

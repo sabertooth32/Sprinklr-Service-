@@ -16,7 +16,7 @@ The writers may have rewritten the parts since your last attempt. So you never s
 Save with `"status": "in_progress"` before step 3. Write `"status": "complete"` only after step 4.
 
 ## Step 1 — list what to check (no searching yet)
-Collect every evidence id cited anywhere inside the sections `prospect_view`, `contacts` and `outreach` of the parts. Keep the ids whose record has `how_checked` of `summary` or `not_checked`, or no `how_checked` at all. Run this from the repository root:
+Collect every evidence id cited anywhere inside the sections `prospect_view`, `contacts` and `outreach` of the parts. Keep the ids whose record has `how_checked` of `summary` or `not_checked`, or no `how_checked` at all. Keep every record that carries `"disputed": true` as well, whatever its `how_checked`. Run this from the repository root:
 
 ```
 python3 - "<work folder>" <<'EOF'
@@ -45,9 +45,10 @@ for i in sorted(cited):
     how = (r or {}).get("how_checked") or "not_checked"
     if r is None:
         print(f"{i} | NOT IN DIGEST | {','.join(sorted(cited[i]))}")
-    elif how in ("summary", "not_checked"):
+    elif how in ("summary", "not_checked") or r.get("disputed"):
         was = "WAS CORRECTED" if r.get("was_corrected") else "-"
-        print(f"{i} | {how} | {','.join(sorted(cited[i]))} | {was} | {r.get('source_url','')} | {r.get('claim','')}")
+        dis = "DISPUTED" if r.get("disputed") else "-"
+        print(f"{i} | {how} | {','.join(sorted(cited[i]))} | {was} | {dis} | {r.get('source_url','')} | {r.get('claim','')}")
 EOF
 ```
 
@@ -55,6 +56,7 @@ EOF
 |---|---|
 | An id with `summary` or `not_checked` | Check it in step 2 |
 | The same, marked `WAS CORRECTED` | The claim you see is already a validator's corrected wording. Check that wording. See rule 7 in step 2 |
+| A line marked `DISPUTED`, whatever its `how_checked` | One validator refuted it and a stronger check confirmed it. It stays internal until you write a row. Check it. See rule 9 in step 2 |
 | `NOT IN DIGEST` | Do not check it. Report it under `missing_ids` |
 | No lines | Nothing to check. Go to step 3 |
 
@@ -67,10 +69,11 @@ Order: ids cited in `prospect_view` first, then `outreach`, then `contacts`.
 2. **Else find a second source.** Search for the same fact on a different site. A copy of the same press release does not count. If you find one, the row is `confirmed`, `how_checked: "two_sources"`, with the address in `second_source_url`.
 3. **Numbers and dates: check blind.** Search with the question, not the claimed value. Compare afterwards.
 4. **Two tries.** Run two differently worded queries before you give up.
-5. If you only see the same summary again: `confirmed`, `how_checked: "summary"`. It stays internal.
+5. If you only see the same summary again: `confirmed`, `how_checked: "summary"`. It stays internal. Never on a `DISPUTED` line: write `unverified` there (rule 9). Any `confirmed` row settles a dispute.
 6. If nothing supports it: `unverified`. If a better source says otherwise: `refuted`, or `corrected` with the right claim.
-7. **A line marked `WAS CORRECTED`.** If the source supports the corrected wording, write `corrected`, not `confirmed`. Copy the record's `claim` into `corrected_claim`, word for word. `confirmed` would tell the code that the first, wrong claim was right.
-8. `corrected` always needs the full sentence in `corrected_claim`. Without it, code treats the row as `unverified`.
+7. **A line marked `WAS CORRECTED`.** If the source supports the corrected wording, write `confirmed`. Code keeps the corrected wording and the record stays `corrected`. The first wording never comes back, whatever you write. Write `corrected` only when the wording needs another fix.
+8. `corrected` always needs the full sentence in `corrected_claim`. Without it, code reads your row as `unverified`. On a `WAS CORRECTED` line the earlier corrected wording stays in the record.
+9. **A line marked `DISPUTED`.** Open the page yourself. It says what the claim says: `confirmed`, with `page` or `two_sources`. That settles it. It does not: `refuted`, and code drops the finding. You only see a summary: `unverified`. It stays internal.
 
 Write one row per id, in the shared format from `_common.md`:
 `{finding_ref, verdict: "confirmed"|"corrected"|"unverified"|"stale"|"refuted", how_checked: "page"|"two_sources"|"summary", second_source_url, corrected_claim, evidence_date, evidence_url, note}`
@@ -90,7 +93,10 @@ Run these three commands from the repository root, in this order. Use the run da
 | The failure says | You do |
 |---|---|
 | A prospect, contact or outreach item cites an id that is not prospect-safe | Remove that id from the item, in the part file that owns it. If the item then has no safe evidence, remove the item. Re-run commands 2 and 3 |
+| The merge prints `UNKNOWN evidence ids`, and the id is one you marked `refuted` | The digest dropped it. Remove that id from every item that cites it, in the same way. Re-run commands 2 and 3 |
 | Removing the item would leave too few items for the schema | Stop. Return `validator_passed: false` and say which section is short |
+| The merge stops with one line that starts `merge:` or with a part's file name | No dossier was written. The line names the file and the field. Do not fix it. Return `validator_passed: false` with that line |
+| The validator prints `FAIL  cannot read <path>` | The dossier is missing or damaged. Nothing was checked. Return `validator_passed: false` with that line |
 | Anything else | Do not fix it. Return `validator_passed: false` with the validator's last lines |
 
 - Removal only. Never reword a claim to keep it. Never add a fact. Never edit `dossier.json` or the digest by hand.

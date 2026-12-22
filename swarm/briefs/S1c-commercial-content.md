@@ -9,11 +9,12 @@
 - `entry_points`: exactly 3, from V4's ranked list, adjusted for V5's blocks. Each names a pain, a buying centre, a why-now, Sprinklr capabilities by id, and one `proof`.
 - `business_case`: country code for agent cost, agent estimate, 4 to 7 KPIs, assumptions, upside not counted. Never write a value number: the engine computes them from the channel volumes in part b. No vendor or product name in a KPI row.
 - `discovery_questions`: 6 to 10. Use the `ask_line` of scorecard rows marked `ask_only`, and the "Ask:" lines behind unanswered channel questions.
-- `do_not_say`: 3 to 12 lines, the most dangerous first. Lines about the account first, then lines about Sprinklr: the page prints six to a box. Take every V5 `block` an SDR could repeat by accident, the banned Sprinklr claims, and the live-test rule. Merge near-duplicates to stay within 12. Always add these three lines:
+- `do_not_say`: 3 to 12 lines, the most dangerous first. Lines about the account first, then lines about Sprinklr, at most six of each: the page prints six to a box, and a seventh prints only as "+1 more in the dossier". A line counts as about us when it names Sprinklr or an analyst firm, or says we, us or our. Take every V5 `block` an SDR could repeat by accident, the banned Sprinklr claims, and the live-test rule. Merge near-duplicates to stay within 12. Always add these three lines:
   - Never state or hint at a decision window.
   - Never name a tool on an `ask_only` or `never_raise` row.
   - Never quote a rating or a score to the prospect.
   - Never write a value number in a message. Only the infographic carries the range.
+- `objections[].response`: the SDR says it aloud, so code checks it like a message. No contact's name. No tool name. No contract or support timing word. Keep numbers out too: no money, no rating.
 - `open_questions` (max 12): points only a person can settle before sending. One short, actionable sentence each. Start with a verb: "Open...", "Read...", "Check...".
 - `glossary` (max 8): account-specific words a new SDR will not know, such as the regulator's name or the brand's product names. `{term, meaning}`, meaning max 8 words.
 
@@ -59,9 +60,11 @@ Every dated event still ahead of the run date: `{date, event, use}`.
 | The headline names one dated initiative | Check `snapshot.why_now_headline` in part a. It names one dated initiative the brand itself announced. Fix it in `parts/a.json` if it does not |
 | Nearest proof | When a message cites proof, use the entry point's `proof`. Say honestly where it is from |
 | Tool names | Name a tool only when its row in part b has `say_rule: "may_name"`. Otherwise use the row's `ask_line`, or say nothing |
-| Timing | Never mention a decision window, a term or an end date. Never write "contract end", "renewal", "end of support", "end of life" or "expires", or any other form of them: "renew", "expiry", "expiring", "term ends" |
-| Scores | Never quote a rating, a review count, a review score, an index or a value number. "The app is well rated" is fine. "4.6 from 212,000 ratings" is not |
-| Value | No value number in any message. The infographic may carry the low-to-base range, marked illustrative |
+| Timing | Never mention a decision window, a term or an end date. Never write "contract end", "renewal", "end of support", "end of life" or "expires", or any other form of them: "renew", "renews", "expiry", "expiring", "term ends", "out of support". Code now fails every form. Avoid "renew" and "expires" even about a customer's card or policy: write "replace a card" |
+| Scores | Never quote a rating, a review count, a review score, an index or a value number. Say it in words. "The app is well rated" is fine. "4.6 from 212,000 ratings" is not. Code fails the number, in a message, an opener or the prospect view |
+| Value | No value number and no money figure in any message. The infographic may carry the low-to-base range, marked illustrative |
+| Names | A message uses one name only: the person it is sent to, in the greeting line. `{{first_name}}` is safest. No other contact's name anywhere in a subject or body |
+| `for_contacts` | List every contact the sequence is sent to, spelled as in `contacts`. Code reads it to know whose name the greeting may use. The kit prints one send plan from it |
 | Colleagues | Two people in one team never get the same body on the same day. List `for_contacts` in send order: the best first contact of each team first. `START-HERE.md` tells the SDR to wait 3 working days before the next name in a team. The SDR also rewords the second paragraph |
 | Repeats | No sentence appears in two sequences. Write each voicemail and LinkedIn note fresh |
 | Evidence | A fact in a message must already sit in `prospect_view`, or in that contact's `hook` with its id in the contact's `evidence`. That is where its id is checked |
@@ -69,7 +72,8 @@ Every dated event still ahead of the run date: `{date, event, use}`.
 ## `prospect_view`
 - Use SAFE ids first. A pending record is allowed only as the guide says. V6 removes what it cannot confirm.
 - Strengths first. Observations are phrased as what a customer sees and as questions to test, never as verdicts. Opportunities are "what good looks like".
-- No people, no vendor or product name, no decision window, no rating, no score. Nothing copied from `board_agenda`, `voice_of_customer` or the scorecard.
+- No people, no vendor or product name, no decision window, no rating, no score. No number for a rating, a review count, an index or a value. Nothing copied from `board_agenda`, `voice_of_customer` or the scorecard.
+- One observation per journey stage. Code fails two in one stage. Merge them, or move one to another stage it touches.
 - `opportunities_title` and `opportunities_subtitle` (optional): a respectful page-two headline for this account.
 - `framing`: one or two sentences. Mention scores only when a score switch below is `true`. With both switches off the page shows no score, so write no sentence about scores.
 - `show_value_band`: always write it. `true` puts the low-to-base value range on the infographic, marked illustrative. Write `false` when the volume behind the business case is low confidence across the sized channels (rule 5 in `framework/04-value-model.md`).
@@ -87,7 +91,7 @@ When unsure, write `false`. The page then shows the scale without a number. Code
 ## `meta`
 | Field | What you write |
 |---|---|
-| `meta.validation.gates` | Four rows: `G1 Facts`, `G2 People`, `G3 ICP`, `G4 Red team`. Each has `gate`, `by`, `status` and a one-line `note`. `status` is `pass` or `pass_with_notes`. Use the numbers in `digest/stats.json`. In G1's note, say how many facts were checked on the page, by two sources, by summary only, and not checked |
+| `meta.validation.gates` | Four rows: `G1 Facts`, `G2 People`, `G3 ICP`, `G4 Red team`. Each has `gate`, `by`, `status` and a one-line `note`. `by` is plain words, never an agent code: "Fact-check agents", "People-check agent", "Fit-score judge", "Red-team agent". `status` is `pass` or `pass_with_notes`. Use the numbers in `digest/stats.json`. In G1's note, say how many facts were checked on the page, by two sources, by summary only, and not checked |
 | `meta.validation.limits` | 2 to 4 plain sentences on what this run could not do. Example: "No page could be opened, so every fact here is summary-level." |
 | `meta.models` | Your prompt has a line starting "MODELS USED IN THIS RUN". Copy that object exactly. No line? Leave `models` out |
 | `meta.connectors` | One row per connector the run tried: `{name, reachable}`. Read the `connectors` list in every file under `digest/blocks/`. `reachable` is `true` if any agent reached it |
@@ -101,6 +105,9 @@ Write each gate's true status. If a V5 `block` is still open, fix or delete that
 | Every customer-facing AI named in parts a, b or c sits in a channel's `ai_inventory` | Add a short entry in `parts/b.json`: `name`, `kind`, `evidence`, and one `unknowns` row |
 | No incumbent row says "Not public" while its evidence names a tool | Add `candidate_vendor: "Possibly X"` in `parts/b.json` |
 | No tool name, surname or timing word in `prospect_view`, `outreach` or `business_case.kpis` | Rewrite the sentence |
+| The same in every `incumbents[].ask_line` (in `parts/b.json`) and every `objections[].response` | Rewrite the line. An ask line may name its own row's tool when the row says `may_name` |
+| No rating, review count, index or value written as a number in `prospect_view`, `outreach` or a contact's `opener` | Say it in words |
+| The channel count reads the same everywhere: "N service channels, plus the <excluded row's name>" | Fix the odd one out, in the part that holds it |
 
 ## Then
 Run the code gates as the guide describes: merge, validate, fix, repeat. Leave only the FAILs the guide tells you to leave for V6.

@@ -6,17 +6,30 @@ _Built 2026-11-22 by Account Radar. Internal. Do the five pre-send checks first.
 
 ## First lines by contact
 
-| Contact | Role | Hook | Opener |
-|---|---|---|---|
-| Aiko Tanaka-Reyes, Group Head of Customer Service | economic buyer | New in role since July 2026, with published service standards to improve. | You took over service in July. We looked at the journey your customers see today. |
-| Mirela Vasquez-Chen, Head of Conversational AI | champion | Spoke in September 2026 and leads the Navi Plus pilot. | Your help article says Navi cannot connect a customer to a person. May I share our view? |
-| Tobias Nakamura-Singh, Chief Customer Officer | champion | Owns the customer journey that the 2028 plan moves to digital. | We looked at seven stages of your service journey from the outside. Three stand out. |
-| Kofi Lindqvist-Rao, Head of Contact Centre Technology | technical evaluator | Spoke for Northstar at a September 2026 service forum. | You run the platforms behind every channel. We looked at where customers feel the joins. |
-| Priyanka Halvorsen-Tan, Head of Contact Centre Operations | user leader | Runs both service hubs and was quoted on service in October 2026. | Your team answers over four million calls a year. We looked at what reaches them. |
+| Contact | Role | When | Hook | Opener |
+|---|---|---|---|---|
+| Aiko Tanaka-Reyes, Group Head of Customer Service | economic buyer | Day 1 | New in role since July 2026, with published service standards to improve. | You took over service in July. We looked at the journey your customers see today. |
+| Mirela Vasquez-Chen, Head of Conversational AI | champion | Day 1 | Spoke in September 2026 and leads the Navi Plus pilot. | Your help article says Navi cannot connect a customer to a person. May I share our view? |
+| Tobias Nakamura-Singh, Chief Customer Officer | champion | Day 1 | Owns the customer journey that the 2028 plan moves to digital. | We looked at seven stages of your service journey from the outside. Three stand out. |
+| Kofi Lindqvist-Rao, Head of Contact Centre Technology | technical evaluator | Day 1 | Spoke for Northstar at a September 2026 service forum. | You run the platforms behind every channel. We looked at where customers feel the joins. |
+| Priyanka Halvorsen-Tan, Head of Contact Centre Operations | user leader | 3 working days later | Runs both service hubs and was quoted on service in October 2026. | Your team answers over four million calls a year. We looked at what reaches them. |
+| Devan Okafor-Lim, Chief Digital Officer | economic buyer | After a first reply, or in week two | Sponsors the target to move 80% of service contacts to digital. | Your 2028 plan moves service to digital. We saw where digital hands back to the phone. |
+| Marisol Adeyemi-Sato, Head of Social Care and Digital Engagement | user leader | After a first reply, or in week two | Leads the social care team that replies in public 12 hours a day. | We read 60 public replies from October. May I share what we saw? |
+
+## Before you send
+
+- Message one person per team first.
+- Message the next person 3 working days later, with the second paragraph reworded.
+- Never the same message to several colleagues on one day.
+- Priority 2: only after a first reply, or in week two. Priority 3: do not contact cold.
+- No value number in any message. Only the infographic may carry the range.
 
 ## Sequence — Head of Customer Service
 
 For: Aiko Tanaka-Reyes, Priyanka Halvorsen-Tan
+
+- Message first: Aiko Tanaka-Reyes
+- 3 working days later, second paragraph reworded: Priyanka Halvorsen-Tan
 
 ### Day 1 · Email · Subject: Northstar's service journey, seen from outside
 
@@ -67,6 +80,9 @@ Is 20 minutes worth it? If not, tell me and I will close the file.
 
 For: Mirela Vasquez-Chen, Devan Okafor-Lim, Kofi Lindqvist-Rao
 
+- Message first: Mirela Vasquez-Chen, Kofi Lindqvist-Rao
+- After a first reply, or in week two: Devan Okafor-Lim
+
 ### Day 1 · Email · Subject: When a customer asks Navi for a person
 
 ```
@@ -116,6 +132,9 @@ Is it worth 20 minutes to compare notes? I can send the view first.
 
 For: Tobias Nakamura-Singh, Marisol Adeyemi-Sato
 
+- Message first: Tobias Nakamura-Singh
+- After a first reply, or in week two: Marisol Adeyemi-Sato
+
 ### Day 1 · Email · Subject: Seven stages of Northstar's service journey
 
 ```
@@ -123,7 +142,7 @@ Hi {{first_name}},
 
 We looked at Northstar's service journey the way a customer sees it, across seven stages.
 
-The app is a clear strength. It holds a 4.6 rating from 212,000 ratings.
+The app is a clear strength.
 
 The last stage is where we saw room. In a sample of 60 public posts, the median first reply took over four hours. Most replies moved the customer to a private message or the hotline.
 

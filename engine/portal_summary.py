@@ -17,6 +17,8 @@ import validate as gates  # noqa: E402
 
 def check_build(path):
     """Return a reason to refuse, or None when the build on disk matches the dossier."""
+    if not path.is_file():
+        return f"no dossier at {path}."
     report_path = path.parent / "out" / "build_report.json"
     if not report_path.is_file():
         return f"no build report at {report_path}. Run engine/build.py first."
@@ -44,14 +46,18 @@ def main():
     if problem:
         print(f"Refused: {problem}", file=sys.stderr)
         sys.exit(1)
-    d = json.loads(path.read_text())
+    try:
+        d = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:  # the build report matched, so this is rare: the file changed under us
+        print(f"Refused: the dossier cannot be read ({type(e).__name__}). Run engine/build.py again.", file=sys.stderr)
+        sys.exit(1)
     idx = gates.indexes(d)
     cov = build.coverage(d)
     early = any(ch.get("questions") for ch in d["channels"]) and gates.depth(d)["early_read"]
     e, a = idx["experience"], idx["ai"]
     p1 = [c for c in d["contacts"] if c["priority"] == 1]
     print(json.dumps({
-        "fit": f"Tier {d['icp']['tier']} · {round(d['icp']['total'])}",
+        "fit": f"Tier {d['icp']['tier']} · {build.score_text(d['icp']['total'])}",
         "experience": f"{e} · {gates.exp_level(e)[1]}" if e is not None and cov["exp_ok"] and not early else "Early read",
         "ai": f"{a} · {gates.ai_level(a)[1]}" if a is not None and cov["ai_ok"] and not early else "Early read",
         "contacts": f"{len(p1)} people",

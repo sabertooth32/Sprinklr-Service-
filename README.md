@@ -87,7 +87,7 @@ A new page appears only when research found something to put on it.
 | File | For | Rule |
 |---|---|---|
 | Prospect infographic | The prospect | No people, no vendor names, no guesses. A score appears only when the proof is strong enough |
-| Outreach kit | The SDR, to copy and paste | Drafts only. Nothing is ever sent for you |
+| Outreach kit | The SDR, to copy and paste | Drafts only. Nothing is ever sent for you. An opener table says who to contact and when |
 
 Open `sdr-brief.html` in a browser for the same brief with navigation and copy buttons.
 
@@ -135,7 +135,7 @@ Each mark says **ahead**, **level**, **behind** or **unknown**. The legend on th
 
 | You see | It means |
 |---|---|
-| A range, such as 2027-Q3 to 2028-Q1 | A public source gives a contract term, or the vendor gives an end-of-support date |
+| A range, such as 2027-Q3 to 2028-Q1 | A public source gives a contract term, or the vendor gives an end-of-support date. The tool is grade A or B |
 | "End date unknown. Ask." | No public date exists. We do not guess |
 
 It is an estimate. It is not a contract end date. **Never mention it to a prospect.**
@@ -228,6 +228,8 @@ The other rules: not a guess, not low confidence, recent, dated to the month, an
 | G7 Content QA | 3 reviewers, 1 editor and the layout check | Gaps, unclear words, clipped pages |
 | G8 Human | The SDR, 5 minutes | Anything that changed since the run |
 
+If no G7 result is recorded, the validation page prints "G7 not run".
+
 **ICP** means ideal customer profile: how well the company fits us. The **dossier** is the data file behind the pack.
 
 ## Two maturity indexes
@@ -260,9 +262,9 @@ A stronger model costs more. We pay for it only where a mistake would hurt.
 | Model level | Agents | Plain reason |
 |---|---|---|
 | **Top** (the model your session uses) | Scorecard judge · red team · experience writer · content writer · prospect-lens reader | Hard judgement, or words a customer may read |
-| **Strong** (Opus) | Company and board · voice of customer · four channel agents · AI review · tech fact check · people check · account writer · final editor | A wrong number or name is costly |
-| **Mid** (Sonnet) | Buying centres · three tool-research agents · channel list · customer paths · why now · people hooks · company fact check · fit judge · catch-up check · builder · two reviewers | Clear tasks that a later step checks |
-| **Small** (Haiku) | Digest | It runs one command |
+| **Strong** | Company and board · voice of customer · four channel agents · AI review · tech fact check · people check · account writer · final editor | A wrong number or name is costly |
+| **Mid** | Buying centres · three tool-research agents · channel list · customer paths · why now · people hooks · company fact check · fit judge · catch-up check · builder · two reviewers | Clear tasks that a later step checks |
+| **Small** | Digest | It runs one command |
 
 The full map is in `.claude/workflows/account-radar.js`. Each brief prints the models it used.
 
@@ -314,10 +316,11 @@ A missing connector never blocks a run. The brief lists which ones were reached.
 | Full run | `/account-radar <company>` in Claude Code or Cowork, opened on this repo |
 | Rebuild a pack | `python3 engine/build.py accounts/<slug>/dossier.json`. It deletes the old files first. A failed build leaves no PDF. `out/build_report.json` says what passed |
 | Check a dossier | `python3 engine/validate.py accounts/<slug>/dossier.json` |
-| Test the gates | `python3 tests/test_gates.py` |
+| Run every test | `python3 tests/test_gates.py`. Gate, digest and page tests, 323 in all. About one minute |
+| Run one set | `python3 tests/test_digest.py` (digest and merge) or `python3 tests/test_pages.py` (pages and layout) |
 | Try the sample | `NO_BRAND_ASSETS=1 python3 engine/build.py accounts/_sample/dossier.json` |
 
-Needs: Python 3 with `jinja2` and `jsonschema`, Node with Playwright and Chromium.
+Needs: Python 3 with `jinja2` and `jsonschema`, Node with Playwright and Chromium. Without Node and Chromium, the layout tests are skipped.
 
 ## Change it without code
 

@@ -20,6 +20,9 @@ Live-test notes survive a second merge. The SDR's own records (id LT-n, via sdr_
 dossier.json after the pack is built, so they are in no part and not in the digest. This script reads the last
 dossier.json first, keeps those records, and puts each live-test answer back on its channel question when the
 new part left that question unanswered. Anything else that cited a live test is listed, to be put back by hand.
+
+A part with the wrong shape stops the merge with one plain line that names the file and the field. No dossier is
+written from a part that could not be read: a half-merged dossier would look complete.
 """
 import json
 import sys
@@ -43,41 +46,76 @@ def deep_merge(base, new):
     return new
 
 
+def rows(value):
+    """The objects in a list. An empty list for anything else."""
+    return [r for r in value if isinstance(r, dict)] if isinstance(value, list) else []
+
+
+def texts(value):
+    """The texts in a list. An empty list for anything else."""
+    return [r for r in value if isinstance(r, str)] if isinstance(value, list) else []
+
+
+def read_json(path, what, hint=""):
+    """Read one JSON file, or stop with a plain line."""
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        sys.exit(f"merge: {what} is missing: {path}.{hint}")
+    except (OSError, ValueError, RecursionError) as e:
+        sys.exit(f"merge: {what} cannot be read: {path.name}: {e}.{hint}")
+
+
+def shape_problem(dossier):
+    """The first section whose shape would break the evidence walk, as a plain line. '' when all is well."""
+    if "incumbents" not in dossier:
+        return ""
+    incumbents = dossier["incumbents"]
+    if not isinstance(incumbents, list) or len(rows(incumbents)) != len(incumbents):
+        return "incumbents must be a list of objects"
+    for n, inc in enumerate(incumbents):
+        marks = inc.get("vs_sprinklr")
+        if marks is not None and (not isinstance(marks, list) or len(rows(marks)) != len(marks)):
+            return f"incumbents[{n}].vs_sprinklr must be a list of objects"
+        if any(not isinstance(m.get("source"), (str, type(None))) for m in marks or []):
+            return f"incumbents[{n}].vs_sprinklr: every source must be text"
+    return ""
+
+
 def last_live_tests(work):
     """The SDR's live-test records in the dossier of the last merge, and that dossier. ({}, {}) when there is none."""
     path = work / "dossier.json"
     if not path.is_file():
         return {}, {}
     try:
-        old = json.loads(path.read_text())
-    except json.JSONDecodeError:
+        old = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, RecursionError):
         print("merge: the last dossier.json is not valid JSON, so no live-test records could be carried over")
         return {}, {}
     if not isinstance(old, dict):
         return {}, {}
-    kept = {e["id"]: e for e in old.get("evidence") or []
-            if isinstance(e, dict) and LIVE_TEST_ID.match(str(e.get("id") or "")) and e.get("via") == "sdr_live_test"}
+    kept = {e["id"]: e for e in rows(old.get("evidence"))
+            if isinstance(e.get("id"), str) and LIVE_TEST_ID.match(e["id"]) and e.get("via") == "sdr_live_test"}
     return kept, old
 
 
 def restore_live_answers(dossier, old, live):
     """Put live-test answers back on channel questions the new parts left unanswered. Returns (restored, by_hand)."""
     restored, by_hand = [], []
-    new_q = {(ch.get("id"), q.get("id")): q for ch in dossier.get("channels") or [] if isinstance(ch, dict)
-             for q in ch.get("questions") or [] if isinstance(q, dict)}
-    for ch in old.get("channels") or []:
-        for q in (ch.get("questions") or []) if isinstance(ch, dict) else []:
-            refs = [r for r in q.get("evidence") or [] if r in live] if isinstance(q, dict) else []
+    new_q = {(str(ch.get("id")), str(q.get("id"))): q for ch in rows(dossier.get("channels")) for q in rows(ch.get("questions"))}
+    for ch in rows(old.get("channels")):
+        for q in rows(ch.get("questions")):
+            refs = [r for r in texts(q.get("evidence")) if r in live]
             if not refs:
                 continue
-            key = (ch.get("id"), q.get("id"))
+            key = (str(ch.get("id")), str(q.get("id")))
             now = new_q.get(key)
             if now is None:
                 by_hand.append(f"channel {key[0]} question {key[1]} ({', '.join(refs)}): the channel or question is gone")
-            elif all(r in (now.get("evidence") or []) for r in refs):
+            elif all(r in texts(now.get("evidence")) for r in refs):
                 continue
             elif not str(now.get("answer") or "").strip():
-                now.update({"answer": q.get("answer"), "basis": q.get("basis") or "observed", "evidence": list(q.get("evidence") or [])})
+                now.update({"answer": q.get("answer"), "basis": q.get("basis") or "observed", "evidence": texts(q.get("evidence"))})
                 restored.append(f"{key[0]}.{key[1]}")
             else:
                 by_hand.append(f"channel {key[0]} question {key[1]} ({', '.join(refs)}): the new part has its own answer")
@@ -94,33 +132,55 @@ def main():
         sys.exit(__doc__)
     work = Path(sys.argv[1])
     live, old_dossier = last_live_tests(work)
+    run_first = " Run engine/digest.py on this folder first."
     digest = {}
-    for line in (work / "digest" / "evidence.jsonl").read_text().splitlines():
+    try:
+        lines = (work / "digest" / "evidence.jsonl").read_text(encoding="utf-8").splitlines()
+    except (OSError, ValueError) as e:
+        sys.exit(f"merge: the evidence digest cannot be read: {e}.{run_first}")
+    for n, line in enumerate(lines, 1):
         if line.strip():
-            r = json.loads(line)
-            digest[r["id"]] = r
-    stats = json.loads((work / "digest" / "stats.json").read_text())
+            try:
+                r = json.loads(line)
+                digest[r["id"]] = r
+            except (ValueError, KeyError, TypeError):
+                sys.exit(f"merge: digest/evidence.jsonl line {n} is not an evidence record.{run_first}")
+    stats = read_json(work / "digest" / "stats.json", "the digest's stats.json", run_first)
+    counts = ("facts_checked", "confirmed", "corrected", "dropped", "people_checked", "people_removed")
+    if not isinstance(stats, dict) or any(k not in stats for k in counts):
+        sys.exit(f"merge: digest/stats.json does not hold the counts for the validation stamp.{run_first}")
     allowed = set(json.loads(SCHEMA.read_text())["properties"])
 
     dossier, extra, hold = {}, {}, set()
     parts = sorted((work / "parts").glob("*.json"))
     for p in parts:
-        part = json.loads(p.read_text())
+        part = read_json(p, "a part", " Fix the part, then run the merge again.")
         if not isinstance(part, dict):
             sys.exit(f"{p.name}: a part must be one JSON object of dossier sections.")
+        if not isinstance(part.get("meta"), (dict, type(None))):
+            sys.exit(f"{p.name}: meta must be an object.")
         run_hint = (part.get("meta") or {}).get("run_date") or stats.get("run_date") or "undated"
-        for r in part.pop("extra_evidence", None) or []:
+        extras = part.pop("extra_evidence", None) or []
+        if not isinstance(extras, list) or len(rows(extras)) != len(extras):
+            sys.exit(f"{p.name}: extra_evidence must be a list of evidence records.")
+        for r in extras:
+            if not isinstance(r.get("id"), str) or not r["id"].strip():
+                sys.exit(f"{p.name}: every extra_evidence record needs a text id, such as S-01.")
             if r.get("evidence_type") != "inferred" or not r.get("method"):
                 sys.exit(f"{p.name}: extra_evidence {r.get('id')} must be type 'inferred' with a 'method'. Facts come from the digest only.")
             if r.get("id") in digest:
                 sys.exit(f"{p.name}: extra_evidence {r.get('id')} reuses an id from the digest. Give estimates their own ids, such as S-01.")
-            if LIVE_TEST_ID.match(str(r.get("id") or "")):
+            if LIVE_TEST_ID.match(r["id"]):
                 sys.exit(f"{p.name}: extra_evidence {r.get('id')} uses a live-test id. LT-n is for the SDR's own tests only.")
             # An estimate of our own. No validator saw it, and it can never go to a prospect.
             extra[r["id"]] = {**r, "verdict": "not_checked", "how_checked": "not_checked",
                               "confidence": r.get("confidence") if r.get("confidence") in ("medium", "low") else "low",
                               "prospect_safe": False, "source_date": r.get("source_date") or run_hint}
-        hold.update(part.pop("not_prospect_safe", None) or [])
+        held = part.pop("not_prospect_safe", None) or []
+        held = [held] if isinstance(held, str) else held  # one id given as text is a list of one
+        if not isinstance(held, list) or len(texts(held)) != len(held):
+            sys.exit(f"{p.name}: not_prospect_safe must be a list of evidence ids. Nothing was merged, so no id it holds back can slip through.")
+        hold.update(held)
         if "evidence" in part:
             print(f"{p.name}: ignored its 'evidence' section. Records come from the digest only")
         stray = sorted(k for k in part if k not in allowed)
@@ -137,6 +197,9 @@ def main():
     live = {i: r for i, r in live.items() if i not in digest}
     restored, by_hand = restore_live_answers(dossier, old_dossier, live) if live else ([], [])
 
+    problem = shape_problem(dossier)
+    if problem:
+        sys.exit(f"merge: {problem}. Fix the part that wrote it, then run the merge again.")
     used, missing = [], []
     cited = used_evidence_ids({**dossier, "evidence": list(digest.values()) + list(extra.values()) + list(live.values())})
     for r in list(digest) + list(extra):  # digest order first, then our own estimates
@@ -153,21 +216,26 @@ def main():
         evidence.append(rec)
     dossier["evidence"] = evidence
 
-    meta = dossier.setdefault("meta", {})
+    if not isinstance(dossier.get("meta"), dict):
+        dossier["meta"] = {}
+    meta = dossier["meta"]
     if not meta.get("run_date") and stats.get("run_date"):
         meta["run_date"] = stats["run_date"]
-    v = meta.setdefault("validation", {})
+    if not isinstance(meta.get("validation"), (dict, type(None))):
+        sys.exit("merge: meta.validation must be an object. Fix the part that wrote it, then run the merge again.")
+    v = meta["validation"] = meta.get("validation") or {}
     v.update({"facts_checked": stats["facts_checked"], "confirmed": stats["confirmed"], "corrected": stats["corrected"],
               "dropped": stats["dropped"], "people_checked": stats["people_checked"], "people_removed": stats["people_removed"]})
     v.setdefault("gates", [])
     run = parse_date(meta.get("run_date"))
     if run:
-        meta["reverify_by"] = reverify_by(date(run[0], run[1], run[2]), dossier.get("upcoming_dates")).isoformat()
+        meta["reverify_by"] = reverify_by(date(run[0], run[1], run[2]), rows(dossier.get("upcoming_dates"))).isoformat()
 
-    (work / "dossier.json").write_text(json.dumps(dossier, ensure_ascii=False, indent=1))
+    (work / "dossier.json").write_text(json.dumps(dossier, ensure_ascii=False, indent=1), encoding="utf-8", errors="replace")
     how = {}
     for e in evidence:
-        how[e.get("how_checked", "not_checked")] = how.get(e.get("how_checked", "not_checked"), 0) + 1
+        label = str(e.get("how_checked") or "not_checked")
+        how[label] = how.get(label, 0) + 1
     print(f"merged {len(parts)} parts -> {work / 'dossier.json'}: "
           f"{len(evidence)} evidence records ({sum(1 for e in evidence if e.get('prospect_safe'))} prospect-safe; "
           + ", ".join(f"{n} {k}" for k, n in sorted(how.items())) + ")"

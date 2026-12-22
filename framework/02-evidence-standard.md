@@ -25,13 +25,13 @@ Every fact an agent reports is one record:
 
 | Field | Rule |
 |---|---|
-| `id` | `<PREFIX>-<number>`. PREFIX is the agent id before the first hyphen: `R4-07`, `R3a-12`, `C2-07`. Live-test evidence is `LT-<n>` |
+| `id` | `<PREFIX>-<number>`. PREFIX is the agent id before the first hyphen: `R4-07`, `R3a-12`, `C2-07`. Live-test evidence is `LT-<n>`. Only the SDR's own records carry it. No agent writes a finding with an `LT-` id: the digest skips it |
 | `via` | How the agent saw it. `page` only when the agent opened the page and read the words there |
-| `retrieved_on` | The day the agent saw it |
+| `retrieved_on` | The day the agent saw it. Never after today |
 | `source_date` | The day the source was published. Never the day we read it |
 | `source_url` | A full `http` address of the page behind the claim. Every fact needs one, except an `inferred` fact, which needs `method` instead |
 | `method` | For `inferred` facts: how we worked it out, or which connector record we read and when |
-| `category` | Optional. `ai` for a fact about an AI. `customer_voice` for a review or complaint. Code sets the category from the agent id otherwise |
+| `category` | Optional. `ai` for a fact about an AI. `customer_voice` for a review or complaint. Code sets the category from the agent id otherwise. Never `ai` on a finding about a person: a people or why-now finding (R2, R9, R8) keeps its own window |
 
 ### Connector records
 
@@ -76,6 +76,7 @@ A validator's verdict says whether the fact held. `how_checked` says how strong 
 
 - A second source counts only when its website differs from the first. A copy of the same press release does not count.
 - "Confirmed" alone is not enough. A fact can be `confirmed` and still be `summary`. Read both.
+- Only a validator's own page read gives `page`. The researcher's `via: page` never does. So more records wait as pending before the catch-up check (V6).
 
 ## Verdicts
 
@@ -90,7 +91,12 @@ A validator's verdict says whether the fact held. `how_checked` says how strong 
 
 A validator never rules on a finding it wrote itself. Code ignores such a row.
 
-When the catch-up checker (V6) re-checks a fact that was already corrected, it answers `corrected` again and repeats the corrected claim. A bare `confirmed` would bring the first, wrong wording back.
+| Case | What code does |
+|---|---|
+| V6 re-checks a fact that was already corrected, and answers `confirmed` | The corrected wording held. The record stays `corrected` |
+| The same, and V6 answers `corrected` with no corrected claim | The corrected wording stays. Code reads V6's row as `unverified`. The record stays internal |
+| Either way | The first wording never comes back |
+| One validator refuted a fact and a stronger check confirmed it | The record is disputed. It is internal until V6 settles it: `confirmed` on the page, or `refuted` |
 
 ## When a fact is prospect-safe
 
@@ -104,8 +110,17 @@ Code sets `prospect_safe`. A fact is prospect-safe only when **all** of these ho
 | 4 | Confidence is not low |
 | 5 | The source date gives at least the year and the month |
 | 6 | It is inside its freshness window |
-| 7 | The red team did not block it or mark it internal-only |
-| 8 | The people check did not remove the person it is about |
+| 7 | The red team did not block it or mark it internal-only. A severity that is not `block`, `fix` or `note` counts as `block` |
+| 8 | It does not name a person the people check removed |
+| 9 | It is not disputed |
+| 10 | The ICP judge did not mark it irrelevant |
+| 11 | It is about the account, not about a tool. A tool review or a vendor end-of-support notice never shows who uses the tool |
+| 12 | It has a full page address, and its date is not after the run date |
+
+| A finding and a removed person | What the digest does |
+|---|---|
+| The finding is about the person: V3 lists it under them, it is filed under them, or a people finding gives the full name | It leaves the digest |
+| Any other finding that names the person | It stays, internal only, with a `removed_person` note |
 
 ## Confidence
 
@@ -135,6 +150,8 @@ Code sets `prospect_safe`. A fact is prospect-safe only when **all** of these ho
 | Strategy, financials, volumes | 24 months. Use the latest annual report or results |
 
 Older than the window: keep it, mark `stale: true`, keep it out of prospect content.
+
+A finding's own `category` (`ai` or `customer_voice`) sets its window. It never does on a people or why-now finding (R2, R9, R8): that keeps its own, shorter window.
 
 ## Hard rules
 

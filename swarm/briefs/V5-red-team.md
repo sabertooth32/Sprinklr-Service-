@@ -37,6 +37,12 @@ You may tighten a say rule: `may_name` → `ask_only` → `never_raise`. You may
 For each issue: where it is, why it is a risk, and the fix (rewrite, downgrade to internal-only, or delete).
 Then list the 5 claims you consider safest and strongest for prospect-facing content, and the 5 that must never leave the building.
 
+| `severity` | Rule |
+|---|---|
+| The only words | `block`, `fix` or `note` |
+| Case and spaces | Do not matter. "blocker" is read as `block` |
+| Any other word, or no severity, on an issue that names a finding | Counts as `block`. The digest prints it |
+
 ## Extra block
 `issues`: [{finding_ref_or_field, risk_type, why, fix, severity: "block"|"fix"|"note"}]
 `say_rule_review`: [{layer, business_unit, say_rule_proposed, say_rule_yours: "may_name"|"ask_only"|"never_raise", ask_line_ok: true|false, ask_line_fix, why}]

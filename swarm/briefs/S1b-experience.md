@@ -25,6 +25,7 @@ One row per channel in R4's `roster`. Copy `id`, `name`, `type` and `market` exa
 | Topic | Rule |
 |---|---|
 | The two fixed rows | Always keep `help` and `complaints`. Set `exclude_from_index: true` and `volume: null` on both |
+| The channel count in any sentence | Write it one way: "N service channels, plus the <excluded row's name>". N counts only channels in the index, so never the rows with `exclude_from_index: true`. The same N as the cover fact "Service channels" |
 | A channel agent added a channel | See `roster_additions`. Add the row if you have room |
 | `type` | It drives the business case. A self-service assistant is `self_service`, not `chat` |
 | `volume` | `{low, base, high, basis, method}`, contacts a year. Use V1's `volume_review` where it disagrees with R4. Record each estimate as an `extra_evidence` record with its method, and cite it. Low confidence means a wide low to high range |
@@ -91,15 +92,16 @@ Fields per row: `layer`, `business_unit`, `vendor`, `product`, `status`, `confid
 | Never a bare "Not public" when a candidate exists | If a cited finding names a tool but the proof is grade C or D: `vendor: "Not public"`, `candidate_vendor: "Possibly X"`, `status: "possible"`, `say_rule: "ask_only"`. Say the signal in `so_what`: "Two job adverts, mid 2026. Ask, do not tell." |
 | The name must be in the evidence | `vendor` or `product` must appear word for word in the `claim` or `quote` of a cited record. If not, the row may not name it. Code fails the pack otherwise |
 | `status: "confirmed"` | Needs `evidence_grade: "A"` |
+| `evidence_grade: "A"` | Needs one cited record that is dated, `confirmed` or `corrected`, and not stale. Check the index. None? Write grade C, `status: "possible"`, `say_rule: "ask_only"`. Code fails a `confirmed` or `may_name` row otherwise |
 | `say_rule: "may_name"` | Needs grade A or B. V2 and V5 may tighten a say rule. You never loosen one |
-| In-house builds | `vendor: "In-house"`, `status: "in-house"`, `product` is the build's public name |
+| In-house builds | `vendor: "In-house"`, `status: "in-house"`, `product` is the build's public name. Use it only when the brand built the tool itself. Status `in-house` beside a named vendor exempts nothing: code checks that name like any vendor's |
 | `vs_sprinklr` | Exactly seven rows, in this order: `one_desk`, `ai_self_service`, `agent_assist`, `quality_analytics`, `social_messaging`, `ai_governance`, `speed_to_change`. A row with no `source` has `verdict: "unknown"` |
 | `review_signal` | Only on grade A or B rows, from a `tool_review` finding, with 50 or more reviews. It says how the tool fares. It never says who uses it. No such finding? Leave the key out |
-| `since`, `last_seen` | `{date, evidence[]}`, copied from R3j. No dated evidence? Leave both keys out. Never `null` |
+| `since`, `last_seen` | `since` is `{date, kind, evidence[]}`. `last_seen` is a date. Copy both from R3j. No dated evidence? Leave both keys out. Never `null`. Neither date may be after the run date |
 | `candidate_vendor`, `product` | Leave the key out when there is none. Never `null` or `""` |
 | `vs_sprinklr[].source` | A capability id from the facts file, an evidence id, or the text `analyst: <name, date>`. Nothing else. Proof points have no ids |
 | `pitch_what` | Capability ids from the facts file |
-| `ask_line` | Max 22 words. It names the tool only when `say_rule` is `may_name`. It never hints at contract timing |
+| `ask_line` | Max 22 words. The SDR says it aloud, so code checks it like a message. It names its own row's tool only when `say_rule` is `may_name`. No other tool. No contact's name. No number. No timing word in any form: "renew", "renewal", "expires", "expiry", "contract end", "term ends", "end of support", "end of life" |
 
 ### The estimated decision window
 It is an estimated decision window. It is never a "contract end date". It is internal only.
@@ -109,6 +111,16 @@ It is an estimated decision window. It is never a "contract end date". It is int
 | A cited source states a contract term or an end date | `basis: "stated_term"`, with `from`, `to`, `confidence`, `arithmetic` and the evidence ids |
 | A vendor end-of-support date applies, and the row is grade A or B | `basis: "vendor_end_of_support"`, the same fields |
 | Anything else | `basis: "unknown"`, `from: null`, `to: null`, `confidence: "low"`, `evidence: []`, and `arithmetic`: "In use since at least <year>. End date unknown. Ask." |
+
+| A dated window needs | Detail |
+|---|---|
+| Grade A or B on the row, and a named tool | A tool we are not sure of has no window. Use `unknown` |
+| A cited record that names the row's tool | Word for word, in its `claim` or `quote` |
+| For `stated_term`: the record states the term or an end date of the deal | "a five-year contract", "agreement for three years", "runs until March 2028" |
+| For `vendor_end_of_support`: the record states the end of support, with a year | "end of support", "support ends", "retire", "sunset" or "discontinue" |
+| No guessed term, in `arithmetic` or in the record | Never "assumed", "typical", "usual", "standard term", "industry norm", "most contracts", "likely 3 years" |
+
+Any of these missing? Write `basis: "unknown"`. Code fails the pack otherwise.
 
 - Quarters look like `"2027-Q3"`. Never assume a 3-year or 5-year term. No window from a start date alone.
 - Where V2's `window_yours` differs from R3j's, use V2's and keep the lower confidence.
@@ -131,11 +143,11 @@ Copy R5's `voice_of_customer` block: `themes`, `ratings`, `signals`, `strengths`
 ## `journey`
 - `scenarios`: the four needs R6 traced.
 - `stages`: exactly 7. A break point must rest on evidence that something happens, not on an empty search. Mark `prospect_safe: true` only when every evidence id is SAFE in the index. Include real bright spots.
-- `paths`: copy R6's paper paths. One per scenario, so four. They print as small step cards.
+- `paths`: copy R6's paper paths. One per scenario, so four. They print as small step cards. A scenario with no path prints "No path traced in this run".
 
 | Limit | Rule |
 |---|---|
-| Steps | Max 5 per path. Merge two small steps before you cut one |
+| Steps | Max 5 per path. Code fails a sixth. Merge two small steps before you cut one |
 | `what_customer_does` | Max 14 words |
 | `what_brand_asks` | Max 10 words |
 | A path with no step left | Leave the path out. Say so in `open_questions`: "No paper path for <scenario>: no public help content" |

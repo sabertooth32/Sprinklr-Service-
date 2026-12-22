@@ -17,9 +17,10 @@ A paper path is the route the brand's own help content sends a customer down. On
 
 | Limit | Why |
 |---|---|
-| Max 5 steps per path | The paths print as step cards in the brief. A long path fills a page by itself. Merge two small steps before you go over |
+| Max 5 steps per path | The paths print as step cards in the brief. A long path fills a page by itself. Merge two small steps before you go over. Code fails a sixth step |
+| One path per scenario | Never two paths for one scenario |
 | `what_customer_does` max 14 words. `what_brand_asks` max 10 | A step card is small |
-| A scenario with no public help content at all | Leave its path out. Write in `gaps`: "no public path: <scenario>". Never invent a step to reach four |
+| A scenario with no public help content at all | Leave its path out. Write in `gaps`: "no public path: <scenario>". Never invent a step to reach four. The page then prints "No path traced in this run" for it |
 
 | For each step record | Notes |
 |---|---|
@@ -45,7 +46,7 @@ Start a chat, submit a form, call, message, or log in. You only read.
 
 | Rule | Detail |
 |---|---|
-| Ids | `LT-1` to `LT-8`. The SDR's results come back under the same ids |
+| Ids | `LT-1` to `LT-8`. The SDR's results come back under the same ids. They are test ids only. Never give a finding an `LT-` id: the digest skips it |
 | Cover the big channels first | At least one test for each of the three largest channels in R4's volume estimates |
 | Each test answers what public pages cannot | Aim at what is hidden from outside: wait time, the identity step, reaching a person, whether context carries over, what arrives afterwards |
 | `feeds` | Name the channel and the question each test answers. Use these question ids only: `get_in`, `first_contact`, `identity_step`, `time_to_answer`, `finishes_here`, `sent_elsewhere`, `reach_person`, `context_carries`, `afterwards`, `public_failures` |

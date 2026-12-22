@@ -17,10 +17,13 @@ The build deletes the old outputs first. So after a failed build the `out/` fold
 | The build printed | Meaning |
 |---|---|
 | `Build refused: the dossier has <n> validation errors` | Code gates failed. Nothing was built. Step 5 |
+| `Build refused: cannot read <path>: <reason>. Nothing was built.` | The path is wrong, or is a folder. No `out/` folder was made and there is no build report. Check the path and run step 1 again. Still refused? Return `validation_passed: false` with the line |
+| `Build refused: the dossier is not UTF-8 text`, `is not valid JSON` or `must be one JSON object` | The file is damaged. Old outputs were deleted. Do not edit. Return `validation_passed: false` with the line |
 | `LAYOUT FAIL <document>`, then one line per problem | The layout gate failed. The lines name the page and the text |
 | `content overflows by <n>px` | The page is too full. Shorten or cut a row |
 | `a box is too small for its text` | One card or box is too full. Shorten that text |
 | `text is cut off, shorten it` | A line was clipped. Shorten the quoted text until it fits |
+| `this part holds <n>px more than fits and runs under "..."` | One part of a page runs under the part below it. Shorten it or give it fewer rows |
 | `element runs off the right edge` | A long word, address or number. Shorten or break it |
 | `layout failed <document> (no PDF written)` | The document with the problem |
 | `held back <document> (no PDF written)` | This document was fine. It is held back because the other failed. Do not edit it |

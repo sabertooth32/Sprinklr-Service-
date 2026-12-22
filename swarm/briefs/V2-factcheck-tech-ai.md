@@ -17,14 +17,16 @@ For every row of R3j's `scorecard`:
 |---|---|---|---|
 | 1 | Name in the quote | Read each cited finding. Does the vendor or product name appear word for word in its `claim` or `quote`? | `name_in_quote: true\|false` |
 | 2 | Date in the claim | Does a date in the claim match the finding's `source_date`? | Correct the finding if not |
-| 3 | Grade | Re-grade from the evidence. A: brand or vendor said so, dated, within 24 months. B: credible third party, dated. C: job adverts, profiles, technographic lists. D: one weak or old signal | `grade_yours` |
+| 3 | Grade | Re-grade from the evidence. A: brand or vendor said so, dated, within 24 months. B: credible third party, dated. C: job adverts, profiles, technographic lists. D: one weak or old signal. Grade A also needs one cited finding you could confirm, with a date, and not stale. None? Grade C | `grade_yours` |
 | 4 | Status | `confirmed` needs grade A. Downgrade where proof is thin | `status_yours` |
-| 5 | Since date | Work out the since date yourself from the dated findings | `since_yours` |
-| 6 | Decision window | Work out the window yourself. A window needs a stated term, or a vendor end-of-support date on a grade A or B row. No assumed terms. Keep the lower confidence of yours and R3j's | `window_yours` |
+| 5 | Since date | Work out the since date yourself from the dated findings. Neither the since date nor `last_seen` may be after the run date | `since_yours` |
+| 6 | Decision window | Work out the window yourself. A dated window needs grade A or B, a named tool, and a cited finding that names the tool and states the term, the end date of the deal, or the end-of-support date with a year. No assumed terms: not "typical", "usual", "standard term", "industry norm" or "most contracts". Anything missing is `unknown`. Keep the lower confidence of yours and R3j's | `window_yours` |
 | 7 | Dissent search | For each row with status `confirmed`: one search for signs the account has moved off the tool or chosen another | `dissent_search` |
 | 8 | Versus Sprinklr | Each `source` must exist: a capability id in the facts file, a finding id, or the text `analyst: <name, date>`. Proof points have no ids and cannot be a source. No source means `unknown` | `vs_fixes` |
 | 9 | Review signal | It must cite a `tool_review` finding. It must not be used as proof the account uses the tool | `note` |
 | 10 | Say rule | `may_name` needs grade A or B. Grade C or D is `ask_only` with "Possibly X" | `say_rule_yours` |
+| 11 | Ask line | No timing word in any form ("renew", "expires", "contract end", "end of support"). No other tool. No person's name. No number | `note` |
+| 12 | In-house | `vendor` is "In-house" only when the brand built the tool itself. A named vendor is checked like any other, whatever the status | `note` |
 
 ## Other duties
 1. Every AI asset and number in R7's `ai_inventory_merged`: confirm name, launch date, scope and metrics. Watch for pilots described as full roll-outs, and "handled" written as "resolved".

@@ -33,10 +33,10 @@ Read the infographic and every outreach subject and body. Compare with the dossi
 
 | Must not appear | How to check |
 |---|---|
-| A decision window, or any hint of contract timing | No date or quarter from any `incumbents[].decision_window`. None of these words: "contract end", "renewal", "renew", "end of support", "end of life", "expires" |
-| A vendor or product name | Take every `vendor`, `product` and `candidate_vendor` in `incumbents`, and every `platform` in `ai_inventory`. Drop the word "Possibly". Skip "Not public", "unknown" and rows with `status: "in-house"`: the brand may see its own assistant named. None of the rest may appear on the infographic. Outreach may name one only when its row has `say_rule: "may_name"` |
-| A score | No index number on the infographic unless `show_experience_score` or `show_ai_score` is `true`. No rating or review score from `voice_of_customer`. No ICP score. No maturity score in outreach |
-| A named person | No contact name or surname on the infographic |
+| A decision window, or any hint of contract timing | No date or quarter from any `incumbents[].decision_window`. None of these words, in any form: "contract end", "term ends", "renewal", "renew", "end of support", "end of life", "expiry", "expires". Flag "renew" and "expires" even when they are about a customer's card or policy |
+| A vendor or product name | Take every `vendor`, `product` and `candidate_vendor` in `incumbents`, and every `platform` in `ai_inventory`. Drop the word "Possibly". Skip "Not public", "unknown" and rows whose `vendor` is "In-house": the brand may see its own assistant named. A row with status `in-house` and a named vendor is not skipped. None of the rest may appear on the infographic. Outreach may name one only when its row has `say_rule: "may_name"` |
+| A score | No index number on the infographic unless `show_experience_score` or `show_ai_score` is `true`. No sentence about scores in `framing` unless one is `true`. No rating, review count or review score from `voice_of_customer`, on the infographic or in a message. No ICP score. No maturity score and no money figure in outreach |
+| A named person | No contact name or surname on the infographic. A message names only the person it is sent to, in the greeting line only |
 | A board inference | Nothing from `board_agenda` written as what the board thinks. A row with `sdr_use` of `ask` or `know_only` is never stated as fact |
 | A test | No "we tested", "we audited" or "we mystery-shopped" |
 

@@ -15,7 +15,8 @@
 {%- endmacro %}
 
 {% macro gate(s) -%}
-<span class="st {{ {'pass': 'works', 'pass_with_notes': 'friction', 'fail': 'breaks', 'pending': 'unknown'}[s] }}">{{ icon({'pass': 'works', 'pass_with_notes': 'friction', 'fail': 'breaks', 'pending': 'unknown'}[s]) }}{{ {'pass': 'Pass', 'pass_with_notes': 'Pass with notes', 'fail': 'Fail', 'pending': 'Pending'}[s] }}</span>
+{% set cls = {'pass': 'works', 'pass_with_notes': 'friction', 'fail': 'breaks', 'pending': 'unknown', 'not_run': 'unknown'}[s] %}
+<span class="st {{ cls }}">{{ icon(cls) }}{{ {'pass': 'Pass', 'pass_with_notes': 'Pass with notes', 'fail': 'Fail', 'pending': 'Pending', 'not_run': 'Not run'}[s] }}</span>
 {%- endmacro %}
 
 {# Half-circle gauge. value 0-100. known=false prints a dash, not a zero. #}
@@ -57,7 +58,9 @@
 {%- endmacro %}
 
 {% macro heatmap(channels, dims, cells_key, index_key, partial_key) -%}
-<div class="heat" style="grid-template-columns: 128px repeat({{ dims | length }}, 1fr) 46px;">
+{# Up to 8 channels: rows of 34px. From 9 to 12 the rows share the room that is left, down to 22px. The layout gate fails a page they do not fit. #}
+{% set dense = channels | length > 8 %}
+<div class="heat{{ ' dense' if dense else '' }}" style="grid-template-columns: 128px repeat({{ dims | length }}, 1fr) 46px;{% if dense %}grid-template-rows: auto repeat({{ channels | length }}, minmax(22px, 34px));{% endif %}">
   <div></div>{% for k, name in dims %}<div class="hh">{{ name }}</div>{% endfor %}<div class="hh" style="justify-content:center">Index</div>
   {% for ch in channels %}
   <div class="rh">{{ ch.name }}</div>
@@ -109,43 +112,36 @@
     </div>
 {%- endmacro %}
 
-{# One channel card. wide = a page of its own, in two columns. part: 'all', or 'first' and 'ai' when one card needs two pages. #}
-{% macro channel_card(c, wide=false, part='all') -%}
-<div class="ccard{{ ' wide' if wide else '' }}{{ ' roomy' if wide and part == 'all' and c.roomy else '' }}">
-  <div class="chead">
-    <div style="min-width:0"><div class="cname">{{ c.name }}{% if part == 'ai' %} <span class="ink2" style="font-weight:600">· continued</span>{% endif %}</div>
-      <div class="ink2">{{ c.type_label }} · {{ c.market }}{% if c.hours %} · {{ c.hours }}{% endif %}{% if c.languages %} · {{ c.languages | join(', ') }}{% endif %}{% if c.login_required is defined and c.login_required is not none %} · {{ 'Login needed' if c.login_required else 'No login' }}{% endif %}</div></div>
-    <div class="cstats">{% if c.volume %}<b>{{ c.vol_fmt }}</b> contacts a year · {{ c.volume.basis }}{% else %}Not sized{% endif %}<br>{% if c.questions %}<b>{{ c.answered }} of 10</b> questions answered · {% endif %}{% if c.in_index %}{{ c.weight_pct }}% of index weight{% else %}not in the index{% endif %}</div>
-  </div>
-  {% set qpart %}
-  {% if c.questions %}
+{# One channel card. pg = its page: two cards side by side, or one card in two columns on a page (or pages) of its own. #}
+{% macro q_table(c, a, b) -%}
   <div>
-    <div class="label">Ten questions, as a customer meets them</div>
+    <div class="label">Ten questions, as a customer meets them{% if a > 0 %} · continued{% endif %}</div>
     <table class="qtab">
-      {% for q in c.questions %}
+      {% for q in c.questions[a:b] %}
       <tr><td class="ql" title="{{ q.full }}">{{ q.label }}</td>
         <td>{% if q.answer %}{{ q.answer }}{% else %}<span class="unk">Not known yet.</span> {{ how_to(q.how_to_see) }}{% endif %}{% if q.refs %} <span class="refs">{{ q.refs | join(', ') }}{% if q.more_refs %} +{{ q.more_refs }}{% endif %}</span>{% endif %}</td>
         <td class="qb">{{ qbasis(q.basis, q.basis_label) }}</td></tr>
       {% endfor %}
     </table>
   </div>
-  {% endif %}
-  {% endset %}
-  {% set aipart %}
+{%- endmacro %}
+
+{# An empty list means the channel was researched and no AI was found. Only a missing key means nobody looked. #}
+{% macro ai_part(c, a, b) -%}
   <div>
-    <div class="label">AI in this channel</div>
-    {% for a in c.inventory %}{{ ai_box(a) }}
-    {% else %}
-    <div class="muted" style="margin-top:2px">{{ 'None found from outside. Ask in discovery.' if c.has_ai_field else 'Not researched in this run.' }}</div>
-    {% endfor %}
+    <div class="label">AI in this channel{% if a > 0 %} · continued{% endif %}</div>
+    {% for x in c.inventory[a:b] %}{{ ai_box(x) }}{% endfor %}
+    {% if not c.inventory %}<div class="muted" style="margin-top:2px">{{ 'No AI found in this channel.' if c.has_ai_field else 'Not researched in this run.' }}</div>{% endif %}
   </div>
-  {% endset %}
-  {% set comppart %}
+{%- endmacro %}
+
+{% macro complaints_part(c) -%}
   {% if c.complaints %}
   <div><span class="label">Top complaints</span>&nbsp; {% for t in c.complaints %}{{ t.theme }}{% if t.evidence %} <span class="refs">{{ t.evidence[:2] | join(', ') }}</span>{% endif %}{{ ' · ' if not loop.last else '' }}{% endfor %}</div>
   {% endif %}
-  {% endset %}
-  {% set scpart %}
+{%- endmacro %}
+
+{% macro scores_part(c) -%}
   <div>
     <div class="label">Maturity scores, and why</div>
     <div class="cells">
@@ -159,25 +155,38 @@
       {% endfor %}
     </div>
   </div>
-  {% endset %}
-  {% if part == 'first' %}
-  <div class="ccols">
-    <div class="ccol">{{ qpart }}</div>
-    <div class="ccol">{{ scpart }}{{ comppart }}<div class="muted">The AI in this channel is on the next page.</div></div>
-  </div>
-  {% elif part == 'ai' %}
-  <div class="label">AI in this channel · {{ c.inventory | length }} found</div>
-  <div class="ccols">
-    <div class="ccol">{% for a in c.inventory %}{% if loop.index0 % 2 == 0 %}{{ ai_box(a) }}{% endif %}{% endfor %}</div>
-    <div class="ccol">{% for a in c.inventory %}{% if loop.index0 % 2 == 1 %}{{ ai_box(a) }}{% endif %}{% endfor %}</div>
-  </div>
-  {% elif wide %}
-  <div class="ccols">
-    <div class="ccol">{{ qpart }}{% if c.scores_left %}{{ scpart }}{% endif %}</div>
-    <div class="ccol">{{ aipart }}{{ comppart }}{% if not c.scores_left %}{{ scpart }}{% endif %}</div>
+{%- endmacro %}
+
+{% macro channel_card(c, pg) -%}
+{% set stats %}{% if c.volume %}<b>{{ c.vol_fmt }}</b> contacts a year · {{ c.volume.basis }}{% else %}Not sized{% endif %}{% endset %}
+{% set answered %}{% if c.questions %}<b>{{ c.answered }} of 10</b> questions answered · {% endif %}{% if c.in_index %}{{ c.weight_pct }}% of index weight{% else %}not in the index{% endif %}{% endset %}
+<div class="ccard{{ ' wide' if pg.wide else '' }}{{ ' half' if pg.half else '' }}{{ ' roomy' if pg.wide and pg.roomy else '' }}">
+  {% if pg.half %}
+  {# half a page: a card that began on the page before, or one that goes on to the next. The head is stacked, so it never wraps badly #}
+  <div class="chead" style="display:block">
+    <div class="cname">{{ c.name }}{% if pg.part > 1 %} <span class="ink2" style="font-weight:600">· continued</span>{% elif pg.parts > 1 %} <span class="ink2" style="font-weight:600">· continues on the next page</span>{% endif %}</div>
+    {% if pg.part == 1 %}<div class="ink2">{{ c.type_label }} · {{ c.market }}{% if c.hours %} · {{ c.hours }}{% endif %}{% if c.languages %} · {{ c.languages | join(', ') }}{% endif %}{% if c.login_required is defined and c.login_required is not none %} · {{ 'Login needed' if c.login_required else 'No login' }}{% endif %}</div>
+    <div class="ink2">{{ stats }} · {{ answered }}</div>{% endif %}
   </div>
   {% else %}
-  {{ qpart }}{{ aipart }}{{ comppart }}{{ scpart }}
+  <div class="chead">
+    <div style="min-width:0"><div class="cname">{{ c.name }}{% if pg.part > 1 %} <span class="ink2" style="font-weight:600">· continued</span>{% endif %}</div>
+      <div class="ink2">{{ c.type_label }} · {{ c.market }}{% if c.hours %} · {{ c.hours }}{% endif %}{% if c.languages %} · {{ c.languages | join(', ') }}{% endif %}{% if c.login_required is defined and c.login_required is not none %} · {{ 'Login needed' if c.login_required else 'No login' }}{% endif %}</div></div>
+    <div class="cstats">{{ stats }}<br>{{ answered }}</div>
+  </div>
+  {% endif %}
+  {% if pg.wide %}
+  <div class="ccols">
+    {% for col in pg.cols %}
+    <div class="ccol">
+      {% for seg in col %}
+      {% if seg[0] == 'q' %}{{ q_table(c, seg[1], seg[2]) }}{% elif seg[0] == 'ai' %}{{ ai_part(c, seg[1], seg[2]) }}{% elif seg[0] == 'comp' %}{{ complaints_part(c) }}{% else %}{{ scores_part(c) }}{% endif %}
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  {% if c.questions %}{{ q_table(c, 0, 10) }}{% endif %}{{ ai_part(c, 0, c.inventory | length) }}{{ complaints_part(c) }}{{ scores_part(c) }}
   {% endif %}
 </div>
 {%- endmacro %}

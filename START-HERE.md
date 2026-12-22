@@ -35,6 +35,8 @@ Use a portal link instead? Type the company name there. Steps 3 to 5 are the sam
 | When you write to two people in one team | Do this |
 |---|---|
 | Timing | Start the second person at least 3 working days after the first |
+| Priority 2 contacts | Write after a first reply, or in week two |
+| Priority 3 contacts | Know the name. Do not contact cold |
 | Wording | Change the second paragraph. Never send two colleagues the same message |
 
 ## Where to look first
@@ -74,7 +76,7 @@ Use a portal link instead? Type the company name there. Steps 3 to 5 are the sam
 |---|---|---|
 | `sdr-brief.pdf` | Internal only. Never send it to a prospect | Understand the account and know what to do each day |
 | `prospect-infographic.pdf` | The prospect | Attach to your first email |
-| `outreach-kit.md` | You | Copy and paste emails, LinkedIn notes and call openers |
+| `outreach-kit.md` | You | Copy and paste emails, LinkedIn notes and call openers. The "When" column says who goes first |
 
 ## How far can you trust a fact?
 

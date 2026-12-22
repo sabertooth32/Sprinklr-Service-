@@ -24,7 +24,7 @@
 | Never assume a term | Do not add 3 or 5 years to a start date. If no source states a term, there is no `renewal` trigger |
 | Show the product link | Say which dated source ties the product to this account. A job advert is not enough |
 | Internal only | These triggers shape timing. They never appear in `why_now_headline` or in anything an SDR says |
-| Words to avoid | In the headline and in `use` lines, never write "contract end", "renewal", "end of support", "end of life" or "expires" |
+| Words to avoid | In the headline and in `use` lines, never write "contract end", "renewal", "end of support", "end of life" or "expires", in any form: not "renew", "expiry" or "term ends" either |
 
 ## Connector plays
 WebSearch (extended for recent news). Lusha `signals_companies_search` if cheap. Job adverts via search.

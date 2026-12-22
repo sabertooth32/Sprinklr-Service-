@@ -201,8 +201,8 @@ const DIGEST = {
   properties: {
     ok: { type: 'boolean', description: 'true only if engine/digest.py exited 0' },
     evidence_records: { type: 'integer' },
-    stats: { type: 'object', description: 'The stats the digest printed or wrote, copied as they are' },
-    output_tail: { type: 'string', description: 'Last lines of the command output' },
+    stats: { type: 'object', description: 'The stats the digest wrote to digest/stats.json, copied as they are. Keep these keys with the rest: red_team_odd_severity, disputed, people_findings_internal, kept_internal, bad_values_count, bad_values' },
+    output_tail: { type: 'string', description: 'Last lines of the command output. Keep every line that starts "bad value in", word for word' },
   },
   required: ['ok', 'output_tail'],
 }

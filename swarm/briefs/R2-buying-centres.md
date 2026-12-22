@@ -34,6 +34,7 @@
 - The connector gave no public address? Then the finding is `evidence_type: inferred` with `method`: "Lusha record, read <run date>". Leave `source_url` out. Code fails a contact whose only evidence has neither a page nor a method.
 - Prefer a public page over the connector record for the role finding: a leadership page, a press release, a speaker list.
 - No personal data beyond professional role.
+- Never write `category: "ai"` on a person finding, even when the person runs AI. Leave `category` out. A person finding ages on the 6-month people window, and code ignores the label.
 
 ## Extra block
 `org_notes`: [short bullets on how service is organised]

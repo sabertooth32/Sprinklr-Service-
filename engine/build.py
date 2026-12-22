@@ -14,6 +14,7 @@ A dossier under accounts/_sample is always built without brand assets.
 """
 import base64
 import hashlib
+import itertools
 import json
 import math
 import os
@@ -99,9 +100,41 @@ READ = {"page": "page read", "uploaded": "uploaded document", "summary": "summar
 WHO_CAN_RUN = {"anyone_anywhere": "Anyone, anywhere", "in_country": "Someone in the country", "real_customer": "Real customers only"}
 SIGNAL_KIND = {"regulator": "Regulator", "ombudsman": "Ombudsman", "news": "News", "status_page": "Status page"}
 PLACEHOLDER_VENDORS = {"", "not public", "unknown", "none", "not disclosed", "undisclosed", "not known", "n/a", "na", "tbc"}
-CARD_BUDGET = 540  # px a half-page channel card may take. The estimate can be about 12px low, and 555px is the real room
+ASSISTED_LABEL = re.compile(r"\bassisted contacts\b", re.I)  # the cover fact that must match the value model's own total
+CARD_BUDGET = 548  # px a channel card may take when two share a page. 563px is the real room
+PAIR_WIDTH = 1162  # px two channel cards share on one page
+CHIP_PX = {"observed": 64, "disclosed": 67, "customer_reported": 63, "inferred": 66, "unknown": 76}  # width of each basis chip on a channel card
+CARD_SPLITS = ((50, 50), (54, 46), (46, 54), (58, 42), (42, 58))  # how two cards may share the width, in percent. Even first
+# Width of each character in em, measured in Inter, the fallback font. Proxima Nova, the brand font, is narrower, so estimates stay safe.
+CHAR_EM = {ch: em for em, group in (
+    (0.24, "ijl"), (0.27, " ,.:;I’‘'"), (0.30, "!·t"), (0.33, "f|\\`"), (0.39, "/()[]r{}"), (0.47, "“”\"_^"), (0.53, "s?–"),
+    (0.56, "kxzvy"), (0.58, "JLceé"), (0.60, "FhnuEo"), (0.61, "abdgpq"), (0.65, "#Z$&PRS0123456789*+-<=>BT~"), (0.68, "KXY"),
+    (0.71, "AVD"), (0.75, "CHUGNOQ"), (0.82, "w"), (0.88, "m…"), (0.90, "M"), (0.98, "@%"), (1.01, "W—")) for ch in group}
+WRAP_SAFETY = 1.015  # text is taken to be this much wider than measured, so a line count is never too low
 DETAIL_BUDGET = 564  # px a detail card on the incumbent detail page may take. 578px is the real room
+WIDE_COLUMN = 558  # px width of each column of a full-page channel card
+HALF_HEAD = 40  # px more that a card's head takes when the card starts in half a page: its figures sit under its name
 WIDE_BUDGET = 462  # px each column of a full-page channel card may take. 478px is the real room
+CHANNEL_TABLE_ROOM = 462  # px the rows of the channels table may take on one page. 487px is the real room under a two-line note
+BOARD_ROOM = 490  # px the board rows, and the priorities strip under them, may take on one page. 495px is the real room
+PATH_ROOM = 528  # px the paper paths on one page may take. 535px is the real room
+PATH_SCALES = (1.35, 1.25, 1.15, 1.07, 1.0)  # paper paths print in larger type when the page has room
+PEOPLE_ROOM = 532  # px the buying centres, and the second-wave table under them, may take on one page. 546px is the real room
+DISCOVERY_ROOM = 528  # px the discovery questions, and the tool questions under them, may take on one page. 546px is the real room
+OUTREACH_ROOM = 492  # px the messages of a sequence, and the opener table under them, may take. 508px is the real room under a three-line note
+VOC_ROOM = 528  # px the ratings, and the themes or the side column under them, may take on the customer page. 546px is the real room
+VALIDATION_ROOM = 554  # px the gates, the warnings and the model table may take on the validation page. 558px is the real room
+SIDE_ROOM = 560  # px a side column may take on a page with a one-line headline. 569px is the real room
+# Validation page: which kind of job ran on which model, in plain words. No agent codes on the page.
+MODEL_TIERS = (("opus", "Strongest model"), ("inherit", "The run's own model"), ("sonnet", "Mid model"), ("haiku", "Small model"))
+JOB_KINDS = {"R": "Research", "C": "Channel deep-dives", "V": "Checks", "D": "Joining facts to their checks", "S": "Writing",
+             "B": "Page build", "Q": "Quality checks", "F": "Final edit"}
+JOB_TOPICS = {"R1": "company and board", "R2": "people", "R3a": "tools", "R3b": "tools", "R3c": "tools", "R3j": "incumbent scorecard",
+              "R4": "volumes", "R5": "customer voice", "R6": "paper paths", "R7": "AI", "R8": "why now", "R9": "hooks",
+              "V1": "company facts", "V2": "tools and AI", "V3": "people", "V4": "fit score", "V5": "red team", "V6": "catch-up",
+              "S1a": "account and people", "S1b": "experience", "S1c": "outreach",
+              "Q1": "completeness", "Q2": "plain English", "Q3": "prospect read"}
+AGENT_CODE = re.compile(r"\b[RCVDSBQF]\d{1,2}[a-z]?(?!\w|-?\s*\d)-?")  # V1, R3j, the S1c of S1c-outreach. Not "Q3 2026", not evidence R3-03
 OUTPUT_FILES = ("sdr-brief.html", "sdr-brief.pdf", "prospect-infographic.html", "prospect-infographic.pdf", "outreach-kit.md", "build_report.json")
 
 
@@ -113,6 +146,45 @@ def chunks(seq, n):
 def lines(text, per_line):
     """Rough count of printed lines for a text at a given number of characters per line."""
     return max(1, math.ceil(len(str(text or "")) / per_line))
+
+
+def text_px(text, size, bold=False):
+    """Estimated width in px of one line of text at a font size."""
+    return sum(CHAR_EM.get(ch, 0.62) for ch in str(text)) * size * (1.05 if bold else 1.0) * WRAP_SAFETY
+
+
+def wrap_lines(chunks, width, size):
+    """How many lines a run of text takes in a box `width` px wide. Words are placed one by one, as a browser does.
+
+    chunks is a string, or a list of (text, style). Styles: "b" bold, "nowrap" one unbreakable piece of small print,
+    "pill" a label in a pill, "name" a name in larger bold type.
+    """
+    if isinstance(chunks, str):
+        chunks = [(chunks, "")]
+    words = []
+    for text, style in chunks:
+        text = str(text or "").strip()
+        if not text:
+            continue
+        if style == "nowrap":
+            words.append(text_px(text, size * 0.93))
+        elif style == "pill":
+            words.append(text_px(text, 9.5, True) + 18)
+        elif style == "name":
+            words += [text_px(w, size * 1.19, True) for w in text.split()]
+        else:
+            words += [text_px(w, size, style == "b") for w in text.split()]
+    space = text_px(" ", size)
+    count, used = (1 if words else 0), 0.0
+    for w in words:
+        if used and used + space + w > width:
+            count += 1
+            used = 0.0
+        if w > width:  # one word wider than the box breaks inside itself
+            count += int(w // width)
+            w = w % width
+        used += (space if used else 0) + w
+    return count
 
 
 def paginate(items, weight, budget):
@@ -137,6 +209,172 @@ def paginate(items, weight, budget):
         cur += x
     out.append(page)
     return out
+
+
+def paginate_tail(items, weight, budget, tail=0):
+    """Split rows into as few pages as hold them. The last page also holds a block of `tail` px.
+
+    Among the splits that fit, the fullest page is kept as light as it can be, and an earlier page takes the extra row.
+    So five rows that do not fit one page split 3 + 2, never 2 + 3. For short lists only: it tries every split.
+    """
+    items = list(items)
+    n = len(items)
+    if not n:
+        return []
+    w = [weight(i) for i in items]
+    for k in range(1, n + 1):
+        best = None
+        for cuts in itertools.combinations(range(1, n), k - 1):
+            bounds = [0, *cuts, n]
+            loads = [sum(w[a:b]) for a, b in zip(bounds, bounds[1:])]
+            loads[-1] += tail
+            if max(loads) > budget:
+                continue
+            key = (max(loads), [a - b for a, b in zip(bounds, bounds[1:])])
+            if best is None or key < best[0]:
+                best = (key, bounds)
+        if best:
+            return [items[a:b] for a, b in zip(best[1], best[1][1:])]
+    return [[i] for i in items]  # a row taller than a page: one to a page, and the layout gate names it
+
+
+def channel_phrase(channels):
+    """The one way this brief counts channels: '7 service channels, plus the help centre and search'.
+
+    A row marked exclude_from_index is not a sized channel, so it is named after the count, never inside it.
+    Two or more such rows are named in a note under the headline, to keep the headline short.
+    """
+    main = [c for c in channels if not c.get("exclude_from_index")]
+    extra = [str(c.get("name") or "").strip() for c in channels if c.get("exclude_from_index")]
+    text = f"{len(main)} service channel{'' if len(main) == 1 else 's'}"
+    if len(extra) == 1 and extra[0]:
+        first = extra[0].split()[0]
+        name = extra[0] if first.isupper() and len(first) > 1 else extra[0][0].lower() + extra[0][1:]
+        text += f", plus {'' if name.lower().startswith('the ') else 'the '}{name}"
+    return {"text": text, "n": len(main), "extra": extra}
+
+
+def channel_row_height(ch):
+    """Estimated px height of one row of the channels table. Columns: 247, 190, 317 and 422 px wide, less 8px of padding."""
+    under = " · ".join(str(x) for x in (ch.get("type_label"), ch.get("market"), ch.get("hours")) if x)
+    return 14 + max(15.2 + min(wrap_lines(under, 239, 9.5), 2) * 13.3, 15.2 + 13.3,
+                    wrap_lines(ch.get("strengths"), 309, 10.8) * 15.2, wrap_lines(ch.get("headline_gap"), 413, 10.8) * 15.2)
+
+
+# What a priority 2 or 3 contact waits for. They are never in a wave of first messages.
+LATER_RULES = {2: "After a first reply, or in week two", 3: "Know the name. Do not contact cold"}
+
+
+def send_plans(sequences, contacts):
+    """One send plan for the whole account, shared out to its sequences.
+
+    Returns (one plan per sequence, who goes on day 1, {name: ("wave", working days to wait) or ("later", priority)}).
+
+    Day 1 is one priority-1 person per team, counted across every sequence: two colleagues in two sequences are still
+    two colleagues. Each later priority-1 colleague in that team waits 3 more working days. A priority 2 or 3 contact is
+    never in a wave. They carry their own rule. A name that is not a contact is treated as priority 1 in a team of its own.
+    A plan is {"waves": [{"wait": working days after day 1, "names": [...]}], "later": [{"rule": ..., "names": [...]}]}.
+    """
+    by_name = {c["name"]: c for c in contacts}
+    placed, in_team = {}, {}
+    for seq in sequences:
+        for name in seq.get("for_contacts") or []:
+            if name in placed:
+                continue  # one person, one place in the plan, whichever sequence lists them first
+            c = by_name.get(name)
+            priority = c["priority"] if c else 1
+            if priority != 1:
+                placed[name] = ("later", priority)
+                continue
+            team = c["centre"] if c else f"no team: {name}"
+            placed[name] = ("wave", 3 * in_team.get(team, 0))
+            in_team[team] = in_team.get(team, 0) + 1
+    plans = []
+    for seq in sequences:
+        waves, later = {}, {}
+        for name in dict.fromkeys(seq.get("for_contacts") or []):
+            kind, value = placed[name]
+            (waves if kind == "wave" else later).setdefault(value, []).append(name)
+        plans.append({"waves": [{"wait": w, "names": names} for w, names in sorted(waves.items())],
+                      "later": [{"rule": LATER_RULES.get(p, LATER_RULES[3]), "names": names} for p, names in sorted(later.items())]})
+    return plans, [n for n, (kind, value) in placed.items() if kind == "wave" and value == 0], placed
+
+
+def send_when(place):
+    """When one contact gets a first message, in words. place is what send_plans gave that person."""
+    if not place:
+        return "Not in a sequence"
+    kind, value = place
+    if kind == "later":
+        return LATER_RULES.get(value, LATER_RULES[3])
+    return "Day 1" if not value else f"{value} working days later"
+
+
+def model_rows(models):
+    """Which kind of job ran on which model, in plain words: at most one row per model tier, and no agent codes."""
+    tiers = {}
+    for agent, setting in (models or {}).items():
+        model = str(setting).split("/")[0].strip().lower()
+        tier = next((label for key, label in MODEL_TIERS if key in model), "Another model")
+        code = str(agent).split("-")[0]
+        kind = JOB_KINDS.get(code[:1].upper(), "Other jobs")
+        topics = tiers.setdefault(tier, {}).setdefault(kind, [])
+        topic = JOB_TOPICS.get(code)
+        if topic and topic not in topics:
+            topics.append(topic)
+    order = [label for _, label in MODEL_TIERS] + ["Another model"]
+    kinds = list(JOB_KINDS.values()) + ["Other jobs"]
+    rows = []
+    for tier in order:
+        if tier in tiers:
+            jobs = [k + (": " + ", ".join(tiers[tier][k]) if tiers[tier][k] else "") for k in kinds if k in tiers[tier]]
+            rows.append({"model": tier, "jobs": ". ".join(jobs) + "."})
+    return rows
+
+
+def without_agent_codes(text):
+    """'V1 and V2 fact-check agents' -> 'Fact-check agents'. Agent codes mean nothing to the reader of the brief."""
+    out = AGENT_CODE.sub("", str(text or ""))
+    out = re.sub(r"\s+(and|or|,)\s+(?=(and|or|,)\s)", " ", " " + out + " ")
+    out = re.sub(r"^\s*(?:(?:and|or)\b|[,;:·&])\s*", "", re.sub(r"\s{2,}", " ", out).strip())
+    out = re.sub(r"\s+([,.;:])", r"\1", out).strip(" ,;:·&")
+    return (out[:1].upper() + out[1:]) if out else "Agents"
+
+
+def do_not_say_boxes(rows, brand, analysts=()):
+    """Two boxes of at most six lines: what never to say about them, and about us.
+
+    The writer lists the lines about the account first, then the lines about us. Code finds where the list turns.
+    A line is about us when it names the brand, an analyst firm, or says we, us or our.
+    """
+    rows = [str(x) for x in rows or []]
+    names = "|".join(re.escape(w) for w in [brand, *analysts] if w)
+    marker = re.compile(rf"\b(?:we|our|ours)\b|(?-i:\bus\b){'|\\b(?:' + names + ')\\b' if names else ''}", re.I)
+    ours = [bool(marker.search(r)) for r in rows]
+    n = len(rows)
+    best = None
+    for them_first in (True, False):
+        for k in range(n + 1):  # the first k lines are one group, the rest are the other
+            head, tail = (k, n - k)
+            if max(head, tail) > 6 and n <= 12:
+                continue
+            wrong = sum(ours[:k]) + (tail - sum(ours[k:])) if them_first else (head - sum(ours[:k])) + sum(ours[k:])
+            key = (wrong, not them_first, abs(head - tail))
+            if best is None or key < best[0]:
+                best = (key, rows[:k] if them_first else rows[k:], rows[k:] if them_first else rows[:k])
+    them, us = best[1], best[2]
+    boxes = [{"title": "About them", "rows": them[:6], "more": max(0, len(them) - 6)},
+             {"title": "About us" if any(marker.search(r) for r in us) else "Also", "rows": us[:6], "more": max(0, len(us) - 6)}]
+    return [b for b in boxes if b["rows"]]
+
+
+def framing_text(text, score_shown):
+    """The 'how to read this' line of the prospect page. A sentence about scores is kept only when a score is printed."""
+    text = str(text or "").strip()
+    if score_shown:
+        return text
+    kept = [s for s in re.split(r"(?<=[.!?])\s+", text) if not re.search(r"\b(scores?|index(es)?|rating)\b", s, re.I)]
+    return " ".join(kept) or text
 
 
 def initials(name):
@@ -190,6 +428,132 @@ def tool_name(inc):
     return {"name": "Not public", "known": False, "candidate": False}
 
 
+def table_height(rows, cells, head=20, pad=13):
+    """Estimated px height of a table. cells(row) gives [(text or runs, width in px, font size)] for one row."""
+    return head + sum(max(wrap_lines(text, width, size) * size * 1.4 for text, width, size in cells(r)) + pad for r in rows)
+
+
+def centres_height(centres):
+    """Estimated px height of the buying-centre columns: the tallest column."""
+    width = (1176 - 10 * (len(centres) - 1)) / max(len(centres), 1) - 20
+    tallest = 0
+    for c in centres:
+        h = wrap_lines([(c.get("centre"), "b")], width, 11.5) * 13.8 + 16
+        h += wrap_lines([("OWNS_", "b"), (c.get("what_they_own"), "")], width, 9.5) * 12.9 + 3
+        h += wrap_lines([("ANGLE_", "b"), (c.get("our_angle"), "")], width, 9.5) * 12.9 + 14 + 6
+        for person in c["people"][:5]:
+            role = str(person.get("deal_role") or "").upper() + ("" if person.get("role_status") == "current" else " · VERIFY ROLE")
+            h += wrap_lines([(person.get("name"), "b")], width - 16, 10.5) * 13.2 + wrap_lines(person.get("title"), width - 16, 10) * 12.6
+            h += wrap_lines([(role, "b")], width - 16, 9) * 10.7 + 14
+        h += 14 if len(c["people"]) > 5 or not c["people"] else 0
+        tallest = max(tallest, h)
+    return tallest
+
+
+def later_height(people):
+    """Estimated px height of the second-wave table, with its heading and its rule."""
+    def row(c):
+        under = str(c.get("centre") or "") + ("" if c.get("role_status") == "current" else " · verify role")
+        return max(wrap_lines([(c.get("name"), "b"), ("LinkedIn ↗" if c.get("linkedin_url") else "", "")], 250, 10.8) * 15.2 + wrap_lines(c.get("title"), 250, 9.5) * 13.3,
+                   wrap_lines(c.get("deal_role"), 168, 10.8) * 15.2 + wrap_lines(under, 168, 9.5) * 13.3,
+                   wrap_lines(c.get("hook"), 272, 10.8) * 15.2, wrap_lines(c.get("opener"), 270, 10.8) * 15.2,
+                   wrap_lines(c.get("best_channel"), 143, 9.5) * 13.3) + 13
+    return 38 + 20 + sum(row(c) for c in people)
+
+
+def discovery_height(questions):
+    """Estimated px height of the discovery questions, two to a row."""
+    width = (1176 - 26) / 2 - 34
+
+    def one(q):
+        return (wrap_lines([(q.get("question"), "b")], width, 12.5) * 16.3 + 2 + 10
+                + wrap_lines([(f"{q.get('why_ask')} ·", ""), (f"Ask: {q['for']}" if q.get("for") else "", "b")], width, 10.5) * 14.7)
+    heights = [one(q) for q in questions]
+    rows = [max(heights[i:i + 2]) for i in range(0, len(heights), 2)]
+    return sum(rows) + 12 * max(len(rows) - 1, 0)
+
+
+def tool_questions_height(rows):
+    """Estimated px height of the tool questions table, with its heading."""
+    return 14 + 38 + table_height(rows, lambda r: [
+        ([(r["layer"], "b")], 222, 10.8), (r["say_label"], 142, 10.8),
+        ([(r["ask_line"], "b"), (f"Also question {r['same_as']}" if r["same_as"] else "", "nowrap")], 770, 10.8)], pad=9)
+
+
+def message_height(step, width):
+    """Estimated px height of one message card that is `width` px wide."""
+    inner = width - 28
+    h = 24 + 21 + 5 + (wrap_lines([(f"Subject: {step['subject']}", "b")], inner, 11.5) * 16.7 + 5 if step.get("subject") else 0)
+    return h + sum(max(wrap_lines(line, inner, 11), 1) * 15.95 for line in str(step.get("body") or "").split("\n"))
+
+
+def sequence_height(steps):
+    """Estimated px height of the message cards of one sequence, as the outreach page lays them out."""
+    cols = 3 if len(steps) > 4 else max(len(steps), 2)
+    width = (1176 - 12 * (cols - 1)) / cols
+    heights = [message_height(st, width) for st in steps]
+    rows = [max(heights[i:i + cols]) for i in range(0, len(heights), cols)]
+    return sum(rows) + 12 * max(len(rows) - 1, 0)
+
+
+def opener_table_height(people):
+    """Estimated px height of the table of who gets a sequence, with its heading."""
+    return 12 + 20 + table_height(people, lambda c: [
+        (c["when"], 190, 10.8), ([(c["name"], "b"), (c.get("title"), "")], 330, 10.8), (c.get("opener"), 620, 10.8)], pad=9)
+
+
+def voc_layout(voc):
+    """Fit the customer page. Returns (themes on each page, signals shown, strengths shown).
+
+    The ratings sit above two columns. The side column prints as many signals and praise lines as fit, and counts the rest.
+    Themes that do not fit under the ratings go on to a second page, at full width. Nothing is ever cut in the middle.
+    """
+    room = VOC_ROOM - (68 if voc["ratings"] else 0) - (16 if len(voc["ratings"]) > 5 else 0)
+
+    def side(n_sig, n_str):
+        h = 0
+        if n_sig:
+            h += 38 + sum(max(wrap_lines([(s.get("kind"), "pill"), (s.get("what"), "")], 226, 10), 1) * 14 + 9 for s in voc["signals"][:n_sig])
+            h += (14 if len(voc["signals"]) > n_sig else 0) + 10
+        if n_str:
+            h += 38 + sum(wrap_lines(x.get("text"), 300, 10.5) * 14.7 + 3 for x in voc["strengths"][:n_str])
+            h += (14 if len(voc["strengths"]) > n_str else 0) + 10
+        return h + 38 + wrap_lines(" · ".join(voc["not_searched"]) or "Nothing was listed as left out.", 310, 10.5) * 14.7
+    n_sig, n_str = min(len(voc["signals"]), 5), min(len(voc["strengths"]), 4)
+    while side(n_sig, n_str) > room and (n_sig > 1 or n_str > 1):  # praise goes first, then the oldest signal. One of each always prints
+        if n_str > 1 and (n_str >= n_sig or n_sig <= 1):
+            n_str -= 1
+        else:
+            n_sig -= 1
+
+    def theme_height(wide):
+        def one(t):
+            where = wrap_lines(t.get("channel"), (200 if wide else 131), 9.5) + (wrap_lines(f"Stage {t.get('stage')} · {t.get('stage_name')}", (200 if wide else 131), 9.5) if t.get("stage") else 0)
+            seen = 1 + (1 if t.get("date_range") else 0)
+            return max(wrap_lines([(t.get("theme"), "b")], (239 if wide else 164), 10.8) * 15.2, where * 13.3,
+                       wrap_lines(t.get("paraphrase"), (485 if wide else 217), 10.8) * 15.2, seen * 13.3) + 13
+        return one
+    themes, first, used = list(voc["themes"]), [], 46
+    while themes and (not first or used + theme_height(False)(themes[0]) <= room):  # the first page always takes one theme
+        used += theme_height(False)(themes[0])
+        first.append(themes.pop(0))
+    return [first] + (paginate(themes, theme_height(True), VOC_ROOM - 46) if themes else []), n_sig, n_str
+
+
+def source_label(source, caps):
+    """What a 'versus Sprinklr' verdict rests on, as the page prints it. A capability id becomes that capability's name."""
+    source = str(source or "").strip()
+    return f"Sprinklr capability: {caps[source]['name']}" if source in caps else source
+
+
+def score_text(x):
+    """A score as every page prints it: one decimal, and no '.0'. 92.5 stays 92.5 on the cover, the scorecard and the gate note."""
+    try:
+        return f"{round(float(x), 1):g}"
+    except (TypeError, ValueError):
+        return str(x)
+
+
 def scorecard(dossier, ev, caps, run_date):
     """Rows, pages, the timeline strip and the detail cards for the incumbent scorecard."""
     rows = []
@@ -207,7 +571,7 @@ def scorecard(dossier, ev, caps, run_date):
             v = verdicts.get(cid) or {}
             sym, cls, word = VERDICT.get(v.get("verdict"), VERDICT["unknown"])
             marks.append({"n": len(marks) + 1, "label": label, "sym": sym, "cls": cls, "word": word,
-                          "note": v.get("note", ""), "source": v.get("source", ""), "known": cls != "unk"})
+                          "note": v.get("note", ""), "source": source_label(v.get("source"), caps), "known": cls != "unk"})
         play = inc.get("play")
         review = inc.get("review_signal") or None
         row = {
@@ -219,7 +583,10 @@ def scorecard(dossier, ev, caps, run_date):
             "has_window": "decision_window" in inc, "window_known": known_window,
             "window_text": f"{win.get('from')} to {win.get('to')}" if known_window and win.get("from") != win.get("to") else win.get("from") if known_window else "Unknown. Ask.",
             "window_basis": WINDOW_BASIS.get(win.get("basis"), ""), "window_confidence": win.get("confidence", ""),
-            "window_note": "" if known_window else (f"In use since at least {since_year}." if since_year else ""),
+            # "In use" is a fact, so it prints only for a named tool with grade A or B. A weaker row says what was seen, and no more
+            "window_note": "" if known_window or not since_year else (
+                f"In use since at least {since_year}." if tool["known"] and inc.get("evidence_grade") in ("A", "B")
+                else f"First seen {since_year}, not confirmed."),
             "window_arithmetic": win.get("arithmetic", ""), "q_from": q_from, "q_to": q_to,
             "play_label": PLAY.get(play, ("", ""))[0], "play_gloss": PLAY.get(play, ("", ""))[1], "say_label": SAY.get(inc.get("say_rule"), ""),
             "pitch_caps": [caps[c]["name"] for c in inc.get("pitch_what") or [] if c in caps],
@@ -300,13 +667,143 @@ def scorecard(dossier, ev, caps, run_date):
         detail_pages = [{"cards": c, "cols": 2} for c in chunks(details, 2)]  # wider cards, two to a page
     else:
         detail_pages = [{"cards": details, "cols": len(details)}] if details else []
-    return {"rows": rows, "pages": pages, "timeline": timeline, "details": details, "detail_pages": detail_pages, "v2": v2,
+    # every row's ask line, in scorecard order. They print on the discovery page, so no row's question is left out
+    ask_rows = [r for r in rows if r.get("ask_line") and r.get("say_rule") != "never_raise"]
+    return {"rows": rows, "pages": pages, "timeline": timeline, "details": details, "detail_pages": detail_pages, "v2": v2, "ask_rows": ask_rows,
             "criteria": CRITERIA, "grades": GRADES, "verdicts": [VERDICT[k] for k in ("sprinklr_ahead", "level", "incumbent_ahead", "unknown")],
             "plays": [PLAY[k] for k in ("displace", "sit_beside", "nurture", "leave_alone")]}
 
 
+def card_measure(card, width=PAIR_WIDTH / 2, roomy=False):
+    """Estimated px height of each part of a channel card that is `width` px wide. Never low, and seldom more than a line high.
+
+    Every text is wrapped word by word in the room its part has, at the card's type size. roomy = the larger type of a sparse card.
+    """
+    size = 11 if roomy else 9.7
+    inner, line = width - 28, size * (1.42 if roomy else 1.32)
+    q_pad, cell_gap, label_w, chip_w = (9.1, 5, 100, 70) if roomy else (5.5, 3, 84, 62)
+    stats = max(text_px(f"{card.get('vol_fmt', '')} contacts a year · {(card.get('volume') or {}).get('basis', '')}" if card.get("volume") else "Not sized", size, True),
+                text_px("10 of 10 questions answered · 100% of index weight", size, True))
+    under = " · ".join(str(x) for x in (card.get("type_label"), card.get("market"), card.get("hours"), ", ".join(card.get("languages") or []),
+                                        "Login needed" if card.get("login_required") is not None else "") if x)
+    name_room = max(inner - stats - 12, 60)
+    head = max(wrap_lines([(card.get("name"), "b")], name_room, 14) * 16.1 + wrap_lines(under, name_room, size) * line, 2 * line) + 7
+    q_room = inner - label_w - max([chip_w] + [CHIP_PX.get(q["basis"], 76) for q in card["questions"]]) - 7
+    q_rows = [wrap_lines([(q["answer"] or ("Not known yet. To see it: " + q["how_to_see"]), ""), (", ".join(q["refs"]) + (" +9" if q["more_refs"] else ""), "nowrap")],
+                         q_room, size) * line + q_pad for q in card["questions"]]
+    cell_room = (inner - 16) / 2 - 30
+    col = []
+    for key in ("exp", "ai"):
+        col.append(sum(max(wrap_lines([(c["label"] + ".", "b"), (c["note"], ""), (c["basis"], "nowrap")], cell_room, size) * line, 15) + cell_gap for c in card["cells"][key])
+                   + (max(wrap_lines("Not visible: " + ", ".join(card["hidden"][key]) + ".", cell_room, size) * line, 15) + cell_gap if card["hidden"][key] else 0))
+    boxes, box_room = [], inner - 18
+    for a in card["inventory"]:
+        rows = [[("Where:", "b"), (a.get("where_it_appears"), "")] if a.get("where_it_appears") else None,
+                [("The brand says it completes:", "b"), ("; ".join(a.get("says_it_completes") or []) + ".", "")] if a.get("says_it_completes") else None,
+                [("Hands off when:", "b"), (a.get("hands_off_when"), "")] if a.get("hands_off_when") else None]
+        rows += [[("Disclosed:", "b"), (f"{m.get('name')}: {m.get('value')} ({m.get('date')}). {m.get('definition') or ''}", "")] for m in a.get("disclosed_metrics") or []]
+        if a["reaction"].get("for") or a["reaction"].get("against"):
+            rows.append([("Customers: For: Against:", "b"), (" ".join(str(a["reaction"].get(k) or "") for k in ("for", "against", "sample_note")), "")])
+        rows += [[("Not known:", ""), (f"{u.get('question')} To see it: {u.get('how_to_see') or ''}", "")] for u in a.get("unknowns") or []]
+        title = [(a.get("name"), "name"), (a.get("kind_label") or "", "pill"),
+                 (" · ".join(x for x in (a["built_label"], a.get("platform") or "", f"since {a['launched']}" if a.get("launched") else "") if x), "")]
+        boxes.append(12 + 20 + (wrap_lines(title, box_room, size) - 1) * line + sum(wrap_lines(r, box_room, size) * line + 1.5 for r in rows if r)
+                     + (13.4 if a.get("refs") else 0))
+    comp = wrap_lines([("TOP COMPLAINTS ", "b")] + [x for c in card["complaints"] for x in ((str(c.get("theme", "")), ""), (", ".join((c.get("evidence") or [])[:2]) + " ·", "nowrap"))],
+                      inner, size) * line if card["complaints"] else 0
+    return {"head": head, "q_rows": q_rows, "boxes": boxes, "comp": comp, "sc": 16 + max(col)}
+
+
+def segment_height(seg, m):
+    """Estimated px height of one block of a channel card: ('q', from, to), ('ai', from, to), ('comp',) or ('sc',)."""
+    if seg[0] == "q":
+        return 16 + sum(m["q_rows"][seg[1]:seg[2]])
+    if seg[0] == "ai":
+        return 13 + (sum(b + 3 for b in m["boxes"][seg[1]:seg[2]]) if m["boxes"] else 15)
+    return m[seg[0]]
+
+
+def column_height(segs, m, gap=10):
+    return sum(segment_height(x, m) for x in segs) + gap * max(len(segs) - 1, 0)
+
+
+def card_height(card, width):
+    """Estimated px height of a channel card that shares a page: one column, every part under the last."""
+    m = card_measure(card, width)
+    segs = ([("q", 0, len(m["q_rows"]))] if m["q_rows"] else []) + [("ai", 0, len(m["boxes"]))] + ([("comp",)] if m["comp"] else []) + [("sc",)]
+    return round(m["head"] + 7 + column_height(segs, m, gap=7) + 21)
+
+
+def card_columns(card, budget=WIDE_BUDGET, first=None):
+    """Lay one channel card out on pages of its own: two columns a page, as many pages as it needs.
+
+    With `first`, the card starts in the free half of the page before it. Its first column then has `first` px,
+    and the result is the plain list of columns, in order.
+
+    One page when the blocks fit in two columns: questions on the left, the other blocks on either side.
+    If not, the question table and the list of AI boxes may break between rows or boxes, in reading order.
+    Returns (pages, roomy). Each page is two lists of blocks. roomy = the card is sparse enough for larger type.
+    """
+    m = card_measure(card, WIDE_COLUMN + 28)
+    nq, nb = len(m["q_rows"]), len(m["boxes"])
+    units = [("q", i, i + 1) for i in range(nq)] + ([("ai", i, i + 1) for i in range(nb)] or [("ai", 0, 0)])
+    units += ([("comp",)] if m["comp"] else []) + [("sc",)]
+
+    def merge(us):
+        out = []
+        for u in us:
+            if out and out[-1][0] == u[0] and u[0] in ("q", "ai") and out[-1][2] == u[1]:
+                out[-1] = (u[0], out[-1][1], u[2])
+            else:
+                out.append(u)
+        return out
+
+    def fill(first_budget):
+        cols, cur = [], []
+        for u in units:
+            if cur and column_height(merge(cur + [u]), m) > (budget if cols else first_budget):
+                cols.append(merge(cur))
+                cur = []
+            cur.append(u)
+        return cols + [merge(cur)]
+    if first is not None:
+        return fill(first)
+
+    # one page, every block whole: the split that leaves the two columns most alike
+    whole = merge(units)
+    fixed, free = (whole[:1], whole[1:]) if whole[0][0] == "q" else ([], whole)
+    best = None
+    for mask in range(1, 2 ** len(free)):
+        left = fixed + [x for i, x in enumerate(free) if not mask >> i & 1]
+        right = [x for i, x in enumerate(free) if mask >> i & 1]
+        if left and right:
+            tall = max(column_height(left, m), column_height(right, m))
+            if best is None or tall < best[0]:
+                best = (tall, left, right)
+    if best and best[0] <= budget:
+        big = card_measure(card, WIDE_COLUMN + 28, roomy=True)
+        return [[best[1], best[2]]], max(column_height(col, big, gap=14) for col in best[1:]) <= budget - 8
+    # one page, with the question table or the AI list broken between the columns
+    best = None
+    for cut in range(1, len(units)):
+        left, right = merge(units[:cut]), merge(units[cut:])
+        tall = max(column_height(left, m), column_height(right, m))
+        if tall <= budget and (best is None or tall < best[0]):
+            best = (tall, left, right)
+    if best:
+        return [[best[1], best[2]]], False
+    # more than one page: fill each column in turn
+    cols = fill(budget)
+    if len(cols) % 2:
+        cols.append([])
+    return [cols[i:i + 2] for i in range(0, len(cols), 2)], False
+
+
 def channel_cards(channels, ev):
-    """One card per channel: the ten questions, the AI found there, top complaints and the maturity notes."""
+    """One card per channel: the ten questions, the AI found there, top complaints and the maturity notes.
+
+    Two cards share a page wherever two fit, with the width split to suit them. A card that fits with no other gets pages of its own.
+    """
     cards = []
     for ch in channels:
         if not (ch.get("questions") or ch.get("ai_inventory") or ch.get("top_complaints")):
@@ -341,54 +838,97 @@ def channel_cards(channels, ev):
                               "more_refs": max(0, len(a.get("evidence") or []) - 4)})
         card = {**ch, "questions": questions, "answered": sum(1 for q in questions if q["answer"]), "cells": cells, "hidden": hidden,
                 "inventory": inventory, "complaints": ch.get("top_complaints") or [], "has_ai_field": "ai_inventory" in ch}
-
-        # estimated height of each part, in px, at the card's text size. A little high on purpose.
-        parts = {"q": 0, "ai": 30, "comp": 0, "sc": 0}
-        if questions:
-            parts["q"] = 16 + sum(lines((q["answer"] or ("Not known yet. To see it: " + q["how_to_see"])) + " " + " ".join(q["refs"]), 74) * 12.6 + 5.5 for q in questions)
-        col = []
-        for key in ("exp", "ai"):
-            col.append(sum(lines(f"{c['label']}. {c['note']} {c['basis']}", 43) * 12.6 + 3 for c in cells[key]) + (lines("Not visible: " + ", ".join(hidden[key]), 43) * 12.6 + 3 if hidden[key] else 0))
-        parts["sc"] = 17 + max(col)
-        boxes = []
-        for a in inventory:
-            texts = [(a.get("where_it_appears") or ""), "The brand says it completes: " + "; ".join(a.get("says_it_completes") or []),
-                     "Hands off when: " + (a.get("hands_off_when") or "")]
-            texts += [f"Disclosed: {m.get('name')}: {m.get('value')} ({m.get('date')}). {m.get('definition')}" for m in a.get("disclosed_metrics") or []]
-            texts += ["Customers: For: " + " Against: ".join(str(a["reaction"].get(k) or "") for k in ("for", "against")) + str(a["reaction"].get("sample_note") or "")]
-            texts += [f"Not known: {u.get('question')} To see it: {u.get('how_to_see')}" for u in a.get("unknowns") or []]
-            head = lines(f"{a.get('name')} Customer-facing  {a['built_label']} · {a.get('platform') or ''} · since {a.get('launched') or ''}", 92) * 14
-            boxes.append(34 + head + sum(lines(t, 98) * 12.8 + 1.5 for t in texts if t))
-        if boxes:
-            parts["ai"] = 14 + sum(boxes)
-        if card["complaints"]:
-            parts["comp"] = lines("TOP COMPLAINTS " + " · ".join(f"{c.get('theme', '')} R0-00" for c in card["complaints"]), 100) * 12.6 + 2
-        gaps = 7 * sum(1 for v in parts.values() if v)
-        card["height"] = round(32 + sum(parts.values()) + gaps)
-        # on a page of its own the card has two columns: questions left, AI right, scores in the shorter one
-        left, right = parts["q"], parts["ai"] + parts["comp"] + (10 if parts["comp"] else 0)
-        card["scores_left"] = left <= right
-        card["wide_height"] = round(max(left + (parts["sc"] + 10 if card["scores_left"] else 0), right + (0 if card["scores_left"] else parts["sc"] + 10)))
-        card["ai_height"] = round(14 + max(sum(boxes[0::2]), sum(boxes[1::2]))) if boxes else 0
-        card["roomy"] = card["wide_height"] * 1.32 <= WIDE_BUDGET  # room for larger type when the card has a page of its own
+        card["height"] = card_height(card, PAIR_WIDTH / 2)
         cards.append(card)
 
-    # two cards per page when both fit. A long card gets a page of its own, and a very long one gets two.
-    light = [c for c in cards if c["height"] <= CARD_BUDGET]
-    pages = []
-    for i in range(0, len(light), 2):
-        pair = light[i:i + 2]
-        pages.append({"cards": pair, "wide": len(pair) == 1, "part": "all"})
-    for c in cards:
-        if c["height"] <= CARD_BUDGET:
+    def split_for(i, j):
+        """How cards i and j can share a page, as a pair of percentages. None when they cannot."""
+        for x, y in CARD_SPLITS:
+            if card_height(cards[i], PAIR_WIDTH * x / 100) <= CARD_BUDGET and card_height(cards[j], PAIR_WIDTH * y / 100) <= CARD_BUDGET:
+                return (x, y)
+        return None
+
+    # the fewest pages: pair as many cards as will pair, and prefer neighbours
+    lone = [i for i in range(len(cards)) if card_height(cards[i], PAIR_WIDTH * 0.58) > CARD_BUDGET]
+    fits, memo = {}, {}
+
+    def best(left):
+        if not left:
+            return (0, 0, ())
+        if left not in memo:
+            i, rest = left[0], left[1:]
+            n, far, plan = best(rest)
+            options = [(n + 1, far, ((i,),) + plan)]
+            for j in rest:
+                if (i, j) not in fits:
+                    fits[(i, j)] = split_for(i, j)
+                if fits[(i, j)]:
+                    n, far, plan = best(tuple(x for x in rest if x != j))
+                    options.append((n + 1, far + j - i, ((i, j),) + plan))
+            memo[left] = min(options)
+        return memo[left]
+
+    # A card that needs more than one page may end on a single column. That column then shares its page with the first column
+    # of the next long card, so no page is left half empty. `spare` is that waiting column.
+    pages, spare = [], None
+
+    def wide(card, cols, part, parts, roomy=False):
+        return {"cards": [card], "wide": True, "cols": cols, "roomy": roomy, "part": part, "parts": parts}
+
+    def flush():
+        nonlocal spare
+        if spare:
+            pages.append(wide(spare["card"], [spare["cols"][0], []], spare["part"], spare["parts"]))
+        spare = None
+    for group in sorted(best(tuple(i for i in range(len(cards)) if i not in lone))[2] + tuple((i,) for i in lone)):
+        if len(group) == 2:
+            flush()
+            pages.append({"cards": [cards[group[0]], cards[group[1]]], "wide": False, "split": fits[group], "part": 1, "parts": 1})
             continue
-        if c["wide_height"] <= WIDE_BUDGET or not c["inventory"]:
-            pages.append({"cards": [c], "wide": True, "part": "all"})
+        card = cards[group[0]]
+        parts, roomy = card_columns(card)
+        cols = [c for pg in parts for c in pg if c]
+        if spare and len(parts) > 1:
+            cols = card_columns(card, first=WIDE_BUDGET - HALF_HEAD)  # its first column sits under a taller head, in half the width
+            n_parts = 1 + math.ceil((len(cols) - 1) / 2)
+            start = {"card": card, "wide": True, "half": True, "roomy": False, "cols": [cols[0]], "part": 1, "parts": n_parts}
+            pages.append({**wide(card, [cols[0]], 1, n_parts), "mixed": True, "halves": [spare, start]})
+            spare, rest = None, cols[1:]
+        elif len(parts) > 1:
+            flush()
+            n_parts, rest = len(parts), cols
+            pages.append(wide(card, rest[:2], 1, n_parts))
+            rest = rest[2:]
         else:
-            pages += [{"cards": [c], "wide": True, "part": "first"}, {"cards": [c], "wide": True, "part": "ai"}]
-    order = {c["id"]: n for n, c in enumerate(cards)}
-    pages.sort(key=lambda p: (order[p["cards"][0]["id"]], p["part"] == "ai"))
+            flush()
+            pages.append(wide(card, parts[0], 1, 1, roomy))
+            continue
+        for k in range(0, len(rest), 2):
+            part = pages[-1]["part"] + 1 if pages[-1]["cards"][0] is card else 2
+            if len(rest[k:k + 2]) == 1:
+                spare = {"card": card, "wide": True, "half": True, "roomy": False, "cols": rest[k:k + 1], "part": part, "parts": n_parts}
+            else:
+                pages.append(wide(card, rest[k:k + 2], part, n_parts))
+    flush()
     return pages
+
+
+def path_height(p, scale=1.0):
+    """Estimated px height of one paper path. scale = how much larger the step text is than its smallest size."""
+    cols = max(min(len(p["steps"]) + 1, 6), 2)
+    room = (984 - 6 * (cols - 1)) / cols - 18
+    size = 9.8 * scale
+    line = size * 1.34
+
+    def box(rows, channel, tag):
+        body = sum(wrap_lines(r, room, size) * line for r in rows) + 2 * (len(rows) - 1)
+        return 14 + max(17, wrap_lines([(channel, "b")], room - 23, 9.5) * 12.8) + 4 + body + (4 + line if tag else 0)
+    boxes = [box([[("Customer:", "b"), (s.get("what_customer_does"), "")]] + ([[("Brand asks:", "b"), (s["what_brand_asks"], "")]] if s.get("what_brand_asks") else []),
+                 s["channel"], True) for s in p["steps"]]
+    boxes.append(box([p.get("leaves_public_view_at") or "Not recorded."], "Public view ends", False) + 2)
+    grid = sum(max(row) for row in chunks(boxes, cols)) + 6 * (math.ceil(len(boxes) / cols) - 1)
+    side = 12.8 + 3 + wrap_lines([(p.get("scenario"), "b")], 178, 12.5) * 15.7 + 4 + 12.8
+    return max(grid, side) + 20
 
 
 def prospect_score(dossier, idx, ev, key, dims, flag):
@@ -490,6 +1030,12 @@ def build_context(dossier, theme):
             "agents": vm.count(sc[s]["agents_fte"]), "pct": f"{sc[s]['pct_of_cost']:.0%}", "ai_contacts": vm.count(sc[s]["ai_resolved_contacts"])}
         for s in vm.SCENARIOS
     }
+    # The cover prints our estimate of assisted contacts from the same sum as every other page, so the two can never disagree.
+    cover_facts = [{**f, "value": f"About {value['base']['contacts']}"}
+                   if f.get("basis") == "estimate" and ASSISTED_LABEL.search(str(f.get("label") or "")) and re.search(r"\d", str(f.get("value") or ""))
+                   else f for f in dossier["snapshot"]["facts"]]
+    given, implied = sc["base"].get("agents_fte") or 0, sc["base"].get("agents_implied") or 0
+    agents_implied = vm.count(implied) if given and implied and not (2 / 3 <= given / implied <= 1.5) else ""  # shown only when the two are far apart
 
     contacts = sorted(dossier["contacts"], key=lambda c: (c["priority"], ROLE_ORDER.get(c["deal_role"], 9)))
     for c in contacts:
@@ -500,6 +1046,25 @@ def build_context(dossier, theme):
     stray = [c for c in contacts if c["centre"] not in {b["centre"] for b in dossier["buying_centres"]}]
     if stray:
         centres.append({"centre": "Other", "what_they_own": "", "our_angle": "", "people": stray})
+
+    # ---- outreach: one person per team first. A colleague in the same team waits 3 working days, and gets a reworded message
+    # The plan is made once, for every sequence together. Page 2, the outreach pages and the kit all read this one plan.
+    plans, first_names, send_place = send_plans(dossier["outreach"]["sequences"], contacts)
+    sequences = [{**seq, "plan": plan["waves"], "later": plan["later"]} for seq, plan in zip(dossier["outreach"]["sequences"], plans)]
+    # With no sequence that names its contacts there is no plan to count: fall back to one message per team with a priority-1 person.
+    first_messages = len(first_names) if send_place else len({c["centre"] for c in contacts if c["priority"] == 1})
+    # The kit lists an opener for everyone who gets a message: every priority-1 contact, and anyone else a sequence names.
+    opener_rows = [{**c, "when": send_when(send_place.get(c["name"]))} for c in contacts if c["priority"] == 1 or c["name"] in send_place]
+    # Each outreach page lists who gets the sequence, with their own opener, when the messages leave room for it.
+    by_name = {c["name"]: c for c in opener_rows}
+    for seq in sequences:
+        people = [by_name[n] for n in dict.fromkeys(seq.get("for_contacts") or []) if n in by_name]
+        people.sort(key=lambda c: (send_place[c["name"]][0] != "wave", send_place[c["name"]][1]))
+        seq["people"] = people if people and sequence_height(seq["steps"]) + opener_table_height(people) <= OUTREACH_ROOM else []
+
+    # ---- second wave: four people or fewer sit under the buying centres when both fit. Otherwise they keep pages of their own.
+    later = [c for c in contacts if c["priority"] > 1]
+    later_here = later if 0 < len(later) <= 4 and centres_height(centres) + 14 + later_height(later) <= PEOPLE_ROOM else []
 
     stages = []
     for st in dossier["journey"]["stages"]:
@@ -614,23 +1179,33 @@ def build_context(dossier, theme):
                    "strength": LINK_STRENGTH.get(b.get("link_strength"), ("unknown", "Not rated")),
                    "seen_in": seen_in, "linked_text": loose, "read_label": READ.get(b.get("read"), "")}
             metric = b.get("board_metric") or {}
-            row["height"] = 13 + max(
-                lines(b.get("board_problem"), 24) * 15,
-                lines(metric.get("name"), 30) * 12.4 + 16 + lines(metric.get("period"), 30) * 12.4,
-                lines(b.get("service_link"), 46) * 15 + (lines("Seen in: " + " · ".join(seen_in), 56) * 12.4 + 3 if seen_in else 0)
-                + (lines("We saw: " + " ".join(loose), 56) * 12.4 if loose else 0),
-                lines(b.get("sprinklr_angle"), 32) * 15, lines(b.get("owner"), 18) * 15,
-                22 + lines("Source: summary only. " + ", ".join((b.get("evidence") or [])[:3]) + " +1", 19) * 12.4)
+            note = ("Was “say”. We read a summary only, so ask." if downgraded else f"Source: {row['read_label']}." if row["read_label"] else "")
+            note += (" " + ", ".join((b.get("evidence") or [])[:3]) + (" +1" if len(b.get("evidence") or []) > 3 else "")) if b.get("evidence") else ""
+            # each cell wrapped word by word in its column: 176, 175, 282, 88, 129, 193 and 104 px wide, less 8px of padding
+            row["height"] = 14 + max(
+                wrap_lines([(b.get("board_problem"), "b")], 168, 10.8) * 15.2,
+                (wrap_lines(metric.get("name"), 167, 9.5) * 13.3 + wrap_lines([(metric.get("value"), "b")], 167, 13) * 15.6
+                 + wrap_lines(metric.get("period"), 167, 9.5) * 13.3) if metric else 0,
+                wrap_lines(b.get("service_link"), 274, 10.8) * 15.2
+                + (wrap_lines([("Seen in:", "b"), (" · ".join(seen_in), "")], 274, 9.5) * 13.3 + 3 if seen_in else 0)
+                + (wrap_lines([("We saw:", "b"), (" ".join(loose), "")], 274, 9.5) * 13.3 if loose else 0),
+                wrap_lines(b.get("sprinklr_angle"), 185, 10.8) * 15.2, wrap_lines(b.get("owner"), 121, 10.8) * 15.2,
+                19.3 + 3 + wrap_lines(note, 96, 9.5) * 13.3)
             rows.append(row)
         prios = dossier["snapshot"]["strategic_priorities"]
-        per_line = max(16, round((1176 - 10 * (len(prios) - 1)) / max(len(prios), 1) - 22) / 5.5)
-        prio_height = 30 + max([lines(p_.get("priority"), per_line) * 13.4 + lines(p_.get("so_what"), per_line * 1.12) * 12.4 for p_ in prios] + [0]) + 22
-        # rows per page by estimated height. The priorities strip goes on the last page, or on a page of its own.
-        room = 478
-        pages = [{"rows": pg, "priorities": False} for pg in paginate(rows, lambda r: r["height"], room)] or [{"rows": [], "priorities": False}]
+        prio_room = (1176 - 10 * (len(prios) - 1)) / max(len(prios), 1) - 22
+        prio_height = 28 + 18 + max([wrap_lines([(p_.get("priority"), "b")], prio_room, 10.5) * 13.2 + 3 + wrap_lines(p_.get("so_what"), prio_room, 9.5) * 13.3
+                                     for p_ in prios] + [0])
+        # Rows per page by estimated height: all on one page when they fit. If not, the first page takes the extra row
+        # (five rows split 3 + 2) and the priorities strip goes under the rows of the last page.
+        tail = prio_height + 10 if prios else 0
+        split = paginate_tail(rows, lambda r: r["height"], BOARD_ROOM, tail)
+        # When the rows miss one page by less than the strip's own padding, the strip prints tight: a label, not a heading, and thin cards.
+        tight = bool(prios) and len(split) > 1 and len(paginate_tail(rows, lambda r: r["height"], BOARD_ROOM, tail - 24)) == 1
+        if tight:
+            split = paginate_tail(rows, lambda r: r["height"], BOARD_ROOM, tail - 24)
+        pages = [{"rows": pg, "priorities": False, "tight": tight} for pg in split] or [{"rows": [], "priorities": False, "tight": False}]
         if prios:
-            if sum(r["height"] for r in pages[-1]["rows"]) + prio_height > room:  # share the rows out, so no page holds the strip alone
-                pages = [{"rows": pg, "priorities": False} for pg in paginate(rows, lambda r: r["height"], room - prio_height)]
             pages[-1]["priorities"] = True
         board = {"rows": rows, "pages": pages, "by_n": {r["n"]: r for r in rows}, "uses": [SDR_USE[k] for k in ("say", "ask", "know_only")]}
 
@@ -644,6 +1219,7 @@ def build_context(dossier, theme):
                "ratings": [{**r, "count_fmt": f"{r['review_count']:,}" if isinstance(r.get("review_count"), (int, float)) else ""} for r in raw.get("ratings") or []],
                "signals": [{**s, "kind": SIGNAL_KIND.get(s.get("source_kind"), "")} for s in sorted(raw.get("signals") or [], key=lambda s: str(s.get("date")), reverse=True)],
                "strengths": raw.get("strengths") or [], "not_searched": raw.get("not_searched") or []}
+        voc["theme_pages"], voc["n_signals"], voc["n_strengths"] = voc_layout(voc)
 
     # ---- paper paths
     paths = []
@@ -653,20 +1229,40 @@ def build_context(dossier, theme):
                  for s in sorted(p.get("steps") or [], key=lambda s: s.get("n") or 0)]
         paths.append({**p, "steps": steps})
 
-    def path_height(p):
-        per_row = 5 if len(p["steps"]) > 6 else max(len(p["steps"]), 1)
-        chars = max(18, round(150 / (per_row + 1)))
-        tallest = max([lines(s.get("what_customer_does"), chars) + lines(s.get("what_brand_asks"), chars) for s in p["steps"]] + [lines(p.get("leaves_public_view_at"), chars), 2])
-        return math.ceil(len(p["steps"]) / 6 or 1) * (tallest * 12.5 + 48) + 14
+    # a scenario with no path is named under the paths, so the reader knows it was not traced
+    paths_missing = [x for x in dossier["journey"].get("scenarios") or [] if x not in {p.get("scenario") for p in paths}] if paths else []
+    path_room = PATH_ROOM - (16 * math.ceil(len(paths_missing) / 2) + 6 if paths_missing else 0)
+    path_pages = []
+    for pg in paginate(paths, path_height, path_room):
+        scale = next((k for k in PATH_SCALES if sum(path_height(p, k) for p in pg) <= path_room), 1.0)
+        path_pages.append({"paths": pg, "scale": scale, "size": f"{9.8 * scale:.1f}"})
+    for n, p in enumerate(paths, 1):
+        p["no"] = n
 
     # ---- validation page
     how = gates.how_checked_counts(dossier)
     how_total = sum(how.values()) or 1
     how_rows = [{"key": k, "label": label, "gloss": gloss, "n": how.get(k, 0), "pct": round(100 * how.get(k, 0) / how_total)} for k, label, gloss in HOW_CHECKED]
-    model_groups = {}
-    for agent, setting in (dossier["meta"].get("models") or {}).items():
-        model_groups.setdefault(str(setting), []).append(str(agent).split("-")[0])
-    model_rows = sorted(model_groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    models = model_rows(dossier["meta"].get("models"))
+    gate_rows = [{**g, "by": without_agent_codes(g.get("by"))} for g in dossier["meta"]["validation"].get("gates") or []]
+    g7_run = any(re.match(r"\s*G7\b", str(g.get("gate") or ""), re.I) for g in gate_rows)  # when it is missing, the page says so
+
+    # ---- discovery page: every scorecard row's ask line prints under the questions when both fit. Otherwise on a page of its own.
+    score = scorecard(dossier, ev, caps, run_date)
+    asked = {re.sub(r"\W+", " ", str(q.get("question") or "").lower()).strip(): n for n, q in enumerate(dossier["discovery_questions"], 1)}
+    for r in score["ask_rows"]:
+        r["same_as"] = asked.get(re.sub(r"\W+", " ", r["ask_line"].lower()).strip())
+    tool_q_here = bool(score["ask_rows"]) and discovery_height(dossier["discovery_questions"]) + tool_questions_height(score["ask_rows"]) <= DISCOVERY_ROOM
+
+    # ---- objections page: two do-not-say boxes of at most six lines. They sit beside the objections when both columns fit
+    analysts = sorted({m for a in facts.get("analyst_recognition", [])
+                       for m in re.findall(r"\b([A-Z][A-Za-z]+) (?:Wave|Magic Quadrant|MarketScape|Research)\b", str(a.get("what") or ""))})
+    dns = do_not_say_boxes(dossier.get("do_not_say"), theme.get("brand_name"), analysts)
+    dns_side = sum(50 + sum(lines(x, 64) * 14.8 + 3 for x in b["rows"]) + (14 if b["more"] else 0) for b in dns) + 10 * max(len(dns) - 1, 0)
+    analyst_safe = [a for a in facts.get("analyst_recognition", []) if "NOT" not in a["what"] and "not included" not in a["what"]][:3]
+    obj_left = 26 + 20 + sum(max(lines(f"“{o.get('objection')}”", 38), lines(o.get("response"), 78)) * 15.2 + 13 for o in dossier["objections"])
+    obj_left += 10 + 50 + sum(lines(f"{a['what']} ({a.get('source_date')})", 122) * 13.3 + 3 for a in analyst_safe)  # printed in full
+    dns_beside = dns_side <= SIDE_ROOM and obj_left <= SIDE_ROOM
 
     tests = []
     for n, t in enumerate(dossier["mystery_shop"], 1):
@@ -681,26 +1277,31 @@ def build_context(dossier, theme):
         "exp_index": e_i, "ai_index": a_i, "exp_level": e_lvl, "ai_level": a_lvl,
         "exp_scored": idx["experience"] is not None, "ai_scored": idx["ai"] is not None,
         "index_covers": idx["covers"], "index_not_covered": idx["not_covered"], "early_read": early_read, "depth": depth,
-        "value": value, "lever_rows": lever_rows, "unit_rows": unit_rows, "credibility_note": val["credibility_note"],
+        "value": value, "cover_facts": cover_facts, "agents_implied": agents_implied, "lever_rows": lever_rows, "unit_rows": unit_rows, "credibility_note": val["credibility_note"],
         "currency_note": val.get("currency_note", ""), "unit_scale": unit_scale,
         "loaded_cost": f"US${val['loaded_cost_per_agent_usd']:,.0f}",
         "contacts": contacts, "p1": [c for c in contacts if c["priority"] == 1], "centres": centres,
         "contact_pages": contact_pages, "why_split": why_split, "prios_here": prios_here,
         "stages": stages, "stage_name": stage_name, "all_bps": all_bps, "gaps": gaps,
-        "sequence_pages": dossier["outreach"]["sequences"],
-        "later_pages": [pg for pg in chunks([c for c in contacts if c["priority"] > 1], 8) if pg],
+        "sequence_pages": sequences, "first_messages": first_messages, "first_names": first_names, "opener_rows": opener_rows,
+        "later_here": later_here, "later_pages": [] if later_here else [pg for pg in chunks(later, 8) if pg],
+        "tool_q_here": tool_q_here, "tool_q_where": "Discovery page" if tool_q_here else "Tool questions page",
         "glossary": [g for g in GLOSSARY if g[0].lower() not in {str(x.get("term", "")).lower() for x in dossier.get("glossary") or []}
                      and not (g[0] == "Decision window" and not any("decision_window" in i for i in dossier.get("incumbents") or []))
                      and not (g[0] == "Paper path" and not (dossier.get("journey") or {}).get("paths"))],
         "evidence_pages": chunks(dossier["evidence"], 22), "coverage": cov, "prospect": prospect,
-        "scorecard": scorecard(dossier, ev, caps, run_date), "card_pages": card_pages, "q_basis_gloss": Q_BASIS_GLOSS,
+        "scorecard": score, "card_pages": card_pages, "q_basis_gloss": Q_BASIS_GLOSS,
         "unknown_rows": unknown_rows[:unknown_cap], "unknown_more": max(0, len(unknown_rows) - unknown_cap),
-        "board": board, "voc": voc, "path_pages": paginate(paths, path_height, 500),
-        "how_rows": how_rows, "how_total": sum(how.values()), "model_rows": model_rows, "connectors": dossier["meta"].get("connectors") or [],
+        "board": board, "voc": voc, "path_pages": path_pages, "paths_missing": paths_missing,
+        "how_rows": how_rows, "how_total": sum(how.values()), "model_rows": models, "gate_rows": gate_rows, "connectors": dossier["meta"].get("connectors") or [],
         "reverify_by": dossier["meta"].get("reverify_by"), "tests": tests, "upcoming_dates": dossier.get("upcoming_dates") or [],
         "pv": pv, "pv_sources": pv_sources, "obs_by_stage": obs_by_stage,
         "facts": facts,
-        "analyst_safe": [a for a in facts.get("analyst_recognition", []) if "NOT" not in a["what"] and "not included" not in a["what"]][:3],
+        "g7_run": g7_run, "analyst_safe": analyst_safe, "do_not_say": dns, "dns_beside": dns_beside,
+        "channel_phrase": channel_phrase(dossier["channels"]),
+        "channel_table_pages": paginate(channels, channel_row_height, CHANNEL_TABLE_ROOM) or [[]],
+        "score_shown": prospect["exp"]["show"] or prospect["ai"]["show"],
+        "framing": framing_text(pv.get("framing"), prospect["exp"]["show"] or prospect["ai"]["show"]),
     }
 
 
@@ -733,11 +1334,25 @@ def outreach_md(ctx):
     out = [f"# Outreach kit — {d['meta']['account']}", "",
            f"_Built {d['meta']['run_date']} by Account Radar. Internal. Do the five pre-send checks first._", "",
            f"**Positioning:** {d['outreach']['positioning']}", "", "## First lines by contact", "",
-           "| Contact | Role | Hook | Opener |", "|---|---|---|---|"]
-    for c in ctx["p1"]:
-        out.append(f"| {c['name']}, {c['title']} | {c['deal_role']} | {c['hook']} | {c['opener']} |")
-    for seq in d["outreach"]["sequences"]:
+           "| Contact | Role | When | Hook | Opener |", "|---|---|---|---|---|"]
+    for c in ctx["opener_rows"]:
+        out.append(f"| {c['name']}, {c['title']} | {c['deal_role']} | {c['when']} | {c['hook']} | {c['opener']} |")
+    out += ["", "## Before you send", "",
+            "- Message one person per team first.",
+            "- Message the next person 3 working days later, with the second paragraph reworded.",
+            "- Never the same message to several colleagues on one day.",
+            "- Priority 2: only after a first reply, or in week two. Priority 3: do not contact cold.",
+            "- No value number in any message. Only the infographic may carry the range."]
+    for seq in ctx["sequence_pages"]:
         out += ["", f"## Sequence — {seq['persona']}", "", f"For: {', '.join(seq['for_contacts']) or 'this persona'}", ""]
+        if seq["plan"] and seq["plan"][0]["wait"]:
+            out.append("- Message first: nobody from this sequence. A colleague in the same team goes first, in another sequence")
+        for wave in seq["plan"]:
+            when = "Message first" if not wave["wait"] else f"{wave['wait']} working days later, second paragraph reworded"
+            out.append(f"- {when}: {', '.join(wave['names'])}")
+        for rule in seq["later"]:
+            out.append(f"- {rule['rule']}: {', '.join(rule['names'])}")
+        out += [""] if seq["plan"] or seq["later"] else []
         for st in seq["steps"]:
             out.append(f"### Day {st['day']} · {st['channel'].title().replace('Linkedin', 'LinkedIn')}" + (f" · Subject: {st['subject']}" if st.get("subject") else ""))
             out += ["", "```", st["body"], "```", ""]
@@ -759,6 +1374,35 @@ def warning_rows(warnings, budget=3, per_line=140):
         rows.append(text)
         used += need
     return rows, len(warnings) - len(rows)
+
+
+def validation_fit(ctx, report, warnings):
+    """Fit the right column of the validation page. Returns (warning rows, warnings left out, print the note under the models).
+
+    The gate notes are the writer's own words and the count of warnings is not theirs to shorten. So the warnings take
+    the lines that are left, three at most, and the note under the model table goes first when the page is short.
+    """
+    code_rows = [("Code", f"Schema, sources, freshness, scores, maths. {len(report['errors'])} errors, {len(warnings)} warnings."),
+                 ("Code", "Prospect content uses only facts checked on the page, by two sources or by live test. No people, no vendor names."),
+                 ("You", "Five checks on page 2, before every send.")]
+    if not ctx["g7_run"]:
+        code_rows.append(("QA agents", "G7 not run. No completeness, plain-English or prospect-read check is recorded for this build."))
+    rows = [(g.get("by"), g.get("note")) for g in ctx["gate_rows"]] + code_rows
+    gates = 26 + 20 + sum(max(wrap_lines(note, 404, 10.8) * 15.2, wrap_lines(by, 150, 10.8) * 15.2, 18.5) + 9 for by, note in rows)  # 18.5 = the result pill
+    models, connectors = ctx["model_rows"], ctx["connectors"]
+
+    def lower(note):
+        table = 34 + sum(wrap_lines(r["jobs"], 414, 9.8) * 13.8 + 5 for r in models) if models else 0
+        own = any(r["model"] == "The run's own model" for r in models)
+        table += 3 + (2 if own else 1) * 13.3 if note and len(models) > 1 else 0
+        return max(table, 36 + 20.5 * len(connectors) if connectors else 0)
+    for note in (True, False):
+        for budget in (3, 2, 1):
+            shown, more = warning_rows(warnings, budget)
+            box = 36 + sum(lines(w, 140) * 13.3 + 3 for w in shown) + (13 if more else 0) if warnings else 0
+            if gates + lower(note) + box + 9 * ((1 if box else 0) + (1 if lower(note) else 0)) <= VALIDATION_ROOM:
+                return shown, more, note
+    return (*warning_rows(warnings, 1), False)
 
 
 def is_sample(path):
@@ -787,10 +1431,14 @@ def main():
     if not args:
         sys.exit(__doc__)
     path = Path(args[0]).resolve()
+    try:
+        raw = path.read_bytes()  # read once: the fingerprint and the build must come from the same bytes
+    except OSError as e:
+        print(f"Build refused: cannot read {path}: {e.strerror or e}. Nothing was built.")
+        sys.exit(1)
     out = path.parent / "out"
     clean_outputs(out)
     out.mkdir(exist_ok=True)
-    raw = path.read_bytes()  # read once: the fingerprint and the build must come from the same bytes
     build_report = {"dossier_sha256": hashlib.sha256(raw).hexdigest(), "validation_passed": False, "layout_passed": None,
                     "built_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "outputs": []}
 
@@ -798,10 +1446,18 @@ def main():
         (out / "build_report.json").write_text(json.dumps(build_report, indent=1) + "\n")
 
     try:
-        dossier = json.loads(raw)
+        dossier = json.loads(raw.decode("utf-8"))
+    except UnicodeDecodeError as e:
+        write_report()
+        print(f"Build refused: the dossier is not UTF-8 text ({e.reason} at byte {e.start}). Old outputs were deleted. Nothing was built.")
+        sys.exit(1)
     except json.JSONDecodeError as e:
         write_report()
         print(f"Build refused: the dossier is not valid JSON ({e}). Old outputs were deleted. Nothing was built.")
+        sys.exit(1)
+    if not isinstance(dossier, dict):
+        write_report()
+        print("Build refused: the dossier must be one JSON object. Old outputs were deleted. Nothing was built.")
         sys.exit(1)
     errors, warnings, stats = gates.validate(dossier)
     report = {"dossier": str(path), "passed": not errors, "errors": errors, "warnings": warnings, "stats": stats}
@@ -821,9 +1477,10 @@ def main():
             print("Sample dossier: built without brand assets. Its outputs are tracked in a public repository.")
     env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=select_autoescape(["html", "j2"]),
                       trim_blocks=True, lstrip_blocks=True)
+    env.filters["score"] = score_text
     ctx = build_context(dossier, theme)
     ctx["report"] = report
-    ctx["warn_rows"], ctx["warn_more"] = warning_rows(warnings)
+    ctx["warn_rows"], ctx["warn_more"], ctx["models_note"] = validation_fit(ctx, report, warnings)
     ctx["css"] = env.get_template("base.css").render(theme=theme, font_faces=font_faces(theme))
 
     built = []

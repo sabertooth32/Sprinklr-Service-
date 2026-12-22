@@ -28,7 +28,7 @@
   <div class="body row">
     <div class="grow col">
       <div class="grid" style="grid-template-columns: repeat({{ d.snapshot.facts | length }}, 1fr); gap:10px">
-        {% for f in d.snapshot.facts %}
+        {% for f in cover_facts %}
         <div class="card soft" style="padding:10px 12px">
           <div class="label">{{ f.label }}</div>
           <div class="num" style="font-size:18px;margin:4px 0 5px;line-height:1.1">{{ f.value }}</div>
@@ -60,7 +60,7 @@
     <div class="col" style="width:290px;flex:none">
       <div class="card" style="display:flex;align-items:center;gap:14px">
         <div style="width:74px;height:74px;border-radius:50%;background:conic-gradient(var(--brand) {{ d.icp.total * 3.6 }}deg, var(--line) 0);display:flex;align-items:center;justify-content:center;flex:none">
-          <div style="width:56px;height:56px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px">{{ d.icp.total | round | int }}</div>
+          <div style="width:56px;height:56px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:{{ 20 if d.icp.total | score | length < 3 else 17 }}px">{{ d.icp.total | score }}</div>
         </div>
         <div><div class="label">ICP fit · out of 100</div><div class="b" style="font-size:18px">Tier {{ d.icp.tier }}</div><div class="tiny ink2">{{ d.icp.verdict }}</div></div>
       </div>
@@ -97,8 +97,8 @@
       <div class="step"><span class="dot">1</span><div class="when">Day 0 · 15 min</div><h3>Read</h3><p>Read as far as the contact cards. Learn the why-now line and the three ways in.</p><div class="out">You can explain the account in 30 seconds.</div></div>
       <div class="step"><span class="dot">2</span><div class="when">Day 0 · 20 min</div><h3>Test it yourself</h3><p>Run {{ [d.mystery_shop | length, 3] | min }} live tests from the script as an ordinary customer. Never mention Sprinklr. Note what happens.</p><div class="out">You have seen it as their customer does.</div></div>
       <div class="step"><span class="dot">3</span><div class="when">Day 0 · 5 min</div><h3>Check</h3><p>Do the five pre-send checks below. Fix or stop.</p><div class="out">A clean, current contact list.</div></div>
-      <div class="step"><span class="dot">4</span><div class="when">Day 1</div><h3>Send</h3><p>Send message 1 to the {{ p1 | length }} priority-1 contacts, on each person's best channel. Start with their opener. Attach the infographic.</p><div class="out">{{ p1 | length }} personal first messages sent.</div></div>
-      <div class="step"><span class="dot">5</span><div class="when">Day 3 to 7</div><h3>Multi-thread</h3><p>Follow the sequence: LinkedIn, then call. Add a second buying centre.</p><div class="out">Two buying centres in play.</div></div>
+      <div class="step"><span class="dot">4</span><div class="when">Day 1</div><h3>Send</h3><p>Message one person per team first, on their best channel. Start with their opener. Attach the infographic.</p><div class="out">{{ first_messages }} first message{{ '' if first_messages == 1 else 's' }} sent, one per team.</div></div>
+      <div class="step"><span class="dot">5</span><div class="when">Day 3 to 7</div><h3>Multi-thread</h3><p>Follow the sequence: LinkedIn, then call. Message the next person in a team 3 working days later, with the second paragraph reworded.</p><div class="out">More than one person per team in play.</div></div>
       <div class="step"><span class="dot">6</span><div class="when">Day 8 to 10</div><h3>Make the ask</h3><p>Offer a short call to test our outside-in view against what they know. One clear ask.</p><div class="out">A meeting, a referral, or a clear no.</div></div>
       <div class="step"><span class="dot">7</span><div class="when">On reply</div><h3>Hand over</h3><p>Book the meeting. Share this brief and your test notes with the AE. Log it in CRM.</p><div class="out">Qualified meeting with context.</div></div>
     </div>
@@ -112,6 +112,7 @@
           <tr><td class="b">4</td><td>Check CRM. Open opportunity? Existing owner?</td><td class="n muted" style="white-space:nowrap">30 s</td></tr>
           <tr><td class="b">5</td><td>Read your message aloud. Would you send it to a friend who works there?</td><td class="n muted" style="white-space:nowrap">30 s</td></tr>
         </table>
+        <div class="rule" style="margin-top:7px"><b>Colleagues compare notes.</b> Never the same message to several colleagues on one day. No value number in any message.</div>
       </div>
       <div class="card">
         <h2>What you send</h2>
@@ -182,7 +183,7 @@
       {% if not why_split %}{{ secondary }}{% endif %}
     </div>
     <div style="width:420px;flex:none">
-      <h2>ICP scorecard · {{ d.icp.total | round | int }} / 100 · Tier {{ d.icp.tier }}</h2>
+      <h2>ICP scorecard · {{ d.icp.total | score }} / 100 · Tier {{ d.icp.tier }}</h2>
       <table class="tightrows">
         {% for l in d.icp.scorecard %}
         <tr><td style="width:128px" class="b">{{ l.line }}</td>
@@ -258,10 +259,10 @@
     {% endif %}
     {% if bpage.priorities %}
     <div style="flex:none">
-      <h2 style="margin-bottom:6px">What leadership says it wants</h2>
+      {% if bpage.tight %}<div class="label" style="margin-bottom:3px">What leadership says it wants</div>{% else %}<h2 style="margin-bottom:6px">What leadership says it wants</h2>{% endif %}
       <div class="grid" style="grid-template-columns: repeat({{ [d.snapshot.strategic_priorities | length, 1] | max }}, 1fr); gap:10px">
         {% for p in d.snapshot.strategic_priorities %}
-        <div class="card soft" style="padding:8px 10px"><div class="b small" style="line-height:1.25">{{ p.priority }}</div><div class="tiny ink2" style="margin-top:3px">{{ p.so_what }}</div></div>
+        <div class="card soft" style="padding:{{ '4px 10px' if bpage.tight else '8px 10px' }}"><div class="b small" style="line-height:1.25">{{ p.priority }}</div><div class="tiny ink2" style="margin-top:{{ 1 if bpage.tight else 3 }}px">{{ p.so_what }}</div></div>
         {% endfor %}
       </div>
     </div>
@@ -273,14 +274,26 @@
 {% endif %}
 
 {# ============ 4 BUYING CENTRES ============ #}
+{# The second wave is a table. Four people or fewer sit under the buying centres. More get pages of their own. #}
+{% macro later_table(people) -%}
+<table>
+  <tr><th style="width:22px">P</th><th style="width:22%">Who</th><th style="width:15%">Role in the deal</th><th style="width:24%">Hook</th><th>Opener</th><th style="width:13%">Channel</th></tr>
+  {% for c in people %}
+  <tr><td class="b">{{ c.priority }}</td>
+    <td><b>{{ c.name }}</b>{% if c.linkedin_url %} <a href="{{ c.linkedin_url }}" class="tiny" style="color:var(--brand);font-weight:600">LinkedIn ↗</a>{% endif %}<div class="tiny muted">{{ c.title }}</div></td>
+    <td>{{ c.deal_role | capitalize }}<div class="tiny muted">{{ c.centre }}{% if c.role_status != 'current' %} · verify role{% endif %}</div></td>
+    <td class="ink2">{{ c.hook }}</td><td>{{ c.opener }}</td><td class="tiny ink2">{{ c.best_channel }}</td></tr>
+  {% endfor %}
+</table>
+{%- endmacro %}
 <section class="page" id="people" data-title="Buying centres">
   <div class="head">
     <div><div class="kicker">Who decides</div><h1>Buying centres and <em>the people in them</em></h1>
-    <div class="sub">Blue bar = contact this week. The people-check agent looked at each name on the run date. “Verify role” marks a role it could not confirm. Check LinkedIn again before you send.</div></div>
+    <div class="sub">Blue bar = contact this week. “Verify role” = role not confirmed on the run date. Check LinkedIn before you send.</div></div>
     <div class="tagright">{{ m.wordmark(theme, logo) }}</div>
   </div>
-  <div class="body">
-    <div class="grid" style="grid-template-columns: repeat({{ centres | length }}, 1fr); gap:10px; flex:1; min-height:0">
+  <div class="body col" style="gap:14px">
+    <div class="grid" style="grid-template-columns: repeat({{ centres | length }}, 1fr); gap:10px; {{ 'flex:none; align-items:start' if later_here else 'flex:1; min-height:0' }}">
       {% for c in centres %}
       <div style="min-width:0;display:flex;flex-direction:column">
         <div style="background:var(--brand-dark);color:#fff;border-radius:8px 8px 0 0;padding:8px 10px">
@@ -300,6 +313,13 @@
       </div>
       {% endfor %}
     </div>
+    {% if later_here %}
+    <div style="flex:none">
+      <h2 style="margin-bottom:2px">Second wave: who comes next</h2>
+      <div class="tiny muted" style="margin-bottom:7px">Priority 2 = contact after a first reply, or in week two. Priority 3 = know the name, do not contact cold.</div>
+      {{ later_table(later_here) }}
+    </div>
+    {% endif %}
   </div>
   {{ m.foot(fl, fr) }}
 </section>
@@ -341,31 +361,24 @@
     <div class="tagright">{{ m.wordmark(theme, logo) }}</div>
   </div>
   <div class="body">
-    <table>
-      <tr><th style="width:22px">P</th><th style="width:22%">Who</th><th style="width:15%">Role in the deal</th><th style="width:24%">Hook</th><th>Opener</th><th style="width:13%">Channel</th></tr>
-      {% for c in page %}
-      <tr><td class="b">{{ c.priority }}</td>
-        <td><b>{{ c.name }}</b>{% if c.linkedin_url %} <a href="{{ c.linkedin_url }}" class="tiny" style="color:var(--brand);font-weight:600">LinkedIn ↗</a>{% endif %}<div class="tiny muted">{{ c.title }}</div></td>
-        <td>{{ c.deal_role | capitalize }}<div class="tiny muted">{{ c.centre }}{% if c.role_status != 'current' %} · verify role{% endif %}</div></td>
-        <td class="ink2">{{ c.hook }}</td><td>{{ c.opener }}</td><td class="tiny ink2">{{ c.best_channel }}</td></tr>
-      {% endfor %}
-    </table>
+    {{ later_table(page) }}
   </div>
   {{ m.foot(fl, fr) }}
 </section>
 {% endfor %}
 
 {# ============ 6 CHANNELS ============ #}
-<section class="page" id="channels" data-title="Channels">
+{% for chpage in channel_table_pages %}
+<section class="page" {% if loop.first %}id="channels"{% endif %} data-title="Channels{{ (' ' ~ loop.index) if channel_table_pages | length > 1 else '' }}">
   <div class="head">
-    <div><div class="kicker">Experience audit · the estate</div><h1>{{ channels | length }} support channels, <em>about {{ value.base.contacts }} assisted contacts a year</em></h1>
-    <div class="sub">Volumes are estimates unless marked disclosed. Assisted range: {{ value.low.contacts }} to {{ value.high.contacts }}. Self-service contacts are shown but not counted as assisted.</div></div>
+    <div><div class="kicker">Experience audit · the estate{% if channel_table_pages | length > 1 %} · {{ loop.index }} of {{ channel_table_pages | length }}{% endif %}</div><h1>{{ channel_phrase.text }}: <em>about {{ value.base.contacts }} assisted contacts a year</em></h1>
+    <div class="sub">Volumes are estimates unless marked disclosed. Assisted range: {{ value.low.contacts }} to {{ value.high.contacts }}. Self-service contacts are shown but not counted as assisted.{% if channel_phrase.extra | length > 1 %} Shown, but not counted as channels: {{ channel_phrase.extra | join(', ') }}.{% endif %}</div></div>
     <div class="tagright">{{ m.wordmark(theme, logo) }}</div>
   </div>
   <div class="body">
     <table>
       <tr><th style="width:21%">Channel</th><th style="width:190px">Est. contacts / year</th><th style="width:27%">What works</th><th>Headline gap or open question</th></tr>
-      {% for ch in channels %}
+      {% for ch in chpage %}
       <tr>
         <td><b>{{ ch.name }}</b><div class="tiny muted clamp2">{{ ch.type_label }} · {{ ch.market }}{% if ch.hours %} · {{ ch.hours }}{% endif %}</div></td>
         <td>{% if ch.volume %}<div style="display:flex;gap:6px;align-items:center"><b style="width:40px;flex:none">{{ ch.vol_fmt }}</b><div class="bar grow"><i style="width:{{ ch.vol_pct }}%"></i></div></div><div class="tiny muted">{{ ch.vol_range }} · {{ ch.volume.basis }}</div>{% else %}<span class="tiny muted">Not sized</span>{% endif %}</td>
@@ -377,13 +390,14 @@
   </div>
   {{ m.foot(fl, fr) }}
 </section>
+{% endfor %}
 
 {# ============ 6b INCUMBENT SCORECARD ============ #}
 {% for page in scorecard.pages %}
 <section class="page" {% if loop.first %}id="incumbents"{% endif %} data-title="Incumbent scorecard{{ (' ' ~ loop.index) if scorecard.pages | length > 1 else '' }}">
   <div class="head">
     <div><div class="kicker">Incumbent scorecard{% if scorecard.pages | length > 1 %} · {{ loop.index }} of {{ scorecard.pages | length }}{% endif %}</div><h1>What runs their service today{% if scorecard.v2 %}, <em>and when it may change</em>{% endif %}</h1>
-    <div class="sub">One row per layer of their service tools. {% if scorecard.v2 %}“Possibly” means a guess. {% endif %}Ask before you name any tool.</div></div>
+    <div class="sub">One row per layer{{ '' if scorecard.ask_rows else ' of their service tools' }}. {% if scorecard.v2 %}“Possibly” means a guess. {% endif %}Ask before you name any tool.{% if scorecard.ask_rows %} Each row's ask line is on the {{ tool_q_where }}.{% endif %}</div></div>
     <div class="tagright">{{ m.wordmark(theme, logo) }}{{ m.stamp('Internal. Never show to a prospect.' ~ (' Windows are estimates.' if scorecard.v2 else '')) }}</div>
   </div>
   <div class="body col" style="gap:9px">
@@ -528,17 +542,17 @@
 
 {# ============ 7b PAPER PATHS ============ #}
 {% for page in path_pages %}
-<section class="page" {% if loop.first %}id="paths"{% endif %} data-title="Paper paths{{ (' ' ~ loop.index) if path_pages | length > 1 else '' }}">
+<section class="page" {% if loop.first %}id="paths"{% endif %} data-title="Paper paths{{ (' ' ~ loop.index) if not loop.first else '' }}">
   <div class="head">
     <div><div class="kicker">Experience audit · paper paths{% if path_pages | length > 1 %} · {{ loop.index }} of {{ path_pages | length }}{% endif %}</div><h1>Paper paths: <em>what a customer must do, step by step</em></h1>
     <div class="sub">Read from help pages, customer reports and live tests. No step is invented. Each path stops where public view ends.</div></div>
     <div class="tagright">{{ m.wordmark(theme, logo) }}{{ m.stamp('Internal. A path on paper, not a measured journey.') }}</div>
   </div>
   <div class="body">
-    {% for pth in page %}
+    {% for pth in page.paths %}
     {% set per_row = [pth.steps | length + 1, 6] | min %}
-    <div class="path">
-      <div><div class="label">Scenario {{ loop.index }}</div><div class="b" style="font-size:12.5px;line-height:1.25;margin-top:3px">{{ pth.scenario }}</div>
+    <div class="path" style="--ps: {{ page.size }}px">
+      <div><div class="label">Scenario {{ pth.no }}</div><div class="b" style="font-size:12.5px;line-height:1.25;margin-top:3px">{{ pth.scenario }}</div>
         <div class="tiny muted" style="margin-top:4px">{{ pth.steps | length }} steps seen in public.</div></div>
       <div class="psteps" style="grid-template-columns: repeat({{ [per_row, 2] | max }}, 1fr)">
         {% for st in pth.steps %}
@@ -557,6 +571,7 @@
     </div>
     {% endfor %}
     <div class="keyline" style="margin-top:6px"><b>Where each step comes from:</b> <span class="k"><span class="basis">Help page</span> the brand's own guide</span><span class="k"><span class="basis">Customers say</span> public reviews or posts</span><span class="k"><span class="basis">Live test</span> seen by an SDR as a customer</span> <b>After the dashed box:</b> ask in discovery.</div>
+    {% if loop.last and paths_missing %}<div class="tiny ink2" style="margin-top:4px"><b>No path traced in this run:</b> {{ paths_missing | join(' · ') }}</div>{% endif %}
   </div>
   {{ m.foot(fl, fr) }}
 </section>
@@ -569,18 +584,19 @@
     <div class="tagright">{{ m.wordmark(theme, logo) }}</div>
   </div>
   <div class="body col" style="gap:10px">
-    <div class="grid g2" style="gap:26px;flex:1;min-height:0">
-      <div class="col" style="gap:8px">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-          {{ m.gauge(exp_index, 'Experience index', 'Level ' ~ exp_level[0] ~ ' · ' ~ exp_level[1], 120, exp_scored) }}
+    {% set gauge_w = 96 if channels | length > 8 else 120 %}
+    <div class="grid g2" style="gap:26px;flex:1;min-height:0;grid-template-rows:minmax(0, 1fr)">
+      <div class="col" style="gap:8px;min-height:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex:none">
+          {{ m.gauge(exp_index, 'Experience index', 'Level ' ~ exp_level[0] ~ ' · ' ~ exp_level[1], gauge_w, exp_scored) }}
           <div class="small ink2" style="max-width:290px">{{ d.maturity.experience_headline }}</div>
         </div>
         {{ m.ladder(EXP_LEVELS, exp_level[0] - 1 if exp_scored else -1) }}
         {{ m.heatmap(channels, EXP, 'exp_cells', 'exp_index', 'exp_partial') }}
       </div>
-      <div class="col" style="gap:8px">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-          {{ m.gauge(ai_index, 'AI index', 'Level ' ~ ai_level[0] ~ ' · ' ~ ai_level[1], 120, ai_scored) }}
+      <div class="col" style="gap:8px;min-height:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex:none">
+          {{ m.gauge(ai_index, 'AI index', 'Level ' ~ ai_level[0] ~ ' · ' ~ ai_level[1], gauge_w, ai_scored) }}
           <div class="small ink2" style="max-width:290px">{{ d.maturity.ai_headline }}</div>
         </div>
         {{ m.ladder(AI_LEVELS, ai_level[0] if ai_scored else -1) }}
@@ -600,15 +616,19 @@
 {% for pg in card_pages %}
 <section class="page" {% if loop.first %}id="cards"{% endif %} data-title="Channel cards {{ loop.index }}">
   <div class="head" style="margin-bottom:12px">
-    <div><div class="kicker">Channel cards · {{ loop.index }} of {{ card_pages | length }}</div>{% set names = pg.cards | map(attribute='name') | join(' · ') %}<h1{% if not pg.wide %} style="font-size:22px"{% endif %}>{{ names if pg.wide or names | length <= 64 else 'Channel cards: what each channel does today' }}{% if pg.part == 'ai' %} <em>· the AI in it</em>{% endif %}</h1></div>
+    <div><div class="kicker">Channel cards · {{ loop.index }} of {{ card_pages | length }}</div>{% set names = (pg.halves | map(attribute='card') if pg.mixed else pg.cards) | map(attribute='name') | join(' · ') %}<h1{% if not pg.wide or pg.mixed %} style="font-size:22px"{% endif %}>{{ names if (pg.wide and not pg.mixed) or names | length <= 64 else 'Channel cards: what each channel does today' }}{% if pg.parts > 1 and not pg.mixed %} <em>· part {{ pg.part }} of {{ pg.parts }}</em>{% endif %}</h1></div>
     <div class="tagright">{{ m.wordmark(theme, logo) }}{{ m.stamp('Internal. “Not known” rows say how to find out.') }}</div>
   </div>
   <div class="body">
-    {% if pg.wide %}
-    {{ m.channel_card(pg.cards[0], true, pg.part) }}
+    {% if pg.mixed %}
+    <div class="grid" style="grid-template-columns: 1fr 1fr; gap:8px; align-items:start">
+      {% for h in pg.halves %}{{ m.channel_card(h.card, h) }}{% endfor %}
+    </div>
+    {% elif pg.wide %}
+    {{ m.channel_card(pg.cards[0], pg) }}
     {% else %}
-    <div class="grid g2" style="gap:14px;align-items:start">
-      {% for c in pg.cards %}{{ m.channel_card(c) }}{% endfor %}
+    <div class="grid" style="grid-template-columns: {{ pg.split[0] }}fr {{ pg.split[1] }}fr; gap:14px; align-items:start">
+      {% for c in pg.cards %}{{ m.channel_card(c, pg) }}{% endfor %}
     </div>
     {% endif %}
     <div class="keyline" style="margin-top:6px;flex:none">{% for label, gloss in q_basis_gloss %}<span class="k"><span class="basis{{ ' inferred' if label in ['Inferred', 'Not known'] else '' }}">{{ label }}</span> {{ gloss }}</span> {% endfor %}<span class="k"><b>R4-01</b> = evidence id</span></div>
@@ -618,6 +638,20 @@
 {% endfor %}
 
 {# ============ 8c WHAT CUSTOMERS SAY ============ #}
+{# Themes that do not fit under the ratings go on to a second page. The side column counts what it has no room to print. #}
+{% macro theme_table(themes) -%}
+<table>
+  <tr><th style="width:21%">Theme</th><th style="width:17%">Where</th><th>What customers describe</th><th style="width:70px">How often</th><th style="width:80px">Severity</th><th style="width:132px">Seen in</th></tr>
+  {% for t in themes %}
+  <tr><td class="b">{{ t.theme }}</td>
+    <td class="tiny ink2">{{ t.channel }}{% if t.stage %}<br>Stage {{ t.stage }}{% if t.stage_name %} · {{ t.stage_name }}{% endif %}{% endif %}</td>
+    <td>{{ t.paraphrase }}</td>
+    <td>{{ (t.frequency or '') | capitalize }}</td>
+    <td>{% if t.severity in [1, 2, 3] %}{{ m.sev(t.severity) }}{% endif %}</td>
+    <td class="tiny ink2">{% if t.source_count is not none and t.source_count is defined %}{{ t.source_count }} sources{% endif %}{% if t.evidence %} <span class="refs">{{ t.evidence[:2] | join(', ') }}</span>{% endif %}{% if t.date_range %}<br><span style="white-space:nowrap">{{ t.date_range }}</span>{% endif %}</td></tr>
+  {% endfor %}
+</table>
+{%- endmacro %}
 {% if voc %}
 <section class="page" id="customers" data-title="What customers say">
   <div class="head">
@@ -641,17 +675,8 @@
       <div class="grow">
         <h2>Themes, most serious first</h2>
         {% if voc.themes %}
-        <table>
-          <tr><th style="width:21%">Theme</th><th style="width:17%">Where</th><th>What customers describe</th><th style="width:70px">How often</th><th style="width:80px">Severity</th><th style="width:132px">Seen in</th></tr>
-          {% for t in voc.themes %}
-          <tr><td class="b">{{ t.theme }}</td>
-            <td class="tiny ink2">{{ t.channel }}{% if t.stage %}<br>Stage {{ t.stage }}{% if t.stage_name %} · {{ t.stage_name }}{% endif %}{% endif %}</td>
-            <td>{{ t.paraphrase }}</td>
-            <td>{{ (t.frequency or '') | capitalize }}</td>
-            <td>{% if t.severity in [1, 2, 3] %}{{ m.sev(t.severity) }}{% endif %}</td>
-            <td class="tiny ink2">{% if t.source_count is not none and t.source_count is defined %}{{ t.source_count }} sources{% endif %}{% if t.evidence %} <span class="refs">{{ t.evidence[:2] | join(', ') }}</span>{% endif %}{% if t.date_range %}<br><span style="white-space:nowrap">{{ t.date_range }}</span>{% endif %}</td></tr>
-          {% endfor %}
-        </table>
+        {{ theme_table(voc.theme_pages[0]) }}
+        {% if voc.theme_pages | length > 1 %}<div class="tiny muted" style="margin-top:5px">{{ voc.themes | length - voc.theme_pages[0] | length }} more theme{{ '' if voc.themes | length - voc.theme_pages[0] | length == 1 else 's' }} on the next page.</div>{% endif %}
         {% else %}<div class="card soft">No customer themes were found in this run. See what was not searched.</div>{% endif %}
       </div>
       <div style="width:336px;flex:none" class="col" >
@@ -659,16 +684,16 @@
         <div class="card" style="padding:9px 12px">
           <div class="label">Regulator, ombudsman and news signals</div>
           <table class="tightrows" style="font-size:10px;margin-top:3px">
-            {% for sg in voc.signals[:5] %}<tr><td style="width:70px;white-space:nowrap" class="b">{{ sg.date }}</td><td>{% if sg.kind %}<span class="basis">{{ sg.kind }}</span> {% endif %}{{ sg.what }}</td></tr>{% endfor %}
+            {% for sg in voc.signals[:voc.n_signals] %}<tr><td style="width:70px;white-space:nowrap" class="b">{{ sg.date }}</td><td>{% if sg.kind %}<span class="basis">{{ sg.kind }}</span> {% endif %}{{ sg.what }}</td></tr>{% endfor %}
           </table>
-          {% if voc.signals | length > 5 %}<div class="tiny muted">+{{ voc.signals | length - 5 }} more in the dossier.</div>{% endif %}
+          {% if voc.signals | length > voc.n_signals %}<div class="tiny muted">+{{ voc.signals | length - voc.n_signals }} more in the dossier.</div>{% endif %}
         </div>
         {% endif %}
         {% if voc.strengths %}
         <div class="card" style="padding:9px 12px;background:var(--good-bg);border-color:transparent">
           <div class="label" style="color:var(--good-ink)">What customers praise</div>
-          <ul class="tight small" style="margin-top:3px">{% for x in voc.strengths[:4] %}<li>{{ x.text }}</li>{% endfor %}</ul>
-          {% if voc.strengths | length > 4 %}<div class="tiny muted">+{{ voc.strengths | length - 4 }} more in the dossier.</div>{% endif %}
+          <ul class="tight small" style="margin-top:3px">{% for x in voc.strengths[:voc.n_strengths] %}<li>{{ x.text }}</li>{% endfor %}</ul>
+          {% if voc.strengths | length > voc.n_strengths %}<div class="tiny muted">+{{ voc.strengths | length - voc.n_strengths }} more in the dossier.</div>{% endif %}
         </div>
         {% endif %}
         <div class="card soft" style="padding:9px 12px">
@@ -680,6 +705,19 @@
   </div>
   {{ m.foot(fl, fr) }}
 </section>
+{% for more in voc.theme_pages[1:] %}
+<section class="page" data-title="What customers say {{ loop.index + 1 }}">
+  <div class="head">
+    <div><div class="kicker">Voice of the customer · {{ loop.index + 1 }} of {{ voc.theme_pages | length }}</div><h1>What customers say <em>about getting help</em></h1></div>
+    <div class="tagright">{{ m.wordmark(theme, logo) }}{{ m.stamp('Internal, for your understanding. Never quote a score to the prospect.') }}</div>
+  </div>
+  <div class="body">
+    <h2>Themes, most serious first, continued</h2>
+    {{ theme_table(more) }}
+  </div>
+  {{ m.foot(fl, fr) }}
+</section>
+{% endfor %}
 {% endif %}
 
 {# ============ 9 GAP MAP ============ #}
@@ -712,12 +750,12 @@
   <div class="head">
     <div><div class="kicker">Business case · illustrative</div><h1>Value at stake: <em>{{ value.low.total }} to {{ value.base.total }} a year</em></h1>
     <div class="sub">{{ d.business_case.narrative }}</div></div>
-    <div class="tagright">{{ m.wordmark(theme, logo) }}</div>
+    <div class="tagright">{{ m.wordmark(theme, logo) }}{{ m.stamp('No value number in any message. ' ~ ('Only the infographic carries the low-to-base range.' if pv.show_value_band else 'The infographic shows no value number for this account.')) }}</div>
   </div>
   <div class="body col" style="gap:12px">
     <div class="grid g4" style="gap:10px;flex:none">
-      <div class="card soft"><div class="label">Cost to serve today · est.</div><div class="num" style="margin-top:4px">{{ value.base.cost }}</div><div class="tiny muted">{{ value.base.contacts }} assisted contacts · about {{ value.base.agents }} agents</div></div>
-      <div class="card tint" style="box-shadow:inset 0 0 0 2px var(--brand)"><div class="label">Low · for meetings, never in outreach</div><div class="num" style="margin-top:4px">{{ value.low.total }}</div><div class="tiny ink2">{{ value.low.pct }} of a {{ value.low.cost }} cost base</div></div>
+      <div class="card soft"><div class="label">Cost to serve today · est.</div><div class="num" style="margin-top:4px">{{ value.base.cost }}</div><div class="tiny muted">{{ value.base.contacts }} assisted contacts · about {{ value.base.agents }} agents{% if agents_implied %}. The volume alone implies about {{ agents_implied }}{% endif %}</div></div>
+      <div class="card tint" style="box-shadow:inset 0 0 0 2px var(--brand)"><div class="label">Low · the figure to use in a meeting</div><div class="num" style="margin-top:4px">{{ value.low.total }}</div><div class="tiny ink2">{{ value.low.pct }} of a {{ value.low.cost }} cost base</div></div>
       <div class="card"><div class="label">Base</div><div class="num" style="margin-top:4px">{{ value.base.total }}</div><div class="tiny muted">{{ value.base.pct }} of a {{ value.base.cost }} cost base</div></div>
       <div class="card"><div class="label">High · only with their data</div><div class="num" style="margin-top:4px">{{ value.high.total }}</div><div class="tiny muted">{{ value.high.pct }} of a {{ value.high.cost }} cost base</div></div>
     </div>
@@ -763,11 +801,11 @@
 <section class="page" {% if loop.first %}id="outreach"{% endif %} data-title="Outreach {{ loop.index }}">
   <div class="head">
     <div><div class="kicker">Outreach kit · sequence {{ loop.index }} of {{ sequence_pages | length }}</div><h1>{{ seq.persona }}</h1>
-    <div class="sub">For: {{ seq.for_contacts | join(', ') or 'anyone in this persona' }}. Replace the first line with the person's opener. Keep the rest.</div></div>
+    <div class="sub" style="max-width:1000px">{% if seq.plan or seq.later %}{% if seq.plan and seq.plan[0].wait == 0 %}Message one person per team first: <b>{{ seq.plan[0].names | join(', ') }}</b>. {% else %}Message one person per team first. Nobody in this sequence goes on day 1. {% endif %}{% for w in seq.plan if w.wait %}{{ w.wait }} working days later, with the second paragraph reworded: <b>{{ w.names | join(', ') }}</b>. {% else %}Message the next person in a team 3 working days later, with the second paragraph reworded. {% endfor %}{% for l in seq.later %}{{ l.rule }}: <b>{{ l.names | join(', ') }}</b>. {% endfor %}{% else %}For anyone in this persona. Message one person per team first. Message the next person 3 working days later, with the second paragraph reworded. {% endif %}Never the same message to several colleagues on one day. Open with the person's own opener.</div></div>
     <div class="tagright">{{ m.wordmark(theme, logo) }}</div>
   </div>
   <div class="body">
-    <div class="grid" style="grid-template-columns: repeat({{ 3 if seq.steps | length > 4 else [seq.steps | length, 2] | max }}, 1fr); gap:12px; flex:1; min-height:0; align-content:start">
+    <div class="grid" style="grid-template-columns: repeat({{ 3 if seq.steps | length > 4 else [seq.steps | length, 2] | max }}, 1fr); gap:12px; flex:{{ 'none' if seq.people else '1' }}; min-height:0; align-content:start">
       {% for st in seq.steps %}
       <div class="msg">
         <div class="mh"><span><span class="pill brand">Day {{ st.day }}</span> <span class="pill">{{ {'email': 'Email', 'linkedin': 'LinkedIn', 'call': 'Call', 'event': 'Event'}[st.channel] }}</span></span><button class="copy" type="button">Copy</button></div>
@@ -776,6 +814,14 @@
       </div>
       {% endfor %}
     </div>
+    {% if seq.people %}
+    <div style="flex:none;margin-top:12px">
+      <table class="tightrows">
+        <tr><th style="width:198px">When</th><th style="width:338px">Who gets this sequence</th><th>Their opener</th></tr>
+        {% for c in seq.people %}<tr><td class="ink2">{{ c.when }}</td><td><b>{{ c.name }}</b> <span class="muted">{{ c.title }}</span></td><td class="copytext">{{ c.opener }}</td></tr>{% endfor %}
+      </table>
+    </div>
+    {% endif %}
   </div>
   {{ m.foot(fl, fr) }}
 </section>
@@ -805,14 +851,27 @@
 </section>
 
 {# ============ 12b DISCOVERY ============ #}
+{# Every scorecard row's ask line, in scorecard order. Under the discovery questions when both fit, else on a page of its own. #}
+{% macro tool_questions() -%}
+<div style="flex:none">
+  <h2 style="margin-bottom:2px">Tool questions, one for each scorecard row</h2>
+  <div class="tiny muted" style="margin-bottom:6px">Ask these to learn what they run. The rule says whether you may name the tool. A row we must never raise has no question.</div>
+  <table class="tightrows">
+    <tr><th style="width:230px">Scorecard row</th><th style="width:150px">Rule</th><th>Ask this</th></tr>
+    {% for r in scorecard.ask_rows %}
+    <tr><td class="b">{{ r.layer }}</td><td class="ink2">{{ r.say_label }}</td><td><b>{{ r.ask_line }}</b>{% if r.same_as %} <span class="refs">Also question {{ r.same_as }}</span>{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{%- endmacro %}
 <section class="page" data-title="Discovery">
   <div class="head">
     <div><div class="kicker">First call</div><h1>Discovery questions that <em>test what we could not see</em></h1>
     <div class="sub">Open questions. Ask, then listen. Each one checks a point in this brief against what they know.</div></div>
     <div class="tagright">{{ m.wordmark(theme, logo) }}</div>
   </div>
-  <div class="body">
-    <div class="grid g2" style="gap:12px 26px;align-content:start">
+  <div class="body col" style="gap:14px">
+    <div class="grid g2" style="gap:12px 26px;align-content:start;flex:none">
       {% for q in d.discovery_questions %}
       <div style="display:flex;gap:10px;border-bottom:1px solid var(--line);padding-bottom:9px">
         <span class="avatar" style="width:24px;height:24px;font-size:11px">{{ loop.index }}</span>
@@ -820,37 +879,73 @@
       </div>
       {% endfor %}
     </div>
+    {% if tool_q_here %}{{ tool_questions() }}{% endif %}
   </div>
   {{ m.foot(fl, fr) }}
 </section>
+{% if scorecard.ask_rows and not tool_q_here %}
+<section class="page" data-title="Tool questions">
+  <div class="head">
+    <div><div class="kicker">First call</div><h1>Tool questions, <em>row by row</em></h1></div>
+    <div class="tagright">{{ m.wordmark(theme, logo) }}</div>
+  </div>
+  <div class="body">{{ tool_questions() }}</div>
+  {{ m.foot(fl, fr) }}
+</section>
+{% endif %}
 
 {# ============ 13 OBJECTIONS ============ #}
+{# Do not say: two boxes of at most six lines. They sit beside the objections when both columns fit, else on a page of their own. #}
+{% macro dns_box(b, big=false) -%}
+<div class="card dns{{ ' big' if big else '' }}">
+  <div class="label">Do not say</div>
+  <h2>{{ b.title }}</h2>
+  <ul class="tight {{ '' if big else 'small' }}">{% for x in b.rows %}<li>{{ x }}</li>{% endfor %}</ul>
+  {% if b.more %}<div class="tiny">+{{ b.more }} more in the dossier.</div>{% endif %}
+</div>
+{%- endmacro %}
 <section class="page" data-title="Objections">
   <div class="head">
     <div><div class="kicker">Stay credible</div><h1>Objections, and <em>what never to say</em></h1></div>
     <div class="tagright">{{ m.wordmark(theme, logo) }}</div>
   </div>
   <div class="body row" style="gap:22px">
-    <div class="grow">
-      <h2>Likely objections</h2>
-      <table>
-        <tr><th style="width:36%">They say</th><th>You say</th></tr>
-        {% for o in d.objections %}<tr><td class="b">“{{ o.objection }}”</td><td>{{ o.response }}</td></tr>{% endfor %}
-      </table>
-    </div>
-    <div style="width:420px;flex:none" class="col">
-      <div class="card" style="background:var(--crit-bg);border-color:transparent">
-        <h2 style="color:var(--crit-ink)">Do not say</h2>
-        <ul class="tight small">{% for x in d.do_not_say %}<li>{{ x }}</li>{% endfor %}</ul>
+    <div class="grow col" style="gap:12px">
+      <div>
+        <h2>Likely objections</h2>
+        <table>
+          <tr><th style="width:36%">They say</th><th>You say</th></tr>
+          {% for o in d.objections %}<tr><td class="b">“{{ o.objection }}”</td><td>{{ o.response }}</td></tr>{% endfor %}
+        </table>
       </div>
       <div class="card soft">
         <h2>Analyst facts you may cite</h2>
-        <ul class="tight tiny ink2">{% for a in analyst_safe %}<li>{{ a.what.split(' - ')[0] }}: {{ a.what.split(' - ')[1:] | join(' - ') | truncate(120) }} ({{ a.source_date }})</li>{% endfor %}</ul>
+        <ul class="tight tiny ink2">{% for a in analyst_safe %}<li>{{ a.what.split(' - ')[0] }}: {{ a.what.split(' - ')[1:] | join(' - ') }} ({{ a.source_date }})</li>{% endfor %}</ul>
       </div>
+      {% if not dns_beside %}<div class="tiny muted">What never to say is on the next page.</div>{% endif %}
+    </div>
+    {% if dns_beside %}
+    <div style="width:420px;flex:none" class="col">
+      {% for b in do_not_say %}{{ dns_box(b) }}{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  {{ m.foot(fl, fr) }}
+</section>
+{% if not dns_beside %}
+<section class="page" data-title="Do not say">
+  <div class="head">
+    <div><div class="kicker">Stay credible · continued</div><h1>What <em>never to say</em></h1></div>
+    <div class="tagright">{{ m.wordmark(theme, logo) }}</div>
+  </div>
+  <div class="body">
+    <div class="grid g2" style="gap:14px;align-items:start">
+      {% for b in do_not_say %}{{ dns_box(b, true) }}{% endfor %}
     </div>
   </div>
   {{ m.foot(fl, fr) }}
 </section>
+{% endif %}
 
 {# ============ 14 VALIDATION STAMP ============ #}
 {% set v = d.meta.validation %}
@@ -886,9 +981,10 @@
         <h2>Validation gates</h2>
         <table class="tightrows">
           <tr><th style="width:112px">Gate</th><th style="width:158px">Checked by</th><th style="width:116px">Result</th><th>Note</th></tr>
-          {% for g in v.gates %}<tr><td class="b">{{ g.gate }}</td><td>{{ g.by }}</td><td>{{ m.gate(g.status) }}</td><td class="ink2">{{ g.note }}</td></tr>{% endfor %}
-          <tr><td class="b">G5 Dossier</td><td>Code: validate.py</td><td>{{ m.gate('pass' if report.passed and not report.warnings else 'pass_with_notes' if report.passed else 'fail') }}</td><td class="ink2">Schema, sources, freshness, scores, maths. {{ report.errors | length }} error{{ '' if report.errors | length == 1 else 's' }}, {{ report.warnings | length }} warning{{ '' if report.warnings | length == 1 else 's' }}.</td></tr>
-          <tr><td class="b">G6 Content rules</td><td>Code: validate.py</td><td>{{ m.gate('pass' if report.passed else 'fail') }}</td><td class="ink2">Prospect content uses only facts checked on the page, by two sources or by live test. No people, no vendor names.</td></tr>
+          {% for g in gate_rows %}<tr><td class="b">{{ g.gate }}</td><td>{{ g.by }}</td><td>{{ m.gate(g.status) }}</td><td class="ink2">{{ g.note }}</td></tr>{% endfor %}
+          <tr><td class="b">G5 Dossier</td><td>Code</td><td>{{ m.gate('pass' if report.passed and not report.warnings else 'pass_with_notes' if report.passed else 'fail') }}</td><td class="ink2">Schema, sources, freshness, scores, maths. {{ report.errors | length }} error{{ '' if report.errors | length == 1 else 's' }}, {{ report.warnings | length }} warning{{ '' if report.warnings | length == 1 else 's' }}.</td></tr>
+          <tr><td class="b">G6 Content rules</td><td>Code</td><td>{{ m.gate('pass' if report.passed else 'fail') }}</td><td class="ink2">Prospect content uses only facts checked on the page, by two sources or by live test. No people, no vendor names.</td></tr>
+          {% if not g7_run %}<tr><td class="b">G7 Content QA</td><td>QA agents</td><td>{{ m.gate('not_run') }}</td><td class="ink2">G7 not run. No completeness, plain-English or prospect-read check is recorded for this build.</td></tr>{% endif %}
           <tr><td class="b">G8 Human</td><td>You</td><td>{{ m.gate('pending') }}</td><td class="ink2">Five checks on page 2, before every send.</td></tr>
         </table>
       </div>
@@ -897,11 +993,11 @@
       <div class="row" style="gap:12px;align-items:flex-start">
         {% if model_rows %}
         <div class="card grow" style="padding:8px 12px">
-          <div class="label">Model and effort, by agent</div>
+          <div class="label">Which model did which job</div>
           <table class="tightrows" style="font-size:9.8px;margin-top:2px">
-            {% for setting, agents in model_rows %}<tr><td style="width:104px;padding:2.5px 8px 2.5px 0;white-space:nowrap" class="b">{{ setting }}</td><td style="padding:2.5px 0" class="ink2">{{ agents | join(' · ') }}</td></tr>{% endfor %}
+            {% for r in model_rows %}<tr><td style="width:112px;padding:2.5px 8px 2.5px 0;white-space:nowrap" class="b">{{ r.model }}</td><td style="padding:2.5px 0" class="ink2">{{ r.jobs }}</td></tr>{% endfor %}
           </table>
-          <div class="tiny muted" style="margin-top:3px">Inherit = the model the run was started on.</div>
+          {% if model_rows | length > 1 and models_note %}<div class="tiny muted" style="margin-top:3px">The stronger the model, the more a mistake in that job would cost.{% if model_rows | selectattr('model', 'equalto', "The run's own model") | list %} The run's own model is the one the run was started on.{% endif %}</div>{% endif %}
         </div>
         {% endif %}
         {% if connectors %}

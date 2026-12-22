@@ -7,6 +7,14 @@
 ## Notes
 - `meta`: `account`, `slug` (the work folder name), `run_date`, `region`, `focus`. Leave `validation`, `models`, `connectors` and `reverify_by` to S1c and the code.
 - `snapshot.strategic_priorities`: 2 to 6, in the brand's own words, each with a `so_what` for service.
+- `snapshot.facts`: two of them follow fixed rules.
+
+| Cover fact | Rule |
+|---|---|
+| `label: "Service channels"` | `value` is the number alone, e.g. "7". Count only channels in the index: leave out roster rows with `exclude_from_index: true` |
+| `label: "Assisted contacts a year"`, `basis: "estimate"` | The cover prints the value model's own total, "About 9.8M". Your number is replaced. Keep the label and the basis exactly |
+| The channel count in a sentence, such as an ICP reason | Write it one way: "N service channels, plus the <excluded row's name>". Two excluded rows? Name both after the count. The same N everywhere |
+
 - `snapshot.why_now_headline`: max 20 words. It names one dated initiative the brand itself announced. No incident. No congratulations. No timing words such as "renewal".
 - `icp`: use V4's scorecard. Nine lines, framework order, same points. Each line is `{line, max, points, reason}`: leave out V4's `finding_refs`. The nine `max` values add up to 100. Short reasons, max 14 words each.
 - `icp.tier`: A is 75 to 100, B is 55 to 74, C is under 55. If V4's `tier` and `total` disagree, write the tier the total gives.
@@ -41,8 +49,9 @@ Start from `board_agenda` in the R1 block. Check each row against V1's `board_re
 
 ## `contacts`
 - Only people V3 marked `current` or `likely_current`. Drop everyone in `remove_from_outreach`. At least 5 people.
-- Priority 1 = 5 to 8 people with the best mix of relevance and role confidence.
+- Priority 1 = 5 to 8 people with the best mix of relevance and role confidence. Priority 2 = only after a first reply, or in week two. Priority 3 = know the name, do not contact cold. The kit prints the rule in its "When" column for a priority 2 or 3 name that a sequence lists.
 - Apply V3 and V5 opener fixes. An opener never starts with congratulations or praise.
+- An opener names no contact but its own. No tool name. No contract or support timing word. No number for a rating, a review count, an index, a score or money. Code fails each of these.
 
 | Field | Where it comes from |
 |---|---|

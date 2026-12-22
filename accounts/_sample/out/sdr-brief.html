@@ -109,6 +109,11 @@ td.n, th.n { text-align: right; padding-right: 0; }
 .heat .hh { font-size: 9px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; padding: 0 2px 4px; display: flex; align-items: flex-end; line-height: 1.2; }
 .heat .rh { font-size: 10.5px; font-weight: 600; padding-right: 8px; display: flex; align-items: center; line-height: 1.2; }
 .heat .c { border-radius: 4px; min-height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; position: relative; }
+/* more than 8 channels: the rows shrink to share the page, so every channel stays on one page */
+.heat.dense { flex: 1; min-height: 0; align-content: start; }
+.heat.dense .c { min-height: 0; font-size: 11px; }
+.heat.dense .rh { font-size: 9.4px; line-height: 1.1; }
+.heat.dense .c.na { font-size: 8px; }
 .c.l0 { background: #eef1f5; color: var(--ink-2); } .c.l1 { background: var(--s1); color: #0b2a52; } .c.l2 { background: var(--s2); color: #06224a; } .c.l3 { background: var(--s3); color: #06283d; } .c.l4 { background: var(--s4); color: #fff; } .c.l5 { background: var(--s5); color: #fff; }
 .c.na { background: repeating-linear-gradient(135deg, #f1efef 0 4px, #fff 4px 8px); color: var(--muted); font-weight: 600; font-size: 9px; border: 1px dashed #c9cdd6; }
 .c.inf::after { content: ""; position: absolute; inset: 2px; border: 1.5px dashed rgba(255,255,255,.85); border-radius: 3px; }
@@ -218,6 +223,8 @@ table.score td .tiny { line-height: 1.3; }
 /* channel cards */
 .ccard { border: 1px solid var(--line); border-radius: 10px; padding: 10px 13px 9px; display: flex; flex-direction: column; gap: 7px; min-width: 0; font-size: 9.7px; line-height: 1.32; }
 .ccard.wide { padding: 13px 16px; gap: 10px; }
+.ccard.wide.half { padding: 13px 12px; }
+.ccard.half .ccols { grid-template-columns: 1fr; }
 .ccard.roomy { font-size: 11px; line-height: 1.42; gap: 13px; }
 .ccard.roomy .ccol { gap: 14px; }
 .ccard.roomy table.qtab td { padding-top: 4px; padding-bottom: 4px; }
@@ -248,11 +255,23 @@ table.qtab td.qb { width: 62px; padding-right: 0; text-align: right; }
 .path { display: grid; grid-template-columns: 178px 1fr; gap: 14px; padding: 9px 0 10px; border-bottom: 1px solid var(--line); align-items: stretch; }
 .path:last-of-type { border-bottom: 0; }
 .psteps { display: grid; gap: 6px; }
-.pstep { background: var(--soft); border-radius: 8px; padding: 7px 9px 7px; font-size: 9.8px; line-height: 1.34; min-width: 0; }
+.pstep { background: var(--soft); border-radius: 8px; padding: 7px 9px 7px; font-size: var(--ps, 9.8px); line-height: 1.34; min-width: 0; }
 .pstep .pn { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 9.5px; font-weight: 700; color: var(--ink); }
 .pstep .pn i { width: 17px; height: 17px; border-radius: 50%; background: var(--brand); color: #fff; font-style: normal; font-weight: 800; font-size: 10px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .pstep.end { background: repeating-linear-gradient(135deg, #f1efef 0 5px, #fff 5px 10px); border: 1px dashed #b9bec8; }
 .pstep.end .pn i { background: var(--ink-2); }
+
+/* a short rule the reader must not miss */
+.rule { font-size: 10px; line-height: 1.38; padding: 5px 9px; border-radius: 6px; background: var(--crit-bg); color: var(--crit-ink); }
+.rule b { color: var(--crit-ink); }
+
+/* do not say: two boxes of at most six lines */
+.card.dns { background: var(--crit-bg); border-color: transparent; }
+.card.dns .label { color: var(--crit-ink); }
+.card.dns h2 { color: var(--crit-ink); margin: 1px 0 6px; }
+.card.dns.big { padding: 16px 20px; font-size: 13px; line-height: 1.45; }
+.card.dns.big h2 { font-size: 17px; margin-bottom: 10px; }
+.card.dns.big li { margin-bottom: 7px; padding-left: 14px; }
 
 /* screen navigation for the SDR cockpit view */
 .nav { display: none; }
@@ -298,11 +317,11 @@ a { color: inherit; }</style>
         </div>
         <div class="card soft" style="padding:10px 12px">
           <div class="label">Assisted contacts a year</div>
-          <div class="num" style="font-size:18px;margin:4px 0 5px;line-height:1.1">About 9.75M</div>
+          <div class="num" style="font-size:18px;margin:4px 0 5px;line-height:1.1">About 9.8M</div>
           <span class="basis estimate">estimate</span>
         </div>
         <div class="card soft" style="padding:10px 12px">
-          <div class="label">Live service channels</div>
+          <div class="label">Service channels</div>
           <div class="num" style="font-size:18px;margin:4px 0 5px;line-height:1.1">7</div>
           <span class="basis ">disclosed</span>
         </div>
@@ -349,9 +368,9 @@ a { color: inherit; }</style>
     <div class="col" style="width:290px;flex:none">
       <div class="card" style="display:flex;align-items:center;gap:14px">
         <div style="width:74px;height:74px;border-radius:50%;background:conic-gradient(var(--brand) 333.0deg, var(--line) 0);display:flex;align-items:center;justify-content:center;flex:none">
-          <div style="width:56px;height:56px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px">92</div>
+          <div style="width:56px;height:56px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px">92.5</div>
         </div>
-        <div><div class="label">ICP fit · out of 100</div><div class="b" style="font-size:18px">Tier A</div><div class="tiny ink2">Tier A. High volume, seven channels, a public AI agenda and visible gaps between channels. Full pack, multi-thread now.</div></div>
+        <div><div class="label">ICP fit · out of 100</div><div class="b" style="font-size:18px">Tier A</div><div class="tiny ink2">Tier A. High volume, seven service channels, a public AI agenda and visible gaps between channels. Full pack, multi-thread now.</div></div>
       </div>
       <div class="card">
         <div class="gauge">
@@ -404,8 +423,8 @@ a { color: inherit; }</style>
       <div class="step"><span class="dot">1</span><div class="when">Day 0 · 15 min</div><h3>Read</h3><p>Read as far as the contact cards. Learn the why-now line and the three ways in.</p><div class="out">You can explain the account in 30 seconds.</div></div>
       <div class="step"><span class="dot">2</span><div class="when">Day 0 · 20 min</div><h3>Test it yourself</h3><p>Run 3 live tests from the script as an ordinary customer. Never mention Sprinklr. Note what happens.</p><div class="out">You have seen it as their customer does.</div></div>
       <div class="step"><span class="dot">3</span><div class="when">Day 0 · 5 min</div><h3>Check</h3><p>Do the five pre-send checks below. Fix or stop.</p><div class="out">A clean, current contact list.</div></div>
-      <div class="step"><span class="dot">4</span><div class="when">Day 1</div><h3>Send</h3><p>Send message 1 to the 5 priority-1 contacts, on each person's best channel. Start with their opener. Attach the infographic.</p><div class="out">5 personal first messages sent.</div></div>
-      <div class="step"><span class="dot">5</span><div class="when">Day 3 to 7</div><h3>Multi-thread</h3><p>Follow the sequence: LinkedIn, then call. Add a second buying centre.</p><div class="out">Two buying centres in play.</div></div>
+      <div class="step"><span class="dot">4</span><div class="when">Day 1</div><h3>Send</h3><p>Message one person per team first, on their best channel. Start with their opener. Attach the infographic.</p><div class="out">4 first messages sent, one per team.</div></div>
+      <div class="step"><span class="dot">5</span><div class="when">Day 3 to 7</div><h3>Multi-thread</h3><p>Follow the sequence: LinkedIn, then call. Message the next person in a team 3 working days later, with the second paragraph reworded.</p><div class="out">More than one person per team in play.</div></div>
       <div class="step"><span class="dot">6</span><div class="when">Day 8 to 10</div><h3>Make the ask</h3><p>Offer a short call to test our outside-in view against what they know. One clear ask.</p><div class="out">A meeting, a referral, or a clear no.</div></div>
       <div class="step"><span class="dot">7</span><div class="when">On reply</div><h3>Hand over</h3><p>Book the meeting. Share this brief and your test notes with the AE. Log it in CRM.</p><div class="out">Qualified meeting with context.</div></div>
     </div>
@@ -419,6 +438,7 @@ a { color: inherit; }</style>
           <tr><td class="b">4</td><td>Check CRM. Open opportunity? Existing owner?</td><td class="n muted" style="white-space:nowrap">30 s</td></tr>
           <tr><td class="b">5</td><td>Read your message aloud. Would you send it to a friend who works there?</td><td class="n muted" style="white-space:nowrap">30 s</td></tr>
         </table>
+        <div class="rule" style="margin-top:7px"><b>Colleagues compare notes.</b> Never the same message to several colleagues on one day. No value number in any message.</div>
       </div>
       <div class="card">
         <h2>What you send</h2>
@@ -482,7 +502,7 @@ a { color: inherit; }</style>
 <tr><td class="b" style="white-space:nowrap">2027-01</td><td>Banks must start publishing complaint-handling times.</td><td class="ink2">Ask how they will measure follow-up. Do not open with the rule.</td></tr><tr><td class="b" style="white-space:nowrap">2027-03</td><td>Annual report and full-year results for FY2026.</td><td class="ink2">Refresh the board agenda. Check the digital share and the cost ratio.</td></tr><tr><td class="b" style="white-space:nowrap">2028-12</td><td>Vendor support ends for the on-premise telephony platform.</td><td class="ink2">Internal only. Ask about telephony plans. Never state the date.</td></tr>      </table>
     </div>
     <div style="width:420px;flex:none">
-      <h2>ICP scorecard · 92 / 100 · Tier A</h2>
+      <h2>ICP scorecard · 92.5 / 100 · Tier A</h2>
       <table class="tightrows">
         <tr><td style="width:128px" class="b">Contact volume</td>
           <td><div class="bar"><i style="width:100.0%"></i></div><div class="tiny ink2" style="margin-top:2px">Over 4 million calls disclosed. More than 1,000 service colleagues.</div></td>
@@ -491,7 +511,7 @@ a { color: inherit; }</style>
           <td><div class="bar"><i style="width:100.0%"></i></div><div class="tiny ink2" style="margin-top:2px">6.1 million retail customers.</div></td>
           <td class="n b" style="width:42px">15/15</td></tr>
         <tr><td style="width:128px" class="b">Channel complexity</td>
-          <td><div class="bar"><i style="width:100.0%"></i></div><div class="tiny ink2" style="margin-top:2px">Seven live channels across voice, chat, messaging, social and branches.</div></td>
+          <td><div class="bar"><i style="width:100.0%"></i></div><div class="tiny ink2" style="margin-top:2px">Seven service channels across voice, chat, messaging, social and branches, plus the help centre and search.</div></td>
           <td class="n b" style="width:42px">15/15</td></tr>
         <tr><td style="width:128px" class="b">Industry fit</td>
           <td><div class="bar"><i style="width:100.0%"></i></div><div class="tiny ink2" style="margin-top:2px">Retail banking. High-contact B2C.</div></td>
@@ -588,8 +608,7 @@ a { color: inherit; }</style>
       <b>Seen in:</b> <span class="k">gap and way-in numbers match the entry-point pages</span>
     </div>
     <div style="flex:none">
-      <h2 style="margin-bottom:6px">What leadership says it wants</h2>
-      <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap:10px">
+<h2 style="margin-bottom:6px">What leadership says it wants</h2>      <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap:10px">
         <div class="card soft" style="padding:8px 10px"><div class="b small" style="line-height:1.25">Simply Service 2028: 80% of service contacts on digital channels</div><div class="tiny ink2" style="margin-top:3px">Digital channels must resolve, not redirect. Today several send customers back to the phone.</div></div>
         <div class="card soft" style="padding:8px 10px"><div class="b small" style="line-height:1.25">Cost-to-income ratio of 45% by FY2028</div><div class="tiny ink2" style="margin-top:3px">Service cost is in scope. Repeat contacts and long calls are the visible levers.</div></div>
         <div class="card soft" style="padding:8px 10px"><div class="b small" style="line-height:1.25">Responsible use of AI in customer service</div><div class="tiny ink2" style="margin-top:3px">They will want tested, auditable AI. Lead with control, not speed.</div></div>
@@ -602,11 +621,11 @@ a { color: inherit; }</style>
 <section class="page" id="people" data-title="Buying centres">
   <div class="head">
     <div><div class="kicker">Who decides</div><h1>Buying centres and <em>the people in them</em></h1>
-    <div class="sub">Blue bar = contact this week. The people-check agent looked at each name on the run date. “Verify role” marks a role it could not confirm. Check LinkedIn again before you send.</div></div>
+    <div class="sub">Blue bar = contact this week. “Verify role” = role not confirmed on the run date. Check LinkedIn before you send.</div></div>
     <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div></div>
   </div>
-  <div class="body">
-    <div class="grid" style="grid-template-columns: repeat(7, 1fr); gap:10px; flex:1; min-height:0">
+  <div class="body col" style="gap:14px">
+    <div class="grid" style="grid-template-columns: repeat(7, 1fr); gap:10px; flex:none; align-items:start">
       <div style="min-width:0;display:flex;flex-direction:column">
         <div style="background:var(--brand-dark);color:#fff;border-radius:8px 8px 0 0;padding:8px 10px">
           <div class="b" style="font-size:11.5px;line-height:1.2">Customer service / contact centre</div>
@@ -694,6 +713,29 @@ a { color: inherit; }</style>
         </div>
       </div>
     </div>
+    <div style="flex:none">
+      <h2 style="margin-bottom:2px">Second wave: who comes next</h2>
+      <div class="tiny muted" style="margin-bottom:7px">Priority 2 = contact after a first reply, or in week two. Priority 3 = know the name, do not contact cold.</div>
+      <table>
+  <tr><th style="width:22px">P</th><th style="width:22%">Who</th><th style="width:15%">Role in the deal</th><th style="width:24%">Hook</th><th>Opener</th><th style="width:13%">Channel</th></tr>
+  <tr><td class="b">2</td>
+    <td><b>Devan Okafor-Lim</b><div class="tiny muted">Chief Digital Officer</div></td>
+    <td>Economic buyer<div class="tiny muted">Digital / channels</div></td>
+    <td class="ink2">Sponsors the target to move 80% of service contacts to digital.</td><td>Your 2028 plan moves service to digital. We saw where digital hands back to the phone.</td><td class="tiny ink2">Introduction through the conversational AI team</td></tr>
+  <tr><td class="b">2</td>
+    <td><b>Leilani Brankovic-Wu</b><div class="tiny muted">Chief Operating Officer</div></td>
+    <td>Economic buyer<div class="tiny muted">Operations / transformation</div></td>
+    <td class="ink2">Accountable for the cost-to-income target that puts service cost in scope.</td><td>Service cost sits inside your 2028 target. We modelled the visible levers from outside.</td><td class="tiny ink2">Executive sponsor, not cold outreach</td></tr>
+  <tr><td class="b">2</td>
+    <td><b>Marisol Adeyemi-Sato</b><div class="tiny muted">Head of Social Care and Digital Engagement</div></td>
+    <td>User leader<div class="tiny muted">Social / brand care</div></td>
+    <td class="ink2">Leads the social care team that replies in public 12 hours a day.</td><td>We read 60 public replies from October. May I share what we saw?</td><td class="tiny ink2">LinkedIn</td></tr>
+  <tr><td class="b">3</td>
+    <td><b>Henrik Oyelaran-Ng</b><div class="tiny muted">Acting Head of Complaints and Conduct</div></td>
+    <td>Influencer<div class="tiny muted">Risk / compliance · verify role</div></td>
+    <td class="ink2">Named as acting head in October 2026. Map only until the role is confirmed.</td><td>From 2027 you publish complaint handling times. We saw where follow-up slows today.</td><td class="tiny ink2">Do not contact yet</td></tr>
+</table>
+    </div>
   </div>
   <div class="foot"><span>Sprinklr Service · Account Radar · Northstar Pacific Bank · Internal. Never send to a prospect.</span><span>Built 2026-11-22 · <b class="pg"></b></span></div>
 </section>
@@ -765,39 +807,10 @@ a { color: inherit; }</style>
   <div class="foot"><span>Sprinklr Service · Account Radar · Northstar Pacific Bank · Internal. Never send to a prospect.</span><span>Built 2026-11-22 · <b class="pg"></b></span></div>
 </section>
 
-<section class="page" data-title="Second wave 1">
-  <div class="head">
-    <div><div class="kicker">Personal level · priority 2 and 3</div><h1>Second wave: <em>who comes next</em></h1>
-    <div class="sub">Priority 2 = contact after a first reply, or in week two. Priority 3 = know the name, do not contact cold.</div></div>
-    <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div></div>
-  </div>
-  <div class="body">
-    <table>
-      <tr><th style="width:22px">P</th><th style="width:22%">Who</th><th style="width:15%">Role in the deal</th><th style="width:24%">Hook</th><th>Opener</th><th style="width:13%">Channel</th></tr>
-      <tr><td class="b">2</td>
-        <td><b>Devan Okafor-Lim</b><div class="tiny muted">Chief Digital Officer</div></td>
-        <td>Economic buyer<div class="tiny muted">Digital / channels</div></td>
-        <td class="ink2">Sponsors the target to move 80% of service contacts to digital.</td><td>Your 2028 plan moves service to digital. We saw where digital hands back to the phone.</td><td class="tiny ink2">Introduction through the conversational AI team</td></tr>
-      <tr><td class="b">2</td>
-        <td><b>Leilani Brankovic-Wu</b><div class="tiny muted">Chief Operating Officer</div></td>
-        <td>Economic buyer<div class="tiny muted">Operations / transformation</div></td>
-        <td class="ink2">Accountable for the cost-to-income target that puts service cost in scope.</td><td>Service cost sits inside your 2028 target. We modelled the visible levers from outside.</td><td class="tiny ink2">Executive sponsor, not cold outreach</td></tr>
-      <tr><td class="b">2</td>
-        <td><b>Marisol Adeyemi-Sato</b><div class="tiny muted">Head of Social Care and Digital Engagement</div></td>
-        <td>User leader<div class="tiny muted">Social / brand care</div></td>
-        <td class="ink2">Leads the social care team that replies in public 12 hours a day.</td><td>We read 60 public replies from October. May I share what we saw?</td><td class="tiny ink2">LinkedIn</td></tr>
-      <tr><td class="b">3</td>
-        <td><b>Henrik Oyelaran-Ng</b><div class="tiny muted">Acting Head of Complaints and Conduct</div></td>
-        <td>Influencer<div class="tiny muted">Risk / compliance · verify role</div></td>
-        <td class="ink2">Named as acting head in October 2026. Map only until the role is confirmed.</td><td>From 2027 you publish complaint handling times. We saw where follow-up slows today.</td><td class="tiny ink2">Do not contact yet</td></tr>
-    </table>
-  </div>
-  <div class="foot"><span>Sprinklr Service · Account Radar · Northstar Pacific Bank · Internal. Never send to a prospect.</span><span>Built 2026-11-22 · <b class="pg"></b></span></div>
-</section>
 
 <section class="page" id="channels" data-title="Channels">
   <div class="head">
-    <div><div class="kicker">Experience audit · the estate</div><h1>8 support channels, <em>about 9.8M assisted contacts a year</em></h1>
+    <div><div class="kicker">Experience audit · the estate</div><h1>7 service channels, plus the help centre and search: <em>about 9.8M assisted contacts a year</em></h1>
     <div class="sub">Volumes are estimates unless marked disclosed. Assisted range: 8M to 12M. Self-service contacts are shown but not counted as assisted.</div></div>
     <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div></div>
   </div>
@@ -860,7 +873,7 @@ a { color: inherit; }</style>
 <section class="page" id="incumbents" data-title="Incumbent scorecard">
   <div class="head">
     <div><div class="kicker">Incumbent scorecard</div><h1>What runs their service today, <em>and when it may change</em></h1>
-    <div class="sub">One row per layer of their service tools. “Possibly” means a guess. Ask before you name any tool.</div></div>
+    <div class="sub">One row per layer. “Possibly” means a guess. Ask before you name any tool. Each row's ask line is on the Discovery page.</div></div>
     <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div><div><span class="stamp">Internal. Never show to a prospect. Windows are estimates.</span></div></div>
   </div>
   <div class="body col" style="gap:9px">
@@ -905,7 +918,7 @@ a { color: inherit; }</style>
         <td><b>Possibly Chorus Social</b> <span class="grade gC" title="Evidence grade C">C</span><div class="tiny muted">Inferred</div></td>
         <td class="tiny">First seen 2026-08<div class="muted">Last seen 2026-08</div></td>
         <td><div class="marks"><span class="mk unk" title="One desk: Not known">?</span><span class="mk unk" title="AI self-service: Not known">?</span><span class="mk unk" title="Agent assist: Not known">?</span><span class="mk ahead" title="Quality and insight: Sprinklr ahead">+</span><span class="mk unk" title="Social and messaging: Not known">?</span><span class="mk unk" title="AI governance: Not known">?</span><span class="mk unk" title="Speed to change: Not known">?</span></div></td>
-        <td><b>Unknown. Ask.</b><div class="tiny muted">In use since at least 2026.</div></td>
+        <td><b>Unknown. Ask.</b><div class="tiny muted">First seen 2026, not confirmed.</div></td>
         <td><div class="playcell"><div class="pl"><span class="pill play nurture">Nurture</span><div class="tiny b">Ask. Do not name it</div></div><div class="tiny ink2">A guess from one job advert. Ask who owns social service cases. Do not name the tool.</div></div></td>
       </tr>
       <tr>
@@ -913,7 +926,7 @@ a { color: inherit; }</style>
         <td><span class="muted">Not public</span></td>
         <td class="tiny">First seen 2026-09<div class="muted">Last seen 2026-09</div></td>
         <td><div class="marks"><span class="mk unk" title="One desk: Not known">?</span><span class="mk unk" title="AI self-service: Not known">?</span><span class="mk unk" title="Agent assist: Not known">?</span><span class="mk ahead" title="Quality and insight: Sprinklr ahead">+</span><span class="mk unk" title="Social and messaging: Not known">?</span><span class="mk unk" title="AI governance: Not known">?</span><span class="mk unk" title="Speed to change: Not known">?</span></div></td>
-        <td><b>Unknown. Ask.</b><div class="tiny muted">In use since at least 2026.</div></td>
+        <td><b>Unknown. Ask.</b><div class="tiny muted">First seen 2026, not confirmed.</div></td>
         <td><div class="playcell"><div class="pl"><span class="pill play nurture">Nurture</span><div class="tiny b">Ask. Do not name it</div></div><div class="tiny ink2">Inferred from one job advert. About 1% of calls appear to be checked by hand.</div></div></td>
       </tr>
       <tr>
@@ -921,7 +934,7 @@ a { color: inherit; }</style>
         <td><b>Possibly Rostera</b> <span class="grade gD" title="Evidence grade D">D</span><div class="tiny muted">Third party, not checked</div></td>
         <td class="tiny">First seen 2024-03<div class="muted">Last seen 2024-03</div></td>
         <td><div class="marks"><span class="mk unk" title="One desk: Not known">?</span><span class="mk unk" title="AI self-service: Not known">?</span><span class="mk unk" title="Agent assist: Not known">?</span><span class="mk unk" title="Quality and insight: Not known">?</span><span class="mk unk" title="Social and messaging: Not known">?</span><span class="mk unk" title="AI governance: Not known">?</span><span class="mk unk" title="Speed to change: Not known">?</span></div></td>
-        <td><b>Unknown. Ask.</b><div class="tiny muted">In use since at least 2024.</div></td>
+        <td><b>Unknown. Ask.</b><div class="tiny muted">First seen 2024, not confirmed.</div></td>
         <td><div class="playcell"><div class="pl"><span class="pill play nurture">Nurture</span><div class="tiny b">Ask. Do not name it</div></div><div class="tiny ink2">One old database entry, not checked. Treat as unknown. Ask.</div></div></td>
       </tr>
       <tr>
@@ -973,7 +986,7 @@ a { color: inherit; }</style>
         <div>
           <span class="label">Versus Sprinklr</span>
           <div class="vsrow"><span class="mk ahead sm" title="One desk: Sprinklr ahead">+</span><div><b>One desk · Sprinklr ahead.</b> Voice runs apart from chat and social. App callers identify themselves again. <span class="refs">R6-05</span></div></div>
-          <div class="vsrow"><span class="mk ahead sm" title="AI self-service: Sprinklr ahead">+</span><div><b>AI self-service · Sprinklr ahead.</b> A five-option keypad menu runs the hotline. See R6-05. <span class="refs">voice-ai-agents</span></div></div>
+          <div class="vsrow"><span class="mk ahead sm" title="AI self-service: Sprinklr ahead">+</span><div><b>AI self-service · Sprinklr ahead.</b> A five-option keypad menu runs the hotline. See R6-05. <span class="refs">Sprinklr capability: Voice AI Agents</span></div></div>
           <div class="vsrow"><span class="mk ahead sm" title="Quality and insight: Sprinklr ahead">+</span><div><b>Quality and insight · Sprinklr ahead.</b> Reviewers cite separate reporting. Quality checks look manual. <span class="refs">R3a-02</span></div></div>
           <div class="vsrow"><span class="mk ahead sm" title="Speed to change: Sprinklr ahead">+</span><div><b>Speed to change · Sprinklr ahead.</b> Reviewers say changes are slow. <span class="refs">R3a-02</span></div></div>
 <div class="vsrow"><span class="mk sm unk">?</span><div class="muted">Not known: Agent assist, Social and messaging, AI governance.</div></div>        </div>
@@ -1131,12 +1144,12 @@ a { color: inherit; }</style>
 
 <section class="page" id="paths" data-title="Paper paths">
   <div class="head">
-    <div><div class="kicker">Experience audit · paper paths</div><h1>Paper paths: <em>what a customer must do, step by step</em></h1>
+    <div><div class="kicker">Experience audit · paper paths · 1 of 2</div><h1>Paper paths: <em>what a customer must do, step by step</em></h1>
     <div class="sub">Read from help pages, customer reports and live tests. No step is invented. Each path stops where public view ends.</div></div>
     <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div><div><span class="stamp">Internal. A path on paper, not a measured journey.</span></div></div>
   </div>
   <div class="body">
-    <div class="path">
+    <div class="path" style="--ps: 13.2px">
       <div><div class="label">Scenario 1</div><div class="b" style="font-size:12.5px;line-height:1.25;margin-top:3px">Urgent: I see a card payment I do not recognise.</div>
         <div class="tiny muted" style="margin-top:4px">4 steps seen in public.</div></div>
       <div class="psteps" style="grid-template-columns: repeat(5, 1fr)">
@@ -1166,7 +1179,7 @@ a { color: inherit; }</style>
         </div>
       </div>
     </div>
-    <div class="path">
+    <div class="path" style="--ps: 13.2px">
       <div><div class="label">Scenario 2</div><div class="b" style="font-size:12.5px;line-height:1.25;margin-top:3px">Routine: I want to change my address.</div>
         <div class="tiny muted" style="margin-top:4px">4 steps seen in public.</div></div>
       <div class="psteps" style="grid-template-columns: repeat(5, 1fr)">
@@ -1200,6 +1213,82 @@ a { color: inherit; }</style>
   </div>
   <div class="foot"><span>Sprinklr Service · Account Radar · Northstar Pacific Bank · Internal. Never send to a prospect.</span><span>Built 2026-11-22 · <b class="pg"></b></span></div>
 </section>
+<section class="page"  data-title="Paper paths 2">
+  <div class="head">
+    <div><div class="kicker">Experience audit · paper paths · 2 of 2</div><h1>Paper paths: <em>what a customer must do, step by step</em></h1>
+    <div class="sub">Read from help pages, customer reports and live tests. No step is invented. Each path stops where public view ends.</div></div>
+    <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div><div><span class="stamp">Internal. A path on paper, not a measured journey.</span></div></div>
+  </div>
+  <div class="body">
+    <div class="path" style="--ps: 13.2px">
+      <div><div class="label">Scenario 3</div><div class="b" style="font-size:12.5px;line-height:1.25;margin-top:3px">Anxious: My transfer did not arrive. Where is my money?</div>
+        <div class="tiny muted" style="margin-top:4px">5 steps seen in public.</div></div>
+      <div class="psteps" style="grid-template-columns: repeat(6, 1fr)">
+        <div class="pstep">
+          <div class="pn"><i>1</i><span>Help centre and search</span></div>
+          <div><b>Customer:</b> Searches the help centre for a missing transfer.</div>
+<div style="margin-top:2px"><b>Brand asks:</b> Nothing. The help centre needs no login.</div>          <div style="margin-top:4px"><span class="basis">Help page</span> <span class="refs">C4-01</span></div>
+        </div>
+        <div class="pstep">
+          <div class="pn"><i>2</i><span>WhatsApp service</span></div>
+          <div><b>Customer:</b> Asks on WhatsApp where the money is.</div>
+<div style="margin-top:2px"><b>Brand asks:</b> A choice from a six-option menu. Account questions go to the app or the hotline.</div>          <div style="margin-top:4px"><span class="basis">Help page</span> <span class="refs">R4-13</span></div>
+        </div>
+        <div class="pstep">
+          <div class="pn"><i>3</i><span>In-app live chat</span></div>
+          <div><b>Customer:</b> Opens in-app chat to reach a person.</div>
+<div style="margin-top:2px"><b>Brand asks:</b> The app login. Agents are there from 8am to 10pm.</div>          <div style="margin-top:4px"><span class="basis">Help page</span> <span class="refs">R4-07</span></div>
+        </div>
+        <div class="pstep">
+          <div class="pn"><i>4</i><span>24/7 phone hotline</span></div>
+          <div><b>Customer:</b> Calls the hotline when chat is closed.</div>
+<div style="margin-top:2px"><b>Brand asks:</b> Card number and ID, even when the call starts in the app.</div>          <div style="margin-top:4px"><span class="basis">Help page</span> <span class="refs">R6-05</span></div>
+        </div>
+        <div class="pstep">
+          <div class="pn"><i>5</i><span>Secure message and web form</span></div>
+          <div><b>Customer:</b> Sends a secure message to have it in writing.</div>
+<div style="margin-top:2px"><b>Brand asks:</b> One of nine fixed topics. The reply target is three working days.</div>          <div style="margin-top:4px"><span class="basis">Help page</span> <span class="refs">R4-11</span></div>
+        </div>
+        <div class="pstep end">
+          <div class="pn"><i>?</i><span>Public view ends</span></div>
+          <div>After the login or the ID check. How the transfer is traced is not public.</div>
+        </div>
+      </div>
+    </div>
+    <div class="path" style="--ps: 13.2px">
+      <div><div class="label">Scenario 4</div><div class="b" style="font-size:12.5px;line-height:1.25;margin-top:3px">Emotional: I want to make a complaint about service.</div>
+        <div class="tiny muted" style="margin-top:4px">4 steps seen in public.</div></div>
+      <div class="psteps" style="grid-template-columns: repeat(5, 1fr)">
+        <div class="pstep">
+          <div class="pn"><i>1</i><span>Help centre and search</span></div>
+          <div><b>Customer:</b> Finds the complaints page.</div>
+<div style="margin-top:2px"><b>Brand asks:</b> A choice: web form, hotline or letter.</div>          <div style="margin-top:4px"><span class="basis">Help page</span> <span class="refs">C3-01</span></div>
+        </div>
+        <div class="pstep">
+          <div class="pn"><i>2</i><span>Secure message and web form</span></div>
+          <div><b>Customer:</b> Fills in the web form.</div>
+<div style="margin-top:2px"><b>Brand asks:</b> One of nine fixed topics.</div>          <div style="margin-top:4px"><span class="basis">Help page</span> <span class="refs">R4-11</span></div>
+        </div>
+        <div class="pstep">
+          <div class="pn"><i>3</i><span>Secure message and web form</span></div>
+          <div><b>Customer:</b> Waits for the acknowledgement.</div>
+<div style="margin-top:2px"><b>Brand asks:</b> Nothing. It is promised within two working days.</div>          <div style="margin-top:4px"><span class="basis">Help page</span> <span class="refs">C3-01</span></div>
+        </div>
+        <div class="pstep">
+          <div class="pn"><i>4</i><span>Social care</span></div>
+          <div><b>Customer:</b> Some customers post in public while they wait.</div>
+<div style="margin-top:2px"><b>Brand asks:</b> A move to a private message or the hotline, in most replies.</div>          <div style="margin-top:4px"><span class="basis">Customers say</span> <span class="refs">R5-05</span></div>
+        </div>
+        <div class="pstep end">
+          <div class="pn"><i>?</i><span>Public view ends</span></div>
+          <div>After the form is sent. Who handles the complaint, and how, is not public.</div>
+        </div>
+      </div>
+    </div>
+    <div class="keyline" style="margin-top:6px"><b>Where each step comes from:</b> <span class="k"><span class="basis">Help page</span> the brand's own guide</span><span class="k"><span class="basis">Customers say</span> public reviews or posts</span><span class="k"><span class="basis">Live test</span> seen by an SDR as a customer</span> <b>After the dashed box:</b> ask in discovery.</div>
+  </div>
+  <div class="foot"><span>Sprinklr Service · Account Radar · Northstar Pacific Bank · Internal. Never send to a prospect.</span><span>Built 2026-11-22 · <b class="pg"></b></span></div>
+</section>
 
 <section class="page" id="maturity" data-title="Maturity">
   <div class="head">
@@ -1207,9 +1296,9 @@ a { color: inherit; }</style>
     <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div></div>
   </div>
   <div class="body col" style="gap:10px">
-    <div class="grid g2" style="gap:26px;flex:1;min-height:0">
-      <div class="col" style="gap:8px">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+    <div class="grid g2" style="gap:26px;flex:1;min-height:0;grid-template-rows:minmax(0, 1fr)">
+      <div class="col" style="gap:8px;min-height:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex:none">
           <div class="gauge">
   <svg width="120" height="72.0" viewBox="0 0 120 72" role="img" aria-label="Experience index 60 out of 100">
     <path d="M14 62 A46 46 0 0 1 106 62" fill="none" stroke="#e3e5ea" stroke-width="11" stroke-linecap="round"/>
@@ -1244,8 +1333,8 @@ a { color: inherit; }</style>
 <div class="c l4" title="A Help link on every page. About 420 articles with search.">4</div><div class="c l4" title="A dispute search returns the right guide first.">4</div><div class="c l2" title="Guides explain steps. They do not complete them.">2</div><div class="c na" title="Not visible from outside. Confirm in discovery.">?</div><div class="c na" title="Not visible from outside. Confirm in discovery.">?</div>  <div class="c idx off" title="Not in the overall index: marked exclude_from_index">67<sup>†</sup></div>
 </div>
       </div>
-      <div class="col" style="gap:8px">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <div class="col" style="gap:8px;min-height:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex:none">
           <div class="gauge">
   <svg width="120" height="72.0" viewBox="0 0 120 72" role="img" aria-label="AI index 45 out of 100">
     <path d="M14 62 A46 46 0 0 1 106 62" fill="none" stroke="#e3e5ea" stroke-width="11" stroke-linecap="round"/>
@@ -1299,18 +1388,18 @@ a { color: inherit; }</style>
 
 <section class="page" id="cards" data-title="Channel cards 1">
   <div class="head" style="margin-bottom:12px">
-    <div><div class="kicker">Channel cards · 1 of 6</div><h1>24/7 phone hotline</h1></div>
+    <div><div class="kicker">Channel cards · 1 of 5</div><h1 style="font-size:22px">24/7 phone hotline · Branches</h1></div>
     <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div><div><span class="stamp">Internal. “Not known” rows say how to find out.</span></div></div>
   </div>
   <div class="body">
-    <div class="ccard wide roomy">
+    <div class="grid" style="grid-template-columns: 54fr 46fr; gap:14px; align-items:start">
+<div class="ccard">
   <div class="chead">
     <div style="min-width:0"><div class="cname">24/7 phone hotline</div>
       <div class="ink2">Voice · All three markets · 24/7 · English, Mandarin, Malay · No login</div></div>
     <div class="cstats"><b>4.2M</b> contacts a year · estimate<br><b>9 of 10</b> questions answered · 33% of index weight</div>
   </div>
-  <div class="ccols">
-    <div class="ccol">  <div>
+<div>
     <div class="label">Ten questions, as a customer meets them</div>
     <table class="qtab">
       <tr><td class="ql" title="How does a customer get into this channel?">Getting in</td>
@@ -1344,14 +1433,10 @@ a { color: inherit; }</style>
         <td>Long holds at peak. Callers are passed between app, chat and phone. <span class="refs">R5-02, R5-08</span></td>
         <td class="qb"><span class="basis ">Reported</span></td></tr>
     </table>
-  </div>
-</div>
-    <div class="ccol">  <div>
+  </div><div>
     <div class="label">AI in this channel</div>
-    <div class="muted" style="margin-top:2px">Not researched in this run.</div>
-  </div>
-  <div><span class="label">Top complaints</span>&nbsp; Long holds at peak <span class="refs">R5-02</span> · Passed between app, chat and phone <span class="refs">R5-08</span> · Asked for card number and ID again <span class="refs">R6-05</span></div>
-  <div>
+<div class="muted" style="margin-top:2px">No AI found in this channel.</div>  </div>  <div><span class="label">Top complaints</span>&nbsp; Long holds at peak <span class="refs">R5-02</span> · Passed between app, chat and phone <span class="refs">R5-08</span> · Asked for card number and ID again <span class="refs">R6-05</span></div>
+<div>
     <div class="label">Maturity scores, and why</div>
     <div class="cells">
       <div>
@@ -1368,401 +1453,13 @@ a { color: inherit; }</style>
 <div class="cellrow"><span class="c na">?</span><div class="muted">Not visible: Agent assist.</div></div>      </div>
     </div>
   </div>
-</div>
-  </div>
-</div>
-    <div class="keyline" style="margin-top:6px;flex:none"><span class="k"><span class="basis">Observed</span> seen on a public page or in a live test</span> <span class="k"><span class="basis">Disclosed</span> the brand said it</span> <span class="k"><span class="basis">Reported</span> customers said it in public</span> <span class="k"><span class="basis inferred">Inferred</span> our reading, not proof</span> <span class="k"><span class="basis inferred">Not known</span> the row says how to find out</span> <span class="k"><b>R4-01</b> = evidence id</span></div>
-  </div>
-  <div class="foot"><span>Sprinklr Service · Account Radar · Northstar Pacific Bank · Internal. Never send to a prospect.</span><span>Built 2026-11-22 · <b class="pg"></b></span></div>
-</section>
-<section class="page"  data-title="Channel cards 2">
-  <div class="head" style="margin-bottom:12px">
-    <div><div class="kicker">Channel cards · 2 of 6</div><h1>Web assistant &#39;Navi&#39;</h1></div>
-    <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div><div><span class="stamp">Internal. “Not known” rows say how to find out.</span></div></div>
-  </div>
-  <div class="body">
-    <div class="ccard wide">
-  <div class="chead">
-    <div style="min-width:0"><div class="cname">Web assistant &#39;Navi&#39;</div>
-      <div class="ink2">Self-service · All three markets · 24/7 · English, Mandarin, Malay · No login</div></div>
-    <div class="cstats"><b>3M</b> contacts a year · estimate<br><b>9 of 10</b> questions answered · 24% of index weight</div>
-  </div>
-  <div class="ccols">
-    <div class="ccol">  <div>
-    <div class="label">Ten questions, as a customer meets them</div>
-    <table class="qtab">
-      <tr><td class="ql" title="How does a customer get into this channel?">Getting in</td>
-        <td>A chat bubble on every help page. No login. Open 24/7. <span class="refs">R6-01</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="What meets them first?">First contact</td>
-        <td>Navi, a labelled virtual assistant. The customer types a question. <span class="refs">R6-01</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="Where and how are they asked to prove who they are?">Identity check</td>
-        <td>None. Navi works without a login, so it cannot see accounts. <span class="refs">R6-01</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="How long to a useful answer?">Time to answer</td>
-        <td>Instant, the help page says. A live test got a first answer in 15 seconds. <span class="refs">R6-01, LT-1</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="Which common requests can be finished in this channel?">Finishes here</td>
-        <td>Questions answered from help content. The bank says Navi resolves 58% of web chats alone. <span class="refs">R7-02</span></td>
-        <td class="qb"><span class="basis ">Disclosed</span></td></tr>
-      <tr><td class="ql" title="Which requests are sent to another channel?">Sent elsewhere</td>
-        <td>Card disputes, and any request for a person, go to the hotline or a callback form. <span class="refs">R6-02, LT-1</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="How does a customer reach a person from here?">Reach a person</td>
-        <td>Not possible in the chat. Navi gives the hotline number and a callback form. <span class="refs">R6-02, LT-1</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="Does what they already said carry over?">Context carries</td>
-        <td>No. The customer starts again on the phone. <span class="refs">R6-02</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="What do they get afterwards?">Afterwards</td>
-        <td><span class="unk">Not known yet.</span> <b>Live test:</b> LT-4. Note whether Navi offers a transcript or a survey at the end.</td>
-        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
-      <tr><td class="ql" title="What goes wrong here in public view?">Public failures</td>
-        <td>Reviews say the assistant loops and cannot reach a person. <span class="refs">C2-02</span></td>
-        <td class="qb"><span class="basis ">Reported</span></td></tr>
-    </table>
-  </div>
-  <div>
-    <div class="label">Maturity scores, and why</div>
-    <div class="cells">
-      <div>
-        <div class="cellrow"><span class="c l5">5</span><div><b>Access.</b> On every help page, 24/7, with no login. <span class="refs">observed</span></div></div>
-        <div class="cellrow"><span class="c l5">5</span><div><b>Speed.</b> Help page promises instant answers at any hour. <span class="refs">disclosed</span></div></div>
-        <div class="cellrow"><span class="c l2">2</span><div><b>Resolution.</b> Answers common questions. A card dispute gets a guide and a phone number. <span class="refs">observed</span></div></div>
-        <div class="cellrow"><span class="c l2">1.5</span><div><b>Continuity.</b> No transfer to a person. The customer starts again by phone. <span class="refs">observed</span></div></div>
-        <div class="cellrow"><span class="c l2 inf">2</span><div><b>Personal.</b> No login, so answers cannot use customer details. <span class="refs">inferred</span></div></div>
-      </div>
-      <div>
-        <div class="cellrow"><span class="c l2">2.5</span><div><b>Self-service AI.</b> Understands intent and answers from help content. Cannot complete tasks. <span class="refs">disclosed</span></div></div>
-        <div class="cellrow"><span class="c l2">1.5</span><div><b>Smart routing.</b> Every request for a person gets the same phone number and form. <span class="refs">observed</span></div></div>
-        <div class="cellrow"><span class="c l3">3</span><div><b>Trust &amp; control.</b> Says it is a virtual assistant. The human route is a phone number. <span class="refs">observed</span></div></div>
-<div class="cellrow"><span class="c na">?</span><div class="muted">Not visible: Agent assist, Insight &amp; quality.</div></div>      </div>
-    </div>
-  </div>
-</div>
-    <div class="ccol">  <div>
-    <div class="label">AI in this channel</div>
-<div class="aibox">
-      <div><span class="ainame">Navi</span> <span class="pill">Customer-facing</span> <span class="ink2">built in-house · since 2023</span></div>
-<div><b>Where:</b> Chat bubble on every help page. No login.</div><div><b>The brand says it completes:</b> Answers common questions from help content; Shares guides, such as the card dispute guide.</div><div><b>Hands off when:</b> It cannot connect to a person. It gives the hotline number and a callback form.</div><div><b>Disclosed:</b> Web chats resolved without a person: 58% (FY2025). <span class="ink2">The bank&#39;s own figure. The report does not define &#39;resolved&#39;.</span></div><div><b>Customers:</b> <b class="ink2">For:</b> Fast and always on. 22 of 80 reviews praise its speed. <b class="ink2">Against:</b> 31 of 80 reviews say it loops or cannot reach a person. <span class="muted">80 public reviews that mention the assistant, read in November 2026.</span></div><div><span class="unk">Not known:</span> How does the bank define &#39;resolved&#39;? <b>Ask:</b> how do you define &#39;resolved&#39; for Navi?</div><div><span class="unk">Not known:</span> Does Navi offer a transcript or a survey at the end? <b>Live test:</b> LT-4. Note any transcript or survey offer.</div><div class="refs">Evidence: R6-01, R6-02, R7-02, C2-02 +1</div>    </div>
-  </div>
-  <div><span class="label">Top complaints</span>&nbsp; Cannot reach a person <span class="refs">C2-02</span> · Loops on harder questions <span class="refs">C2-02</span></div>
-</div>
-  </div>
-</div>
-    <div class="keyline" style="margin-top:6px;flex:none"><span class="k"><span class="basis">Observed</span> seen on a public page or in a live test</span> <span class="k"><span class="basis">Disclosed</span> the brand said it</span> <span class="k"><span class="basis">Reported</span> customers said it in public</span> <span class="k"><span class="basis inferred">Inferred</span> our reading, not proof</span> <span class="k"><span class="basis inferred">Not known</span> the row says how to find out</span> <span class="k"><b>R4-01</b> = evidence id</span></div>
-  </div>
-  <div class="foot"><span>Sprinklr Service · Account Radar · Northstar Pacific Bank · Internal. Never send to a prospect.</span><span>Built 2026-11-22 · <b class="pg"></b></span></div>
-</section>
-<section class="page"  data-title="Channel cards 3">
-  <div class="head" style="margin-bottom:12px">
-    <div><div class="kicker">Channel cards · 3 of 6</div><h1>In-app live chat</h1></div>
-    <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div><div><span class="stamp">Internal. “Not known” rows say how to find out.</span></div></div>
-  </div>
-  <div class="body">
-    <div class="ccard wide">
-  <div class="chead">
-    <div style="min-width:0"><div class="cname">In-app live chat</div>
-      <div class="ink2">Chat · All three markets · 8am to 10pm daily · English, Mandarin · Login needed</div></div>
-    <div class="cstats"><b>2.4M</b> contacts a year · estimate<br><b>7 of 10</b> questions answered · 19% of index weight</div>
-  </div>
-  <div class="ccols">
-    <div class="ccol">  <div>
-    <div class="label">Ten questions, as a customer meets them</div>
-    <table class="qtab">
-      <tr><td class="ql" title="How does a customer get into this channel?">Getting in</td>
-        <td>The Help tab inside the mobile app. Login needed. Agents work 8am to 10pm. <span class="refs">R4-07</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="What meets them first?">First contact</td>
-        <td>An agent queue. For 300,000 pilot customers, Navi Plus answers first. <span class="refs">R7-03</span></td>
-        <td class="qb"><span class="basis ">Disclosed</span></td></tr>
-      <tr><td class="ql" title="Where and how are they asked to prove who they are?">Identity check</td>
-        <td>At app login. No further check is described for the chat. <span class="refs">R4-07</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="How long to a useful answer?">Time to answer</td>
-        <td>The bank states a median first reply of 1 min 50 s. <span class="refs">R4-03</span></td>
-        <td class="qb"><span class="basis ">Disclosed</span></td></tr>
-      <tr><td class="ql" title="Which common requests can be finished in this channel?">Finishes here</td>
-        <td>Agents freeze cards and change limits. In the pilot, Navi Plus also updates an address. <span class="refs">R4-07, C2-01</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="Which requests are sent to another channel?">Sent elsewhere</td>
-        <td><span class="unk">Not known yet.</span> <b>Ask:</b> which chat requests still end with a request to call?</td>
-        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
-      <tr><td class="ql" title="How does a customer reach a person from here?">Reach a person</td>
-        <td><span class="unk">Not known yet.</span> <b>Live test:</b> LT-7, real customers only. Note how the assistant passes you to an agent.</td>
-        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
-      <tr><td class="ql" title="Does what they already said carry over?">Context carries</td>
-        <td>Inside the app, yes. Chat history is kept for 90 days. It does not reach the hotline. <span class="refs">R4-07, R6-05</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="What do they get afterwards?">Afterwards</td>
-        <td><span class="unk">Not known yet.</span> <b>Live test:</b> LT-7, real customers only. Note any summary or survey after the chat.</td>
-        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
-      <tr><td class="ql" title="What goes wrong here in public view?">Public failures</td>
-        <td>Closed overnight. Some pilot users say the assistant loops. <span class="refs">R4-07, C2-02</span></td>
-        <td class="qb"><span class="basis ">Reported</span></td></tr>
-    </table>
-  </div>
-  <div>
-    <div class="label">Maturity scores, and why</div>
-    <div class="cells">
-      <div>
-        <div class="cellrow"><span class="c l3">3</span><div><b>Access.</b> Needs a login. Agents work 8am to 10pm. <span class="refs">observed</span></div></div>
-        <div class="cellrow"><span class="c l4">4</span><div><b>Speed.</b> Median first reply is under two minutes. <span class="refs">disclosed</span></div></div>
-        <div class="cellrow"><span class="c l4">4</span><div><b>Resolution.</b> Agents can freeze cards and change limits in chat. <span class="refs">observed</span></div></div>
-        <div class="cellrow"><span class="c l3">3</span><div><b>Continuity.</b> Chat history stays in the app for 90 days. <span class="refs">observed</span></div></div>
-        <div class="cellrow"><span class="c l4">4</span><div><b>Personal.</b> The customer is logged in, so agents see accounts and products. <span class="refs">observed</span></div></div>
-      </div>
-      <div>
-        <div class="cellrow"><span class="c l3">3</span><div><b>Self-service AI.</b> Generative assistant Navi Plus is in pilot with 300,000 customers. <span class="refs">disclosed</span></div></div>
-        <div class="cellrow"><span class="c l2">2.5</span><div><b>Agent assist.</b> AI reply suggestions are in test with 200 chat agents. <span class="refs">disclosed</span></div></div>
-        <div class="cellrow"><span class="c l4">4</span><div><b>Trust &amp; control.</b> Customers are told when AI answers. Answers are reviewed before release. <span class="refs">disclosed</span></div></div>
-<div class="cellrow"><span class="c na">?</span><div class="muted">Not visible: Smart routing, Insight &amp; quality.</div></div>      </div>
-    </div>
-  </div>
-</div>
-    <div class="ccol">  <div>
-    <div class="label">AI in this channel</div>
-<div class="aibox">
-      <div><span class="ainame">Navi Plus</span> <span class="pill">Customer-facing</span> <span class="ink2">part built, part bought · In-house, on a licensed language model. The supplier is not named. · since June 2026 (pilot)</span></div>
-<div><b>Where:</b> Help tab in the app, for 300,000 pilot customers.</div><div><b>The brand says it completes:</b> Freeze a card; Change a card limit; Update an address.</div><div><b>Hands off when:</b> Not public. The release does not say how a customer reaches an agent.</div><div><b>Disclosed:</b> Pilot customers: 300,000 (June 2026). <span class="ink2">Customers given access. Not a usage figure.</span></div><div><b>Customers:</b> <b class="ink2">For:</b> Praised for speed on simple card tasks. <b class="ink2">Against:</b> Some reviews say it loops before offering an agent. <span class="muted">80 public reviews that mention the assistant, read in November 2026. Web and app are mixed.</span></div><div><span class="unk">Not known:</span> How does a pilot customer get from Navi Plus to an agent? <b>Live test:</b> LT-7, real customers only. Note the hand-over.</div><div><span class="unk">Not known:</span> What share of pilot chats does it finish? <b>Ask:</b> what share of pilot chats does Navi Plus finish alone?</div><div><span class="unk">Not known:</span> Who supplies the language model? <b>Ask:</b> which model sits behind Navi Plus? Do not guess.</div><div class="refs">Evidence: R7-03, C2-01, R7-07, C2-02</div>    </div>
-<div class="aibox">
-      <div><span class="ainame">AI reply suggestions</span> <span class="pill">Staff-side</span> <span class="ink2">build or buy not known · Not public · since June 2026 (test)</span></div>
-<div><b>Where:</b> The agent screen, for 200 chat agents.</div><div><b>The brand says it completes:</b> Suggests replies that an agent edits and sends.</div><div><b>Hands off when:</b> Not applicable. The agent stays in control.</div><div><span class="unk">Not known:</span> Who supplies it, and is it part of the case tool? <b>Ask:</b> where do the reply suggestions come from?</div><div class="refs">Evidence: R7-03</div>    </div>
-  </div>
-  <div><span class="label">Top complaints</span>&nbsp; Closed overnight <span class="refs">R4-07</span> · The pilot assistant loops <span class="refs">C2-02</span></div>
-</div>
-  </div>
-</div>
-    <div class="keyline" style="margin-top:6px;flex:none"><span class="k"><span class="basis">Observed</span> seen on a public page or in a live test</span> <span class="k"><span class="basis">Disclosed</span> the brand said it</span> <span class="k"><span class="basis">Reported</span> customers said it in public</span> <span class="k"><span class="basis inferred">Inferred</span> our reading, not proof</span> <span class="k"><span class="basis inferred">Not known</span> the row says how to find out</span> <span class="k"><b>R4-01</b> = evidence id</span></div>
-  </div>
-  <div class="foot"><span>Sprinklr Service · Account Radar · Northstar Pacific Bank · Internal. Never send to a prospect.</span><span>Built 2026-11-22 · <b class="pg"></b></span></div>
-</section>
-<section class="page"  data-title="Channel cards 4">
-  <div class="head" style="margin-bottom:12px">
-    <div><div class="kicker">Channel cards · 4 of 6</div><h1 style="font-size:22px">Secure message and web form · WhatsApp service</h1></div>
-    <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div><div><span class="stamp">Internal. “Not known” rows say how to find out.</span></div></div>
-  </div>
-  <div class="body">
-    <div class="grid g2" style="gap:14px;align-items:start">
-<div class="ccard">
-  <div class="chead">
-    <div style="min-width:0"><div class="cname">Secure message and web form</div>
-      <div class="ink2">Email / form · All three markets · Replies on working days · English</div></div>
-    <div class="cstats"><b>1.3M</b> contacts a year · estimate<br><b>7 of 10</b> questions answered · 10% of index weight</div>
-  </div>
-    <div>
-    <div class="label">Ten questions, as a customer meets them</div>
-    <table class="qtab">
-      <tr><td class="ql" title="How does a customer get into this channel?">Getting in</td>
-        <td>The app inbox, or a web contact form with nine fixed topics. <span class="refs">R4-11</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="What meets them first?">First contact</td>
-        <td>A form. No suggested answers appear before sending. <span class="refs">R4-11</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="Where and how are they asked to prove who they are?">Identity check</td>
-        <td><span class="unk">Not known yet.</span> <b>Ask:</b> how do you verify a customer who writes through the web form?</td>
-        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
-      <tr><td class="ql" title="How long to a useful answer?">Time to answer</td>
-        <td>The bank aims to reply within three working days. Some reviews report longer. <span class="refs">R4-11, R5-02</span></td>
-        <td class="qb"><span class="basis ">Disclosed</span></td></tr>
-      <tr><td class="ql" title="Which common requests can be finished in this channel?">Finishes here</td>
-        <td><span class="unk">Not known yet.</span> <b>Ask:</b> which written requests close with one reply?</td>
-        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
-      <tr><td class="ql" title="Which requests are sent to another channel?">Sent elsewhere</td>
-        <td><span class="unk">Not known yet.</span> <b>Ask:</b> how many secure messages end with a request to call?</td>
-        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
-      <tr><td class="ql" title="How does a customer reach a person from here?">Reach a person</td>
-        <td>A person replies to every message. There is no live option here. <span class="refs">R4-11</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="Does what they already said carry over?">Context carries</td>
-        <td>No. Replies come from a no-reply address. A follow-up starts a new message. <span class="refs">R4-11</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="What do they get afterwards?">Afterwards</td>
-        <td>Complaints are acknowledged within two working days. Nothing else is stated. <span class="refs">C3-01</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="What goes wrong here in public view?">Public failures</td>
-        <td>Slow replies. 14 of 120 reviews mention them. <span class="refs">R5-02, R5-10</span></td>
-        <td class="qb"><span class="basis ">Reported</span></td></tr>
-    </table>
-  </div>
-  <div>
-    <div class="label">AI in this channel</div>
-    <div class="muted" style="margin-top:2px">Not researched in this run.</div>
-  </div>
-  <div><span class="label">Top complaints</span>&nbsp; Slow replies <span class="refs">R5-02</span> · Follow-ups start again <span class="refs">R4-11</span> · One unchecked report of a two-week wait <span class="refs">R5-10</span></div>
-  <div>
-    <div class="label">Maturity scores, and why</div>
-    <div class="cells">
-      <div>
-        <div class="cellrow"><span class="c l3">3</span><div><b>Access.</b> Easy to find in the app and on the web. <span class="refs">observed</span></div></div>
-        <div class="cellrow"><span class="c l2">1.5</span><div><b>Speed.</b> Reply target is three working days. Some reviews report longer. <span class="refs">observed</span></div></div>
-        <div class="cellrow"><span class="c l2">2</span><div><b>Continuity.</b> Replies come from a no-reply address. Follow-ups need a new message. <span class="refs">observed</span></div></div>
-<div class="cellrow"><span class="c na">?</span><div class="muted">Not visible: Resolution, Personal.</div></div>      </div>
-      <div>
-        <div class="cellrow"><span class="c l0">0</span><div><b>Self-service AI.</b> No suggested answers before the customer sends. <span class="refs">observed</span></div></div>
-        <div class="cellrow"><span class="c l1">1</span><div><b>Smart routing.</b> The customer picks one of nine fixed topics. <span class="refs">observed</span></div></div>
-<div class="cellrow"><span class="c na">?</span><div class="muted">Not visible: Agent assist, Insight &amp; quality, Trust &amp; control.</div></div>      </div>
-    </div>
-  </div>
-
 </div><div class="ccard">
-  <div class="chead">
-    <div style="min-width:0"><div class="cname">WhatsApp service</div>
-      <div class="ink2">Messaging · Port Meridian and Selanta · Menu 24/7. Agents 8am to 8pm · English, Malay · No login</div></div>
-    <div class="cstats"><b>1.5M</b> contacts a year · disclosed<br><b>8 of 10</b> questions answered · 12% of index weight</div>
-  </div>
-    <div>
-    <div class="label">Ten questions, as a customer meets them</div>
-    <table class="qtab">
-      <tr><td class="ql" title="How does a customer get into this channel?">Getting in</td>
-        <td>A verified number on the contact page. Live in two of three markets. <span class="refs">R4-13, R4-12</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="What meets them first?">First contact</td>
-        <td>A six-option menu. <span class="refs">R4-13</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="Where and how are they asked to prove who they are?">Identity check</td>
-        <td>None. The channel cannot verify a customer. <span class="refs">R4-13</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="How long to a useful answer?">Time to answer</td>
-        <td>Menu replies are instant. Agents usually reply within 10 minutes, 8am to 8pm. <span class="refs">R4-13</span></td>
-        <td class="qb"><span class="basis ">Disclosed</span></td></tr>
-      <tr><td class="ql" title="Which common requests can be finished in this channel?">Finishes here</td>
-        <td>General questions only. <span class="refs">R4-13</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="Which requests are sent to another channel?">Sent elsewhere</td>
-        <td>Any account question goes to the app or the hotline. <span class="refs">R4-13, C2-03</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="How does a customer reach a person from here?">Reach a person</td>
-        <td>Type AGENT at any time. <span class="refs">R4-13</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="Does what they already said carry over?">Context carries</td>
-        <td><span class="unk">Not known yet.</span> <b>Live test:</b> LT-3. Note whether the agent can see an earlier contact.</td>
-        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
-      <tr><td class="ql" title="What do they get afterwards?">Afterwards</td>
-        <td><span class="unk">Not known yet.</span> <b>Live test:</b> LT-3. Note any closing message or survey.</td>
-        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
-      <tr><td class="ql" title="What goes wrong here in public view?">Public failures</td>
-        <td>Forum posts say agents ask customers to call for anything about an account. <span class="refs">C2-03</span></td>
-        <td class="qb"><span class="basis ">Reported</span></td></tr>
-    </table>
-  </div>
-  <div>
-    <div class="label">AI in this channel</div>
-    <div class="muted" style="margin-top:2px">Not researched in this run.</div>
-  </div>
-  <div><span class="label">Top complaints</span>&nbsp; Told to call for account questions <span class="refs">C2-03</span></div>
-  <div>
-    <div class="label">Maturity scores, and why</div>
-    <div class="cells">
-      <div>
-        <div class="cellrow"><span class="c l4">4</span><div><b>Access.</b> Verified number, always on. Live in two of three markets. <span class="refs">observed</span></div></div>
-        <div class="cellrow"><span class="c l4">3.5</span><div><b>Speed.</b> Menu is instant. Stated agent reply time is about 10 minutes. <span class="refs">observed</span></div></div>
-        <div class="cellrow"><span class="c l2">2</span><div><b>Resolution.</b> Account questions are sent to the app or the hotline. <span class="refs">observed</span></div></div>
-        <div class="cellrow"><span class="c l2 inf">2</span><div><b>Continuity.</b> No sign that the conversation follows the customer to the app or hotline. <span class="refs">inferred</span></div></div>
-<div class="cellrow"><span class="c na">?</span><div class="muted">Not visible: Personal.</div></div>      </div>
-      <div>
-        <div class="cellrow"><span class="c l2">2</span><div><b>Self-service AI.</b> Six-option menu. No task completion. <span class="refs">observed</span></div></div>
-        <div class="cellrow"><span class="c l2">2</span><div><b>Smart routing.</b> The menu choice sends the chat to a team. <span class="refs">observed</span></div></div>
-        <div class="cellrow"><span class="c l4">3.5</span><div><b>Trust &amp; control.</b> Customers can type AGENT at any time. <span class="refs">observed</span></div></div>
-<div class="cellrow"><span class="c na">?</span><div class="muted">Not visible: Agent assist, Insight &amp; quality.</div></div>      </div>
-    </div>
-  </div>
-
-</div>    </div>
-    <div class="keyline" style="margin-top:6px;flex:none"><span class="k"><span class="basis">Observed</span> seen on a public page or in a live test</span> <span class="k"><span class="basis">Disclosed</span> the brand said it</span> <span class="k"><span class="basis">Reported</span> customers said it in public</span> <span class="k"><span class="basis inferred">Inferred</span> our reading, not proof</span> <span class="k"><span class="basis inferred">Not known</span> the row says how to find out</span> <span class="k"><b>R4-01</b> = evidence id</span></div>
-  </div>
-  <div class="foot"><span>Sprinklr Service · Account Radar · Northstar Pacific Bank · Internal. Never send to a prospect.</span><span>Built 2026-11-22 · <b class="pg"></b></span></div>
-</section>
-<section class="page"  data-title="Channel cards 5">
-  <div class="head" style="margin-bottom:12px">
-    <div><div class="kicker">Channel cards · 5 of 6</div><h1>Social care</h1></div>
-    <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div><div><span class="stamp">Internal. “Not known” rows say how to find out.</span></div></div>
-  </div>
-  <div class="body">
-    <div class="ccard wide roomy">
-  <div class="chead">
-    <div style="min-width:0"><div class="cname">Social care</div>
-      <div class="ink2">Social · All three markets · 9am to 9pm · English · No login</div></div>
-    <div class="cstats"><b>350K</b> contacts a year · estimate<br><b>6 of 10</b> questions answered · 3% of index weight</div>
-  </div>
-  <div class="ccols">
-    <div class="ccol">  <div>
-    <div class="label">Ten questions, as a customer meets them</div>
-    <table class="qtab">
-      <tr><td class="ql" title="How does a customer get into this channel?">Getting in</td>
-        <td>Brand pages listed on the contact page. Public posts or private messages. <span class="refs">R4-01</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="What meets them first?">First contact</td>
-        <td>A person on the social team, 9am to 9pm. Replies are signed with initials. <span class="refs">R5-05</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="Where and how are they asked to prove who they are?">Identity check</td>
-        <td><span class="unk">Not known yet.</span> <b>Ask:</b> how do you verify a customer who writes on a social page?</td>
-        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
-      <tr><td class="ql" title="How long to a useful answer?">Time to answer</td>
-        <td>The median first public reply took 4 h 10 min in a sample of 60 posts. <span class="refs">R5-05</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="Which common requests can be finished in this channel?">Finishes here</td>
-        <td><span class="unk">Not known yet.</span> <b>Ask:</b> which service questions can the social team close themselves?</td>
-        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
-      <tr><td class="ql" title="Which requests are sent to another channel?">Sent elsewhere</td>
-        <td>44 of 60 public replies sent the customer to a private message or the hotline. <span class="refs">R5-05</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="How does a customer reach a person from here?">Reach a person</td>
-        <td>Every reply comes from a person. <span class="refs">R5-05</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-      <tr><td class="ql" title="Does what they already said carry over?">Context carries</td>
-        <td><span class="unk">Not known yet.</span> <b>Ask:</b> does the hotline see the social conversation when the customer calls?</td>
-        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
-      <tr><td class="ql" title="What do they get afterwards?">Afterwards</td>
-        <td><span class="unk">Not known yet.</span> <b>Live test:</b> LT-6. Read ten public threads. Note any follow-up after the first reply.</td>
-        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
-      <tr><td class="ql" title="What goes wrong here in public view?">Public failures</td>
-        <td>Slow first replies and template answers, in public view. <span class="refs">R5-05</span></td>
-        <td class="qb"><span class="basis ">Observed</span></td></tr>
-    </table>
-  </div>
-</div>
-    <div class="ccol">  <div>
-    <div class="label">AI in this channel</div>
-    <div class="muted" style="margin-top:2px">Not researched in this run.</div>
-  </div>
-  <div><span class="label">Top complaints</span>&nbsp; Slow first replies <span class="refs">R5-05</span> · Template answers that redirect <span class="refs">R5-05</span></div>
-  <div>
-    <div class="label">Maturity scores, and why</div>
-    <div class="cells">
-      <div>
-        <div class="cellrow"><span class="c l4">4</span><div><b>Access.</b> Pages are listed on the contact page. Replies appear 9am to 9pm. <span class="refs">observed</span></div></div>
-        <div class="cellrow"><span class="c l2">2</span><div><b>Speed.</b> Median first public reply was 4 h 10 min in our sample. <span class="refs">observed</span></div></div>
-        <div class="cellrow"><span class="c l2">1.5</span><div><b>Resolution.</b> 44 of 60 replies sent the customer to another channel. <span class="refs">observed</span></div></div>
-        <div class="cellrow"><span class="c l2">2.5</span><div><b>Personal.</b> Replies are signed with initials but follow a template. <span class="refs">observed</span></div></div>
-<div class="cellrow"><span class="c na">?</span><div class="muted">Not visible: Continuity.</div></div>      </div>
-      <div>
-        <div class="cellrow"><span class="c l2 inf">1.5</span><div><b>Insight &amp; quality.</b> A job advert describes a weekly spreadsheet export of mentions. <span class="refs">inferred</span></div></div>
-<div class="cellrow"><span class="c na">?</span><div class="muted">Not visible: Self-service AI, Agent assist, Smart routing, Trust &amp; control.</div></div>      </div>
-    </div>
-  </div>
-</div>
-  </div>
-</div>
-    <div class="keyline" style="margin-top:6px;flex:none"><span class="k"><span class="basis">Observed</span> seen on a public page or in a live test</span> <span class="k"><span class="basis">Disclosed</span> the brand said it</span> <span class="k"><span class="basis">Reported</span> customers said it in public</span> <span class="k"><span class="basis inferred">Inferred</span> our reading, not proof</span> <span class="k"><span class="basis inferred">Not known</span> the row says how to find out</span> <span class="k"><b>R4-01</b> = evidence id</span></div>
-  </div>
-  <div class="foot"><span>Sprinklr Service · Account Radar · Northstar Pacific Bank · Internal. Never send to a prospect.</span><span>Built 2026-11-22 · <b class="pg"></b></span></div>
-</section>
-<section class="page"  data-title="Channel cards 6">
-  <div class="head" style="margin-bottom:12px">
-    <div><div class="kicker">Channel cards · 6 of 6</div><h1 style="font-size:22px">Branches · Help centre and search</h1></div>
-    <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div><div><span class="stamp">Internal. “Not known” rows say how to find out.</span></div></div>
-  </div>
-  <div class="body">
-    <div class="grid g2" style="gap:14px;align-items:start">
-<div class="ccard">
   <div class="chead">
     <div style="min-width:0"><div class="cname">Branches</div>
       <div class="ink2">In person · All three markets · Weekdays 9am to 4pm. Saturday mornings · English, Mandarin, Malay · No login</div></div>
     <div class="cstats">Not sized<br><b>5 of 10</b> questions answered · not in the index</div>
   </div>
-    <div>
+<div>
     <div class="label">Ten questions, as a customer meets them</div>
     <table class="qtab">
       <tr><td class="ql" title="How does a customer get into this channel?">Getting in</td>
@@ -1796,12 +1493,9 @@ a { color: inherit; }</style>
         <td><span class="unk">Not known yet.</span> <b>Ask:</b> what do branch customers complain about most? Map reviews were not searched.</td>
         <td class="qb"><span class="basis inferred">Not known</span></td></tr>
     </table>
-  </div>
-  <div>
+  </div><div>
     <div class="label">AI in this channel</div>
-    <div class="muted" style="margin-top:2px">Not researched in this run.</div>
-  </div>
-  <div>
+<div class="muted" style="margin-top:2px">No AI found in this channel.</div>  </div><div>
     <div class="label">Maturity scores, and why</div>
     <div class="cells">
       <div>
@@ -1813,14 +1507,368 @@ a { color: inherit; }</style>
 <div class="cellrow"><span class="c na">?</span><div class="muted">Not visible: Agent assist, Smart routing, Insight &amp; quality, Trust &amp; control.</div></div>      </div>
     </div>
   </div>
-
+</div>    </div>
+    <div class="keyline" style="margin-top:6px;flex:none"><span class="k"><span class="basis">Observed</span> seen on a public page or in a live test</span> <span class="k"><span class="basis">Disclosed</span> the brand said it</span> <span class="k"><span class="basis">Reported</span> customers said it in public</span> <span class="k"><span class="basis inferred">Inferred</span> our reading, not proof</span> <span class="k"><span class="basis inferred">Not known</span> the row says how to find out</span> <span class="k"><b>R4-01</b> = evidence id</span></div>
+  </div>
+  <div class="foot"><span>Sprinklr Service · Account Radar · Northstar Pacific Bank · Internal. Never send to a prospect.</span><span>Built 2026-11-22 · <b class="pg"></b></span></div>
+</section>
+<section class="page"  data-title="Channel cards 2">
+  <div class="head" style="margin-bottom:12px">
+    <div><div class="kicker">Channel cards · 2 of 5</div><h1>Web assistant &#39;Navi&#39;</h1></div>
+    <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div><div><span class="stamp">Internal. “Not known” rows say how to find out.</span></div></div>
+  </div>
+  <div class="body">
+    <div class="ccard wide">
+  <div class="chead">
+    <div style="min-width:0"><div class="cname">Web assistant &#39;Navi&#39;</div>
+      <div class="ink2">Self-service · All three markets · 24/7 · English, Mandarin, Malay · No login</div></div>
+    <div class="cstats"><b>3M</b> contacts a year · estimate<br><b>9 of 10</b> questions answered · 24% of index weight</div>
+  </div>
+  <div class="ccols">
+    <div class="ccol">
+<div>
+    <div class="label">Ten questions, as a customer meets them</div>
+    <table class="qtab">
+      <tr><td class="ql" title="How does a customer get into this channel?">Getting in</td>
+        <td>A chat bubble on every help page. No login. Open 24/7. <span class="refs">R6-01</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="What meets them first?">First contact</td>
+        <td>Navi, a labelled virtual assistant. The customer types a question. <span class="refs">R6-01</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="Where and how are they asked to prove who they are?">Identity check</td>
+        <td>None. Navi works without a login, so it cannot see accounts. <span class="refs">R6-01</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="How long to a useful answer?">Time to answer</td>
+        <td>Instant, the help page says. A live test got a first answer in 15 seconds. <span class="refs">R6-01, LT-1</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="Which common requests can be finished in this channel?">Finishes here</td>
+        <td>Questions answered from help content. The bank says Navi resolves 58% of web chats alone. <span class="refs">R7-02</span></td>
+        <td class="qb"><span class="basis ">Disclosed</span></td></tr>
+      <tr><td class="ql" title="Which requests are sent to another channel?">Sent elsewhere</td>
+        <td>Card disputes, and any request for a person, go to the hotline or a callback form. <span class="refs">R6-02, LT-1</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="How does a customer reach a person from here?">Reach a person</td>
+        <td>Not possible in the chat. Navi gives the hotline number and a callback form. <span class="refs">R6-02, LT-1</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="Does what they already said carry over?">Context carries</td>
+        <td>No. The customer starts again on the phone. <span class="refs">R6-02</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="What do they get afterwards?">Afterwards</td>
+        <td><span class="unk">Not known yet.</span> <b>Live test:</b> LT-4. Note whether Navi offers a transcript or a survey at the end.</td>
+        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
+      <tr><td class="ql" title="What goes wrong here in public view?">Public failures</td>
+        <td>Reviews say the assistant loops and cannot reach a person. <span class="refs">C2-02</span></td>
+        <td class="qb"><span class="basis ">Reported</span></td></tr>
+    </table>
+  </div>  <div><span class="label">Top complaints</span>&nbsp; Cannot reach a person <span class="refs">C2-02</span> · Loops on harder questions <span class="refs">C2-02</span></div>
+    </div>
+    <div class="ccol">
+<div>
+    <div class="label">AI in this channel</div>
+<div class="aibox">
+      <div><span class="ainame">Navi</span> <span class="pill">Customer-facing</span> <span class="ink2">built in-house · since 2023</span></div>
+<div><b>Where:</b> Chat bubble on every help page. No login.</div><div><b>The brand says it completes:</b> Answers common questions from help content; Shares guides, such as the card dispute guide.</div><div><b>Hands off when:</b> It cannot connect to a person. It gives the hotline number and a callback form.</div><div><b>Disclosed:</b> Web chats resolved without a person: 58% (FY2025). <span class="ink2">The bank&#39;s own figure. The report does not define &#39;resolved&#39;.</span></div><div><b>Customers:</b> <b class="ink2">For:</b> Fast and always on. 22 of 80 reviews praise its speed. <b class="ink2">Against:</b> 31 of 80 reviews say it loops or cannot reach a person. <span class="muted">80 public reviews that mention the assistant, read in November 2026.</span></div><div><span class="unk">Not known:</span> How does the bank define &#39;resolved&#39;? <b>Ask:</b> how do you define &#39;resolved&#39; for Navi?</div><div><span class="unk">Not known:</span> Does Navi offer a transcript or a survey at the end? <b>Live test:</b> LT-4. Note any transcript or survey offer.</div><div class="refs">Evidence: R6-01, R6-02, R7-02, C2-02 +1</div>    </div>  </div><div>
+    <div class="label">Maturity scores, and why</div>
+    <div class="cells">
+      <div>
+        <div class="cellrow"><span class="c l5">5</span><div><b>Access.</b> On every help page, 24/7, with no login. <span class="refs">observed</span></div></div>
+        <div class="cellrow"><span class="c l5">5</span><div><b>Speed.</b> Help page promises instant answers at any hour. <span class="refs">disclosed</span></div></div>
+        <div class="cellrow"><span class="c l2">2</span><div><b>Resolution.</b> Answers common questions. A card dispute gets a guide and a phone number. <span class="refs">observed</span></div></div>
+        <div class="cellrow"><span class="c l2">1.5</span><div><b>Continuity.</b> No transfer to a person. The customer starts again by phone. <span class="refs">observed</span></div></div>
+        <div class="cellrow"><span class="c l2 inf">2</span><div><b>Personal.</b> No login, so answers cannot use customer details. <span class="refs">inferred</span></div></div>
+      </div>
+      <div>
+        <div class="cellrow"><span class="c l2">2.5</span><div><b>Self-service AI.</b> Understands intent and answers from help content. Cannot complete tasks. <span class="refs">disclosed</span></div></div>
+        <div class="cellrow"><span class="c l2">1.5</span><div><b>Smart routing.</b> Every request for a person gets the same phone number and form. <span class="refs">observed</span></div></div>
+        <div class="cellrow"><span class="c l3">3</span><div><b>Trust &amp; control.</b> Says it is a virtual assistant. The human route is a phone number. <span class="refs">observed</span></div></div>
+<div class="cellrow"><span class="c na">?</span><div class="muted">Not visible: Agent assist, Insight &amp; quality.</div></div>      </div>
+    </div>
+  </div>    </div>
+  </div>
+</div>
+    <div class="keyline" style="margin-top:6px;flex:none"><span class="k"><span class="basis">Observed</span> seen on a public page or in a live test</span> <span class="k"><span class="basis">Disclosed</span> the brand said it</span> <span class="k"><span class="basis">Reported</span> customers said it in public</span> <span class="k"><span class="basis inferred">Inferred</span> our reading, not proof</span> <span class="k"><span class="basis inferred">Not known</span> the row says how to find out</span> <span class="k"><b>R4-01</b> = evidence id</span></div>
+  </div>
+  <div class="foot"><span>Sprinklr Service · Account Radar · Northstar Pacific Bank · Internal. Never send to a prospect.</span><span>Built 2026-11-22 · <b class="pg"></b></span></div>
+</section>
+<section class="page"  data-title="Channel cards 3">
+  <div class="head" style="margin-bottom:12px">
+    <div><div class="kicker">Channel cards · 3 of 5</div><h1>In-app live chat</h1></div>
+    <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div><div><span class="stamp">Internal. “Not known” rows say how to find out.</span></div></div>
+  </div>
+  <div class="body">
+    <div class="ccard wide">
+  <div class="chead">
+    <div style="min-width:0"><div class="cname">In-app live chat</div>
+      <div class="ink2">Chat · All three markets · 8am to 10pm daily · English, Mandarin · Login needed</div></div>
+    <div class="cstats"><b>2.4M</b> contacts a year · estimate<br><b>7 of 10</b> questions answered · 19% of index weight</div>
+  </div>
+  <div class="ccols">
+    <div class="ccol">
+<div>
+    <div class="label">Ten questions, as a customer meets them</div>
+    <table class="qtab">
+      <tr><td class="ql" title="How does a customer get into this channel?">Getting in</td>
+        <td>The Help tab inside the mobile app. Login needed. Agents work 8am to 10pm. <span class="refs">R4-07</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="What meets them first?">First contact</td>
+        <td>An agent queue. For 300,000 pilot customers, Navi Plus answers first. <span class="refs">R7-03</span></td>
+        <td class="qb"><span class="basis ">Disclosed</span></td></tr>
+      <tr><td class="ql" title="Where and how are they asked to prove who they are?">Identity check</td>
+        <td>At app login. No further check is described for the chat. <span class="refs">R4-07</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="How long to a useful answer?">Time to answer</td>
+        <td>The bank states a median first reply of 1 min 50 s. <span class="refs">R4-03</span></td>
+        <td class="qb"><span class="basis ">Disclosed</span></td></tr>
+      <tr><td class="ql" title="Which common requests can be finished in this channel?">Finishes here</td>
+        <td>Agents freeze cards and change limits. In the pilot, Navi Plus also updates an address. <span class="refs">R4-07, C2-01</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="Which requests are sent to another channel?">Sent elsewhere</td>
+        <td><span class="unk">Not known yet.</span> <b>Ask:</b> which chat requests still end with a request to call?</td>
+        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
+      <tr><td class="ql" title="How does a customer reach a person from here?">Reach a person</td>
+        <td><span class="unk">Not known yet.</span> <b>Live test:</b> LT-7, real customers only. Note how the assistant passes you to an agent.</td>
+        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
+      <tr><td class="ql" title="Does what they already said carry over?">Context carries</td>
+        <td>Inside the app, yes. Chat history is kept for 90 days. It does not reach the hotline. <span class="refs">R4-07, R6-05</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="What do they get afterwards?">Afterwards</td>
+        <td><span class="unk">Not known yet.</span> <b>Live test:</b> LT-7, real customers only. Note any summary or survey after the chat.</td>
+        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
+      <tr><td class="ql" title="What goes wrong here in public view?">Public failures</td>
+        <td>Closed overnight. Some pilot users say the assistant loops. <span class="refs">R4-07, C2-02</span></td>
+        <td class="qb"><span class="basis ">Reported</span></td></tr>
+    </table>
+  </div><div>
+    <div class="label">Maturity scores, and why</div>
+    <div class="cells">
+      <div>
+        <div class="cellrow"><span class="c l3">3</span><div><b>Access.</b> Needs a login. Agents work 8am to 10pm. <span class="refs">observed</span></div></div>
+        <div class="cellrow"><span class="c l4">4</span><div><b>Speed.</b> Median first reply is under two minutes. <span class="refs">disclosed</span></div></div>
+        <div class="cellrow"><span class="c l4">4</span><div><b>Resolution.</b> Agents can freeze cards and change limits in chat. <span class="refs">observed</span></div></div>
+        <div class="cellrow"><span class="c l3">3</span><div><b>Continuity.</b> Chat history stays in the app for 90 days. <span class="refs">observed</span></div></div>
+        <div class="cellrow"><span class="c l4">4</span><div><b>Personal.</b> The customer is logged in, so agents see accounts and products. <span class="refs">observed</span></div></div>
+      </div>
+      <div>
+        <div class="cellrow"><span class="c l3">3</span><div><b>Self-service AI.</b> Generative assistant Navi Plus is in pilot with 300,000 customers. <span class="refs">disclosed</span></div></div>
+        <div class="cellrow"><span class="c l2">2.5</span><div><b>Agent assist.</b> AI reply suggestions are in test with 200 chat agents. <span class="refs">disclosed</span></div></div>
+        <div class="cellrow"><span class="c l4">4</span><div><b>Trust &amp; control.</b> Customers are told when AI answers. Answers are reviewed before release. <span class="refs">disclosed</span></div></div>
+<div class="cellrow"><span class="c na">?</span><div class="muted">Not visible: Smart routing, Insight &amp; quality.</div></div>      </div>
+    </div>
+  </div>    </div>
+    <div class="ccol">
+<div>
+    <div class="label">AI in this channel</div>
+<div class="aibox">
+      <div><span class="ainame">Navi Plus</span> <span class="pill">Customer-facing</span> <span class="ink2">part built, part bought · In-house, on a licensed language model. The supplier is not named. · since June 2026 (pilot)</span></div>
+<div><b>Where:</b> Help tab in the app, for 300,000 pilot customers.</div><div><b>The brand says it completes:</b> Freeze a card; Change a card limit; Update an address.</div><div><b>Hands off when:</b> Not public. The release does not say how a customer reaches an agent.</div><div><b>Disclosed:</b> Pilot customers: 300,000 (June 2026). <span class="ink2">Customers given access. Not a usage figure.</span></div><div><b>Customers:</b> <b class="ink2">For:</b> Praised for speed on simple card tasks. <b class="ink2">Against:</b> Some reviews say it loops before offering an agent. <span class="muted">80 public reviews that mention the assistant, read in November 2026. Web and app are mixed.</span></div><div><span class="unk">Not known:</span> How does a pilot customer get from Navi Plus to an agent? <b>Live test:</b> LT-7, real customers only. Note the hand-over.</div><div><span class="unk">Not known:</span> What share of pilot chats does it finish? <b>Ask:</b> what share of pilot chats does Navi Plus finish alone?</div><div><span class="unk">Not known:</span> Who supplies the language model? <b>Ask:</b> which model sits behind Navi Plus? Do not guess.</div><div class="refs">Evidence: R7-03, C2-01, R7-07, C2-02</div>    </div><div class="aibox">
+      <div><span class="ainame">AI reply suggestions</span> <span class="pill">Staff-side</span> <span class="ink2">build or buy not known · Not public · since June 2026 (test)</span></div>
+<div><b>Where:</b> The agent screen, for 200 chat agents.</div><div><b>The brand says it completes:</b> Suggests replies that an agent edits and sends.</div><div><b>Hands off when:</b> Not applicable. The agent stays in control.</div><div><span class="unk">Not known:</span> Who supplies it, and is it part of the case tool? <b>Ask:</b> where do the reply suggestions come from?</div><div class="refs">Evidence: R7-03</div>    </div>  </div>  <div><span class="label">Top complaints</span>&nbsp; Closed overnight <span class="refs">R4-07</span> · The pilot assistant loops <span class="refs">C2-02</span></div>
+    </div>
+  </div>
+</div>
+    <div class="keyline" style="margin-top:6px;flex:none"><span class="k"><span class="basis">Observed</span> seen on a public page or in a live test</span> <span class="k"><span class="basis">Disclosed</span> the brand said it</span> <span class="k"><span class="basis">Reported</span> customers said it in public</span> <span class="k"><span class="basis inferred">Inferred</span> our reading, not proof</span> <span class="k"><span class="basis inferred">Not known</span> the row says how to find out</span> <span class="k"><b>R4-01</b> = evidence id</span></div>
+  </div>
+  <div class="foot"><span>Sprinklr Service · Account Radar · Northstar Pacific Bank · Internal. Never send to a prospect.</span><span>Built 2026-11-22 · <b class="pg"></b></span></div>
+</section>
+<section class="page"  data-title="Channel cards 4">
+  <div class="head" style="margin-bottom:12px">
+    <div><div class="kicker">Channel cards · 4 of 5</div><h1 style="font-size:22px">Secure message and web form · WhatsApp service</h1></div>
+    <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div><div><span class="stamp">Internal. “Not known” rows say how to find out.</span></div></div>
+  </div>
+  <div class="body">
+    <div class="grid" style="grid-template-columns: 50fr 50fr; gap:14px; align-items:start">
+<div class="ccard">
+  <div class="chead">
+    <div style="min-width:0"><div class="cname">Secure message and web form</div>
+      <div class="ink2">Email / form · All three markets · Replies on working days · English</div></div>
+    <div class="cstats"><b>1.3M</b> contacts a year · estimate<br><b>7 of 10</b> questions answered · 10% of index weight</div>
+  </div>
+<div>
+    <div class="label">Ten questions, as a customer meets them</div>
+    <table class="qtab">
+      <tr><td class="ql" title="How does a customer get into this channel?">Getting in</td>
+        <td>The app inbox, or a web contact form with nine fixed topics. <span class="refs">R4-11</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="What meets them first?">First contact</td>
+        <td>A form. No suggested answers appear before sending. <span class="refs">R4-11</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="Where and how are they asked to prove who they are?">Identity check</td>
+        <td><span class="unk">Not known yet.</span> <b>Ask:</b> how do you verify a customer who writes through the web form?</td>
+        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
+      <tr><td class="ql" title="How long to a useful answer?">Time to answer</td>
+        <td>The bank aims to reply within three working days. Some reviews report longer. <span class="refs">R4-11, R5-02</span></td>
+        <td class="qb"><span class="basis ">Disclosed</span></td></tr>
+      <tr><td class="ql" title="Which common requests can be finished in this channel?">Finishes here</td>
+        <td><span class="unk">Not known yet.</span> <b>Ask:</b> which written requests close with one reply?</td>
+        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
+      <tr><td class="ql" title="Which requests are sent to another channel?">Sent elsewhere</td>
+        <td><span class="unk">Not known yet.</span> <b>Ask:</b> how many secure messages end with a request to call?</td>
+        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
+      <tr><td class="ql" title="How does a customer reach a person from here?">Reach a person</td>
+        <td>A person replies to every message. There is no live option here. <span class="refs">R4-11</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="Does what they already said carry over?">Context carries</td>
+        <td>No. Replies come from a no-reply address. A follow-up starts a new message. <span class="refs">R4-11</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="What do they get afterwards?">Afterwards</td>
+        <td>Complaints are acknowledged within two working days. Nothing else is stated. <span class="refs">C3-01</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="What goes wrong here in public view?">Public failures</td>
+        <td>Slow replies. 14 of 120 reviews mention them. <span class="refs">R5-02, R5-10</span></td>
+        <td class="qb"><span class="basis ">Reported</span></td></tr>
+    </table>
+  </div><div>
+    <div class="label">AI in this channel</div>
+<div class="muted" style="margin-top:2px">No AI found in this channel.</div>  </div>  <div><span class="label">Top complaints</span>&nbsp; Slow replies <span class="refs">R5-02</span> · Follow-ups start again <span class="refs">R4-11</span> · One unchecked report of a two-week wait <span class="refs">R5-10</span></div>
+<div>
+    <div class="label">Maturity scores, and why</div>
+    <div class="cells">
+      <div>
+        <div class="cellrow"><span class="c l3">3</span><div><b>Access.</b> Easy to find in the app and on the web. <span class="refs">observed</span></div></div>
+        <div class="cellrow"><span class="c l2">1.5</span><div><b>Speed.</b> Reply target is three working days. Some reviews report longer. <span class="refs">observed</span></div></div>
+        <div class="cellrow"><span class="c l2">2</span><div><b>Continuity.</b> Replies come from a no-reply address. Follow-ups need a new message. <span class="refs">observed</span></div></div>
+<div class="cellrow"><span class="c na">?</span><div class="muted">Not visible: Resolution, Personal.</div></div>      </div>
+      <div>
+        <div class="cellrow"><span class="c l0">0</span><div><b>Self-service AI.</b> No suggested answers before the customer sends. <span class="refs">observed</span></div></div>
+        <div class="cellrow"><span class="c l1">1</span><div><b>Smart routing.</b> The customer picks one of nine fixed topics. <span class="refs">observed</span></div></div>
+<div class="cellrow"><span class="c na">?</span><div class="muted">Not visible: Agent assist, Insight &amp; quality, Trust &amp; control.</div></div>      </div>
+    </div>
+  </div>
+</div><div class="ccard">
+  <div class="chead">
+    <div style="min-width:0"><div class="cname">WhatsApp service</div>
+      <div class="ink2">Messaging · Port Meridian and Selanta · Menu 24/7. Agents 8am to 8pm · English, Malay · No login</div></div>
+    <div class="cstats"><b>1.5M</b> contacts a year · disclosed<br><b>8 of 10</b> questions answered · 12% of index weight</div>
+  </div>
+<div>
+    <div class="label">Ten questions, as a customer meets them</div>
+    <table class="qtab">
+      <tr><td class="ql" title="How does a customer get into this channel?">Getting in</td>
+        <td>A verified number on the contact page. Live in two of three markets. <span class="refs">R4-13, R4-12</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="What meets them first?">First contact</td>
+        <td>A six-option menu. <span class="refs">R4-13</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="Where and how are they asked to prove who they are?">Identity check</td>
+        <td>None. The channel cannot verify a customer. <span class="refs">R4-13</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="How long to a useful answer?">Time to answer</td>
+        <td>Menu replies are instant. Agents usually reply within 10 minutes, 8am to 8pm. <span class="refs">R4-13</span></td>
+        <td class="qb"><span class="basis ">Disclosed</span></td></tr>
+      <tr><td class="ql" title="Which common requests can be finished in this channel?">Finishes here</td>
+        <td>General questions only. <span class="refs">R4-13</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="Which requests are sent to another channel?">Sent elsewhere</td>
+        <td>Any account question goes to the app or the hotline. <span class="refs">R4-13, C2-03</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="How does a customer reach a person from here?">Reach a person</td>
+        <td>Type AGENT at any time. <span class="refs">R4-13</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="Does what they already said carry over?">Context carries</td>
+        <td><span class="unk">Not known yet.</span> <b>Live test:</b> LT-3. Note whether the agent can see an earlier contact.</td>
+        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
+      <tr><td class="ql" title="What do they get afterwards?">Afterwards</td>
+        <td><span class="unk">Not known yet.</span> <b>Live test:</b> LT-3. Note any closing message or survey.</td>
+        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
+      <tr><td class="ql" title="What goes wrong here in public view?">Public failures</td>
+        <td>Forum posts say agents ask customers to call for anything about an account. <span class="refs">C2-03</span></td>
+        <td class="qb"><span class="basis ">Reported</span></td></tr>
+    </table>
+  </div><div>
+    <div class="label">AI in this channel</div>
+<div class="muted" style="margin-top:2px">No AI found in this channel.</div>  </div>  <div><span class="label">Top complaints</span>&nbsp; Told to call for account questions <span class="refs">C2-03</span></div>
+<div>
+    <div class="label">Maturity scores, and why</div>
+    <div class="cells">
+      <div>
+        <div class="cellrow"><span class="c l4">4</span><div><b>Access.</b> Verified number, always on. Live in two of three markets. <span class="refs">observed</span></div></div>
+        <div class="cellrow"><span class="c l4">3.5</span><div><b>Speed.</b> Menu is instant. Stated agent reply time is about 10 minutes. <span class="refs">observed</span></div></div>
+        <div class="cellrow"><span class="c l2">2</span><div><b>Resolution.</b> Account questions are sent to the app or the hotline. <span class="refs">observed</span></div></div>
+        <div class="cellrow"><span class="c l2 inf">2</span><div><b>Continuity.</b> No sign that the conversation follows the customer to the app or hotline. <span class="refs">inferred</span></div></div>
+<div class="cellrow"><span class="c na">?</span><div class="muted">Not visible: Personal.</div></div>      </div>
+      <div>
+        <div class="cellrow"><span class="c l2">2</span><div><b>Self-service AI.</b> Six-option menu. No task completion. <span class="refs">observed</span></div></div>
+        <div class="cellrow"><span class="c l2">2</span><div><b>Smart routing.</b> The menu choice sends the chat to a team. <span class="refs">observed</span></div></div>
+        <div class="cellrow"><span class="c l4">3.5</span><div><b>Trust &amp; control.</b> Customers can type AGENT at any time. <span class="refs">observed</span></div></div>
+<div class="cellrow"><span class="c na">?</span><div class="muted">Not visible: Agent assist, Insight &amp; quality.</div></div>      </div>
+    </div>
+  </div>
+</div>    </div>
+    <div class="keyline" style="margin-top:6px;flex:none"><span class="k"><span class="basis">Observed</span> seen on a public page or in a live test</span> <span class="k"><span class="basis">Disclosed</span> the brand said it</span> <span class="k"><span class="basis">Reported</span> customers said it in public</span> <span class="k"><span class="basis inferred">Inferred</span> our reading, not proof</span> <span class="k"><span class="basis inferred">Not known</span> the row says how to find out</span> <span class="k"><b>R4-01</b> = evidence id</span></div>
+  </div>
+  <div class="foot"><span>Sprinklr Service · Account Radar · Northstar Pacific Bank · Internal. Never send to a prospect.</span><span>Built 2026-11-22 · <b class="pg"></b></span></div>
+</section>
+<section class="page"  data-title="Channel cards 5">
+  <div class="head" style="margin-bottom:12px">
+    <div><div class="kicker">Channel cards · 5 of 5</div><h1 style="font-size:22px">Social care · Help centre and search</h1></div>
+    <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div><div><span class="stamp">Internal. “Not known” rows say how to find out.</span></div></div>
+  </div>
+  <div class="body">
+    <div class="grid" style="grid-template-columns: 54fr 46fr; gap:14px; align-items:start">
+<div class="ccard">
+  <div class="chead">
+    <div style="min-width:0"><div class="cname">Social care</div>
+      <div class="ink2">Social · All three markets · 9am to 9pm · English · No login</div></div>
+    <div class="cstats"><b>350K</b> contacts a year · estimate<br><b>6 of 10</b> questions answered · 3% of index weight</div>
+  </div>
+<div>
+    <div class="label">Ten questions, as a customer meets them</div>
+    <table class="qtab">
+      <tr><td class="ql" title="How does a customer get into this channel?">Getting in</td>
+        <td>Brand pages listed on the contact page. Public posts or private messages. <span class="refs">R4-01</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="What meets them first?">First contact</td>
+        <td>A person on the social team, 9am to 9pm. Replies are signed with initials. <span class="refs">R5-05</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="Where and how are they asked to prove who they are?">Identity check</td>
+        <td><span class="unk">Not known yet.</span> <b>Ask:</b> how do you verify a customer who writes on a social page?</td>
+        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
+      <tr><td class="ql" title="How long to a useful answer?">Time to answer</td>
+        <td>The median first public reply took 4 h 10 min in a sample of 60 posts. <span class="refs">R5-05</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="Which common requests can be finished in this channel?">Finishes here</td>
+        <td><span class="unk">Not known yet.</span> <b>Ask:</b> which service questions can the social team close themselves?</td>
+        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
+      <tr><td class="ql" title="Which requests are sent to another channel?">Sent elsewhere</td>
+        <td>44 of 60 public replies sent the customer to a private message or the hotline. <span class="refs">R5-05</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="How does a customer reach a person from here?">Reach a person</td>
+        <td>Every reply comes from a person. <span class="refs">R5-05</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+      <tr><td class="ql" title="Does what they already said carry over?">Context carries</td>
+        <td><span class="unk">Not known yet.</span> <b>Ask:</b> does the hotline see the social conversation when the customer calls?</td>
+        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
+      <tr><td class="ql" title="What do they get afterwards?">Afterwards</td>
+        <td><span class="unk">Not known yet.</span> <b>Live test:</b> LT-6. Read ten public threads. Note any follow-up after the first reply.</td>
+        <td class="qb"><span class="basis inferred">Not known</span></td></tr>
+      <tr><td class="ql" title="What goes wrong here in public view?">Public failures</td>
+        <td>Slow first replies and template answers, in public view. <span class="refs">R5-05</span></td>
+        <td class="qb"><span class="basis ">Observed</span></td></tr>
+    </table>
+  </div><div>
+    <div class="label">AI in this channel</div>
+<div class="muted" style="margin-top:2px">No AI found in this channel.</div>  </div>  <div><span class="label">Top complaints</span>&nbsp; Slow first replies <span class="refs">R5-05</span> · Template answers that redirect <span class="refs">R5-05</span></div>
+<div>
+    <div class="label">Maturity scores, and why</div>
+    <div class="cells">
+      <div>
+        <div class="cellrow"><span class="c l4">4</span><div><b>Access.</b> Pages are listed on the contact page. Replies appear 9am to 9pm. <span class="refs">observed</span></div></div>
+        <div class="cellrow"><span class="c l2">2</span><div><b>Speed.</b> Median first public reply was 4 h 10 min in our sample. <span class="refs">observed</span></div></div>
+        <div class="cellrow"><span class="c l2">1.5</span><div><b>Resolution.</b> 44 of 60 replies sent the customer to another channel. <span class="refs">observed</span></div></div>
+        <div class="cellrow"><span class="c l2">2.5</span><div><b>Personal.</b> Replies are signed with initials but follow a template. <span class="refs">observed</span></div></div>
+<div class="cellrow"><span class="c na">?</span><div class="muted">Not visible: Continuity.</div></div>      </div>
+      <div>
+        <div class="cellrow"><span class="c l2 inf">1.5</span><div><b>Insight &amp; quality.</b> A job advert describes a weekly spreadsheet export of mentions. <span class="refs">inferred</span></div></div>
+<div class="cellrow"><span class="c na">?</span><div class="muted">Not visible: Self-service AI, Agent assist, Smart routing, Trust &amp; control.</div></div>      </div>
+    </div>
+  </div>
 </div><div class="ccard">
   <div class="chead">
     <div style="min-width:0"><div class="cname">Help centre and search</div>
       <div class="ink2">Self-service · All three markets · 24/7 · English, Mandarin, Malay · No login</div></div>
     <div class="cstats">Not sized<br><b>8 of 10</b> questions answered · not in the index</div>
   </div>
-    <div>
+<div>
     <div class="label">Ten questions, as a customer meets them</div>
     <table class="qtab">
       <tr><td class="ql" title="How does a customer get into this channel?">Getting in</td>
@@ -1854,13 +1902,10 @@ a { color: inherit; }</style>
         <td>Review posts say articles end by telling the customer to call. Not checked. <span class="refs">C4-03</span></td>
         <td class="qb"><span class="basis ">Reported</span></td></tr>
     </table>
-  </div>
-  <div>
+  </div><div>
     <div class="label">AI in this channel</div>
-    <div class="muted" style="margin-top:2px">Not researched in this run.</div>
-  </div>
-  <div><span class="label">Top complaints</span>&nbsp; Articles end with &#39;call us&#39; <span class="refs">C4-03</span></div>
-  <div>
+<div class="muted" style="margin-top:2px">No AI found in this channel.</div>  </div>  <div><span class="label">Top complaints</span>&nbsp; Articles end with &#39;call us&#39; <span class="refs">C4-03</span></div>
+<div>
     <div class="label">Maturity scores, and why</div>
     <div class="cells">
       <div>
@@ -1873,7 +1918,6 @@ a { color: inherit; }</style>
 <div class="cellrow"><span class="c na">?</span><div class="muted">Not visible: Agent assist, Smart routing, Insight &amp; quality, Trust &amp; control.</div></div>      </div>
     </div>
   </div>
-
 </div>    </div>
     <div class="keyline" style="margin-top:6px;flex:none"><span class="k"><span class="basis">Observed</span> seen on a public page or in a live test</span> <span class="k"><span class="basis">Disclosed</span> the brand said it</span> <span class="k"><span class="basis">Reported</span> customers said it in public</span> <span class="k"><span class="basis inferred">Inferred</span> our reading, not proof</span> <span class="k"><span class="basis inferred">Not known</span> the row says how to find out</span> <span class="k"><b>R4-01</b> = evidence id</span></div>
   </div>
@@ -1905,44 +1949,44 @@ a { color: inherit; }</style>
       <div class="grow">
         <h2>Themes, most serious first</h2>
         <table>
-          <tr><th style="width:21%">Theme</th><th style="width:17%">Where</th><th>What customers describe</th><th style="width:70px">How often</th><th style="width:80px">Severity</th><th style="width:132px">Seen in</th></tr>
-          <tr><td class="b">Long hotline holds at peak</td>
-            <td class="tiny ink2">24/7 phone hotline<br>Stage 3 · Reach a human</td>
-            <td>Customers describe waits of half an hour or more to unblock a card.</td>
-            <td>Common</td>
-            <td><span class="st sev3"><svg viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.100 9.900a.9.9 0 0 1-1.200 1.200L8 9.200l-1.900 1.900a.9.9 0 0 1-1.200-1.200L6.800 8 4.900 6.100a.9.9 0 0 1 1.200-1.200L8 6.800l1.900-1.900a.9.9 0 0 1 1.200 1.200L9.200 8l1.900 1.900Z"/></svg>Major</span></td>
-            <td class="tiny ink2">41 sources <span class="refs">R5-02</span><br><span style="white-space:nowrap">2026-09 to 2026-11</span></td></tr>
-          <tr><td class="b">Passed between channels for one request</td>
-            <td class="tiny ink2">24/7 phone hotline<br>Stage 4 · Explain</td>
-            <td>Customers start in the app or chat, then repeat everything on the phone.</td>
-            <td>Recurring</td>
-            <td><span class="st sev3"><svg viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.100 9.900a.9.9 0 0 1-1.200 1.200L8 9.200l-1.900 1.900a.9.9 0 0 1-1.200-1.200L6.800 8 4.900 6.100a.9.9 0 0 1 1.200-1.200L8 6.800l1.900-1.900a.9.9 0 0 1 1.200 1.200L9.200 8l1.900 1.900Z"/></svg>Major</span></td>
-            <td class="tiny ink2">19 sources <span class="refs">R5-08</span><br><span style="white-space:nowrap">2026-09 to 2026-11</span></td></tr>
-          <tr><td class="b">The assistant cannot reach a person</td>
-            <td class="tiny ink2">Web assistant &#39;Navi&#39;<br>Stage 3 · Reach a human</td>
-            <td>Customers say the assistant goes in circles and only offers a phone number.</td>
-            <td>Common</td>
-            <td><span class="st sev2"><svg viewBox="0 0 16 16"><path d="M9 1.6a1.2 1.2 0 0 0-2 0L.3 13.1A1.2 1.2 0 0 0 1.300 15h13.4a1.2 1.2 0 0 0 1-1.9L9 1.600ZM8 5.500c.5 0 .9.4.9.9v3.200a.9.9 0 0 1-1.8 0V6.400c0-.5.4-.9.9-.9Zm0 7.300a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>Moderate</span></td>
-            <td class="tiny ink2">31 sources <span class="refs">C2-02</span><br><span style="white-space:nowrap">2026-08 to 2026-11</span></td></tr>
-          <tr><td class="b">Slow written replies</td>
-            <td class="tiny ink2">Secure message and web form<br>Stage 6 · Follow up</td>
-            <td>Customers wait days for a reply and must write again to follow up.</td>
-            <td>Recurring</td>
-            <td><span class="st sev2"><svg viewBox="0 0 16 16"><path d="M9 1.6a1.2 1.2 0 0 0-2 0L.3 13.1A1.2 1.2 0 0 0 1.300 15h13.4a1.2 1.2 0 0 0 1-1.9L9 1.600ZM8 5.500c.5 0 .9.4.9.9v3.200a.9.9 0 0 1-1.8 0V6.400c0-.5.4-.9.9-.9Zm0 7.300a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>Moderate</span></td>
-            <td class="tiny ink2">14 sources <span class="refs">R5-02, R5-10</span><br><span style="white-space:nowrap">2026-08 to 2026-11</span></td></tr>
-          <tr><td class="b">Public replies that redirect</td>
-            <td class="tiny ink2">Social care<br>Stage 7 · Speak up</td>
-            <td>Customers who post in public are asked to send a private message or call.</td>
-            <td>Recurring</td>
-            <td><span class="st sev2"><svg viewBox="0 0 16 16"><path d="M9 1.6a1.2 1.2 0 0 0-2 0L.3 13.1A1.2 1.2 0 0 0 1.300 15h13.4a1.2 1.2 0 0 0 1-1.9L9 1.600ZM8 5.500c.5 0 .9.4.9.9v3.200a.9.9 0 0 1-1.8 0V6.400c0-.5.4-.9.9-.9Zm0 7.300a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>Moderate</span></td>
-            <td class="tiny ink2">44 sources <span class="refs">R5-05</span><br><span style="white-space:nowrap">2026-10</span></td></tr>
-          <tr><td class="b">WhatsApp cannot help with accounts</td>
-            <td class="tiny ink2">WhatsApp service<br>Stage 5 · Resolve</td>
-            <td>Customers choose WhatsApp, then are told to use the app or call.</td>
-            <td>Occasional</td>
-            <td><span class="st sev1"><svg viewBox="0 0 16 16"><path d="M9 1.6a1.2 1.2 0 0 0-2 0L.3 13.1A1.2 1.2 0 0 0 1.300 15h13.4a1.2 1.2 0 0 0 1-1.9L9 1.600ZM8 5.500c.5 0 .9.4.9.9v3.200a.9.9 0 0 1-1.8 0V6.400c0-.5.4-.9.9-.9Zm0 7.300a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>Minor</span></td>
-            <td class="tiny ink2">6 sources <span class="refs">C2-03</span><br><span style="white-space:nowrap">2026-10</span></td></tr>
-        </table>
+  <tr><th style="width:21%">Theme</th><th style="width:17%">Where</th><th>What customers describe</th><th style="width:70px">How often</th><th style="width:80px">Severity</th><th style="width:132px">Seen in</th></tr>
+  <tr><td class="b">Long hotline holds at peak</td>
+    <td class="tiny ink2">24/7 phone hotline<br>Stage 3 · Reach a human</td>
+    <td>Customers describe waits of half an hour or more to unblock a card.</td>
+    <td>Common</td>
+    <td><span class="st sev3"><svg viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.100 9.900a.9.9 0 0 1-1.200 1.200L8 9.200l-1.900 1.900a.9.9 0 0 1-1.200-1.200L6.800 8 4.900 6.100a.9.9 0 0 1 1.200-1.200L8 6.800l1.900-1.900a.9.9 0 0 1 1.200 1.200L9.200 8l1.900 1.900Z"/></svg>Major</span></td>
+    <td class="tiny ink2">41 sources <span class="refs">R5-02</span><br><span style="white-space:nowrap">2026-09 to 2026-11</span></td></tr>
+  <tr><td class="b">Passed between channels for one request</td>
+    <td class="tiny ink2">24/7 phone hotline<br>Stage 4 · Explain</td>
+    <td>Customers start in the app or chat, then repeat everything on the phone.</td>
+    <td>Recurring</td>
+    <td><span class="st sev3"><svg viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.100 9.900a.9.9 0 0 1-1.200 1.200L8 9.200l-1.900 1.900a.9.9 0 0 1-1.200-1.200L6.800 8 4.900 6.100a.9.9 0 0 1 1.200-1.200L8 6.800l1.900-1.900a.9.9 0 0 1 1.200 1.200L9.200 8l1.900 1.900Z"/></svg>Major</span></td>
+    <td class="tiny ink2">19 sources <span class="refs">R5-08</span><br><span style="white-space:nowrap">2026-09 to 2026-11</span></td></tr>
+  <tr><td class="b">The assistant cannot reach a person</td>
+    <td class="tiny ink2">Web assistant &#39;Navi&#39;<br>Stage 3 · Reach a human</td>
+    <td>Customers say the assistant goes in circles and only offers a phone number.</td>
+    <td>Common</td>
+    <td><span class="st sev2"><svg viewBox="0 0 16 16"><path d="M9 1.6a1.2 1.2 0 0 0-2 0L.3 13.1A1.2 1.2 0 0 0 1.300 15h13.4a1.2 1.2 0 0 0 1-1.9L9 1.600ZM8 5.500c.5 0 .9.4.9.9v3.200a.9.9 0 0 1-1.8 0V6.400c0-.5.4-.9.9-.9Zm0 7.300a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>Moderate</span></td>
+    <td class="tiny ink2">31 sources <span class="refs">C2-02</span><br><span style="white-space:nowrap">2026-08 to 2026-11</span></td></tr>
+  <tr><td class="b">Slow written replies</td>
+    <td class="tiny ink2">Secure message and web form<br>Stage 6 · Follow up</td>
+    <td>Customers wait days for a reply and must write again to follow up.</td>
+    <td>Recurring</td>
+    <td><span class="st sev2"><svg viewBox="0 0 16 16"><path d="M9 1.6a1.2 1.2 0 0 0-2 0L.3 13.1A1.2 1.2 0 0 0 1.300 15h13.4a1.2 1.2 0 0 0 1-1.9L9 1.600ZM8 5.500c.5 0 .9.4.9.9v3.200a.9.9 0 0 1-1.8 0V6.400c0-.5.4-.9.9-.9Zm0 7.300a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>Moderate</span></td>
+    <td class="tiny ink2">14 sources <span class="refs">R5-02, R5-10</span><br><span style="white-space:nowrap">2026-08 to 2026-11</span></td></tr>
+  <tr><td class="b">Public replies that redirect</td>
+    <td class="tiny ink2">Social care<br>Stage 7 · Speak up</td>
+    <td>Customers who post in public are asked to send a private message or call.</td>
+    <td>Recurring</td>
+    <td><span class="st sev2"><svg viewBox="0 0 16 16"><path d="M9 1.6a1.2 1.2 0 0 0-2 0L.3 13.1A1.2 1.2 0 0 0 1.300 15h13.4a1.2 1.2 0 0 0 1-1.9L9 1.600ZM8 5.500c.5 0 .9.4.9.9v3.200a.9.9 0 0 1-1.8 0V6.400c0-.5.4-.9.9-.9Zm0 7.300a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>Moderate</span></td>
+    <td class="tiny ink2">44 sources <span class="refs">R5-05</span><br><span style="white-space:nowrap">2026-10</span></td></tr>
+  <tr><td class="b">WhatsApp cannot help with accounts</td>
+    <td class="tiny ink2">WhatsApp service<br>Stage 5 · Resolve</td>
+    <td>Customers choose WhatsApp, then are told to use the app or call.</td>
+    <td>Occasional</td>
+    <td><span class="st sev1"><svg viewBox="0 0 16 16"><path d="M9 1.6a1.2 1.2 0 0 0-2 0L.3 13.1A1.2 1.2 0 0 0 1.300 15h13.4a1.2 1.2 0 0 0 1-1.9L9 1.600ZM8 5.500c.5 0 .9.4.9.9v3.200a.9.9 0 0 1-1.8 0V6.400c0-.5.4-.9.9-.9Zm0 7.300a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>Minor</span></td>
+    <td class="tiny ink2">6 sources <span class="refs">C2-03</span><br><span style="white-space:nowrap">2026-10</span></td></tr>
+</table>
       </div>
       <div style="width:336px;flex:none" class="col" >
         <div class="card" style="padding:9px 12px">
@@ -2037,13 +2081,13 @@ a { color: inherit; }</style>
 <section class="page" id="value" data-title="Business case">
   <div class="head">
     <div><div class="kicker">Business case · illustrative</div><h1>Value at stake: <em>US$2.2M to US$4.5M a year</em></h1>
-    <div class="sub">Northstar handles about ten million assisted contacts a year, mostly by phone. Five levers apply in order, so nothing is counted twice. The largest are AI resolution of routine requests and faster handling. All rates are planning assumptions. Lead with the low scenario and validate with Northstar&#39;s data.</div></div>
-    <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div></div>
+    <div class="sub">Northstar handles about ten million assisted contacts a year. The phone is the largest channel. Five levers apply in order, so nothing is counted twice. The largest are AI resolution of routine requests and faster handling. All rates are planning assumptions. Lead with the low scenario and validate with Northstar&#39;s data.</div></div>
+    <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div><div><span class="stamp">No value number in any message. Only the infographic carries the low-to-base range.</span></div></div>
   </div>
   <div class="body col" style="gap:12px">
     <div class="grid g4" style="gap:10px;flex:none">
       <div class="card soft"><div class="label">Cost to serve today · est.</div><div class="num" style="margin-top:4px">US$26M</div><div class="tiny muted">9.8M assisted contacts · about 1K agents</div></div>
-      <div class="card tint" style="box-shadow:inset 0 0 0 2px var(--brand)"><div class="label">Low · for meetings, never in outreach</div><div class="num" style="margin-top:4px">US$2.2M</div><div class="tiny ink2">10% of a US$22M cost base</div></div>
+      <div class="card tint" style="box-shadow:inset 0 0 0 2px var(--brand)"><div class="label">Low · the figure to use in a meeting</div><div class="num" style="margin-top:4px">US$2.2M</div><div class="tiny ink2">10% of a US$22M cost base</div></div>
       <div class="card"><div class="label">Base</div><div class="num" style="margin-top:4px">US$4.5M</div><div class="tiny muted">17% of a US$26M cost base</div></div>
       <div class="card"><div class="label">High · only with their data</div><div class="num" style="margin-top:4px">US$7.7M</div><div class="tiny muted">24% of a US$31M cost base</div></div>
     </div>
@@ -2102,11 +2146,11 @@ a { color: inherit; }</style>
 <section class="page" id="outreach" data-title="Outreach 1">
   <div class="head">
     <div><div class="kicker">Outreach kit · sequence 1 of 3</div><h1>Head of Customer Service</h1>
-    <div class="sub">For: Aiko Tanaka-Reyes, Priyanka Halvorsen-Tan. Replace the first line with the person's opener. Keep the rest.</div></div>
+    <div class="sub" style="max-width:1000px">Message one person per team first: <b>Aiko Tanaka-Reyes</b>. 3 working days later, with the second paragraph reworded: <b>Priyanka Halvorsen-Tan</b>. Never the same message to several colleagues on one day. Open with the person's own opener.</div></div>
     <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div></div>
   </div>
   <div class="body">
-    <div class="grid" style="grid-template-columns: repeat(4, 1fr); gap:12px; flex:1; min-height:0; align-content:start">
+    <div class="grid" style="grid-template-columns: repeat(4, 1fr); gap:12px; flex:none; min-height:0; align-content:start">
       <div class="msg">
         <div class="mh"><span><span class="pill brand">Day 1</span> <span class="pill">Email</span></span><button class="copy" type="button">Copy</button></div>
 <div class="subj">Subject: Northstar&#39;s service journey, seen from outside</div>        <div class="mb copytext">Hi {{first_name}},
@@ -2144,17 +2188,22 @@ Is 20 minutes worth it? If not, tell me and I will close the file.
 {{sdr_name}}</div>
       </div>
     </div>
+    <div style="flex:none;margin-top:12px">
+      <table class="tightrows">
+        <tr><th style="width:198px">When</th><th style="width:338px">Who gets this sequence</th><th>Their opener</th></tr>
+<tr><td class="ink2">Day 1</td><td><b>Aiko Tanaka-Reyes</b> <span class="muted">Group Head of Customer Service</span></td><td class="copytext">You took over service in July. We looked at the journey your customers see today.</td></tr><tr><td class="ink2">3 working days later</td><td><b>Priyanka Halvorsen-Tan</b> <span class="muted">Head of Contact Centre Operations</span></td><td class="copytext">Your team answers over four million calls a year. We looked at what reaches them.</td></tr>      </table>
+    </div>
   </div>
   <div class="foot"><span>Sprinklr Service · Account Radar · Northstar Pacific Bank · Internal. Never send to a prospect.</span><span>Built 2026-11-22 · <b class="pg"></b></span></div>
 </section>
 <section class="page"  data-title="Outreach 2">
   <div class="head">
     <div><div class="kicker">Outreach kit · sequence 2 of 3</div><h1>Digital / AI</h1>
-    <div class="sub">For: Mirela Vasquez-Chen, Devan Okafor-Lim, Kofi Lindqvist-Rao. Replace the first line with the person's opener. Keep the rest.</div></div>
+    <div class="sub" style="max-width:1000px">Message one person per team first: <b>Mirela Vasquez-Chen, Kofi Lindqvist-Rao</b>. Message the next person in a team 3 working days later, with the second paragraph reworded. After a first reply, or in week two: <b>Devan Okafor-Lim</b>. Never the same message to several colleagues on one day. Open with the person's own opener.</div></div>
     <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div></div>
   </div>
   <div class="body">
-    <div class="grid" style="grid-template-columns: repeat(4, 1fr); gap:12px; flex:1; min-height:0; align-content:start">
+    <div class="grid" style="grid-template-columns: repeat(4, 1fr); gap:12px; flex:none; min-height:0; align-content:start">
       <div class="msg">
         <div class="mh"><span><span class="pill brand">Day 1</span> <span class="pill">Email</span></span><button class="copy" type="button">Copy</button></div>
 <div class="subj">Subject: When a customer asks Navi for a person</div>        <div class="mb copytext">Hi {{first_name}},
@@ -2192,24 +2241,29 @@ Is it worth 20 minutes to compare notes? I can send the view first.
 {{sdr_name}}</div>
       </div>
     </div>
+    <div style="flex:none;margin-top:12px">
+      <table class="tightrows">
+        <tr><th style="width:198px">When</th><th style="width:338px">Who gets this sequence</th><th>Their opener</th></tr>
+<tr><td class="ink2">Day 1</td><td><b>Mirela Vasquez-Chen</b> <span class="muted">Head of Conversational AI</span></td><td class="copytext">Your help article says Navi cannot connect a customer to a person. May I share our view?</td></tr><tr><td class="ink2">Day 1</td><td><b>Kofi Lindqvist-Rao</b> <span class="muted">Head of Contact Centre Technology</span></td><td class="copytext">You run the platforms behind every channel. We looked at where customers feel the joins.</td></tr><tr><td class="ink2">After a first reply, or in week two</td><td><b>Devan Okafor-Lim</b> <span class="muted">Chief Digital Officer</span></td><td class="copytext">Your 2028 plan moves service to digital. We saw where digital hands back to the phone.</td></tr>      </table>
+    </div>
   </div>
   <div class="foot"><span>Sprinklr Service · Account Radar · Northstar Pacific Bank · Internal. Never send to a prospect.</span><span>Built 2026-11-22 · <b class="pg"></b></span></div>
 </section>
 <section class="page"  data-title="Outreach 3">
   <div class="head">
     <div><div class="kicker">Outreach kit · sequence 3 of 3</div><h1>CX</h1>
-    <div class="sub">For: Tobias Nakamura-Singh, Marisol Adeyemi-Sato. Replace the first line with the person's opener. Keep the rest.</div></div>
+    <div class="sub" style="max-width:1000px">Message one person per team first: <b>Tobias Nakamura-Singh</b>. Message the next person in a team 3 working days later, with the second paragraph reworded. After a first reply, or in week two: <b>Marisol Adeyemi-Sato</b>. Never the same message to several colleagues on one day. Open with the person's own opener.</div></div>
     <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div></div>
   </div>
   <div class="body">
-    <div class="grid" style="grid-template-columns: repeat(4, 1fr); gap:12px; flex:1; min-height:0; align-content:start">
+    <div class="grid" style="grid-template-columns: repeat(4, 1fr); gap:12px; flex:none; min-height:0; align-content:start">
       <div class="msg">
         <div class="mh"><span><span class="pill brand">Day 1</span> <span class="pill">Email</span></span><button class="copy" type="button">Copy</button></div>
 <div class="subj">Subject: Seven stages of Northstar&#39;s service journey</div>        <div class="mb copytext">Hi {{first_name}},
 
 We looked at Northstar&#39;s service journey the way a customer sees it, across seven stages.
 
-The app is a clear strength. It holds a 4.6 rating from 212,000 ratings.
+The app is a clear strength.
 
 The last stage is where we saw room. In a sample of 60 public posts, the median first reply took over four hours. Most replies moved the customer to a private message or the hotline.
 
@@ -2239,6 +2293,11 @@ If the timing is off, tell me and I will come back next quarter.
 
 {{sdr_name}}</div>
       </div>
+    </div>
+    <div style="flex:none;margin-top:12px">
+      <table class="tightrows">
+        <tr><th style="width:198px">When</th><th style="width:338px">Who gets this sequence</th><th>Their opener</th></tr>
+<tr><td class="ink2">Day 1</td><td><b>Tobias Nakamura-Singh</b> <span class="muted">Chief Customer Officer</span></td><td class="copytext">We looked at seven stages of your service journey from the outside. Three stand out.</td></tr><tr><td class="ink2">After a first reply, or in week two</td><td><b>Marisol Adeyemi-Sato</b> <span class="muted">Head of Social Care and Digital Engagement</span></td><td class="copytext">We read 60 public replies from October. May I share what we saw?</td></tr>      </table>
     </div>
   </div>
   <div class="foot"><span>Sprinklr Service · Account Radar · Northstar Pacific Bank · Internal. Never send to a prospect.</span><span>Built 2026-11-22 · <b class="pg"></b></span></div>
@@ -2276,8 +2335,8 @@ If the timing is off, tell me and I will come back next quarter.
     <div class="sub">Open questions. Ask, then listen. Each one checks a point in this brief against what they know.</div></div>
     <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div></div>
   </div>
-  <div class="body">
-    <div class="grid g2" style="gap:12px 26px;align-content:start">
+  <div class="body col" style="gap:14px">
+    <div class="grid g2" style="gap:12px 26px;align-content:start;flex:none">
       <div style="display:flex;gap:10px;border-bottom:1px solid var(--line);padding-bottom:9px">
         <span class="avatar" style="width:24px;height:24px;font-size:11px">1</span>
         <div><div class="b" style="font-size:12.5px;line-height:1.3">When Navi cannot finish a request, what happens next for the customer?</div><div class="small muted" style="margin-top:2px">Checks the hand-over gap we saw from outside. · <b class="ink2">Ask: Digital / channels</b></div></div>
@@ -2315,7 +2374,20 @@ If the timing is off, tell me and I will come back next quarter.
         <div><div class="b" style="font-size:12.5px;line-height:1.3">What would you most like WhatsApp to do that it cannot do today?</div><div class="small muted" style="margin-top:2px">Tests demand for verified, task-completing messaging. · <b class="ink2">Ask: Digital / channels</b></div></div>
       </div>
     </div>
-  </div>
+<div style="flex:none">
+  <h2 style="margin-bottom:2px">Tool questions, one for each scorecard row</h2>
+  <div class="tiny muted" style="margin-bottom:6px">Ask these to learn what they run. The rule says whether you may name the tool. A row we must never raise has no question.</div>
+  <table class="tightrows">
+    <tr><th style="width:230px">Scorecard row</th><th style="width:150px">Rule</th><th>Ask this</th></tr>
+    <tr><td class="b">Telephony and contact centre</td><td class="ink2">Ask. Do not name it</td><td><b>How do your voice and digital teams share one view of the customer today?</b></td></tr>
+    <tr><td class="b">CRM and case management</td><td class="ink2">You may name it</td><td><b>How many screens does an agent open to close one case?</b></td></tr>
+    <tr><td class="b">Web and app assistant</td><td class="ink2">You may name it</td><td><b>When Navi cannot finish a request, what happens next for the customer?</b> <span class="refs">Also question 1</span></td></tr>
+    <tr><td class="b">WhatsApp messaging provider</td><td class="ink2">You may name it</td><td><b>What would you most like WhatsApp to do that it cannot do today?</b> <span class="refs">Also question 9</span></td></tr>
+    <tr><td class="b">Social care</td><td class="ink2">Ask. Do not name it</td><td><b>Who owns a service question that arrives on a social page?</b> <span class="refs">Also question 6</span></td></tr>
+    <tr><td class="b">Quality management</td><td class="ink2">Ask. Do not name it</td><td><b>How do you check quality across calls, chats and messages?</b> <span class="refs">Also question 5</span></td></tr>
+    <tr><td class="b">Workforce scheduling</td><td class="ink2">Ask. Do not name it</td><td><b>How do you plan staffing across calls and chats today?</b></td></tr>
+  </table>
+</div>  </div>
   <div class="foot"><span>Sprinklr Service · Account Radar · Northstar Pacific Bank · Internal. Never send to a prospect.</span><span>Built 2026-11-22 · <b class="pg"></b></span></div>
 </section>
 
@@ -2325,22 +2397,28 @@ If the timing is off, tell me and I will come back next quarter.
     <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div></div>
   </div>
   <div class="body row" style="gap:22px">
-    <div class="grow">
-      <h2>Likely objections</h2>
-      <table>
-        <tr><th style="width:36%">They say</th><th>You say</th></tr>
-<tr><td class="b">“We build our AI in-house.”</td><td>Keep it. Navi already handles 58% of web chats. We focus on the hand-over to people and on testing before release.</td></tr><tr><td class="b">“We already use Helix CRM for service.”</td><td>It stays the system of record. We connect to it and add the channels and context around the agent.</td></tr><tr><td class="b">“Our telephony contract has years to run.”</td><td>Then start with digital channels and context. Voice can follow when the contract allows.</td></tr><tr><td class="b">“We are in a cost programme. No new spend.”</td><td>That is why we modelled cost levers first. Let us test the low scenario with your data.</td></tr><tr><td class="b">“Sprinklr is a social media tool.”</td><td>Social care is one part. Forrester named Sprinklr a Strong Performer for contact-centre platforms in Q2 2025.</td></tr>      </table>
-    </div>
-    <div style="width:420px;flex:none" class="col">
-      <div class="card" style="background:var(--crit-bg);border-color:transparent">
-        <h2 style="color:var(--crit-ink)">Do not say</h2>
-        <ul class="tight small"><li>Do not claim a Gartner Magic Quadrant position for contact centre as a service. Sprinklr is not in the 2025 or 2026 editions.</li><li>Do not say Sprinklr cuts contact-centre costs by 30%. That claim is unverified.</li><li>Do not name a reference bank in APJI for Sprinklr Service. None is published with results.</li><li>Do not present the Forrester 210% ROI study as new. Its date is unclear.</li><li>Do not name VoxCore CX, Chorus Social or Harbourline Assist to the prospect. Ask instead.</li><li>Do not quote the 1% quality sampling estimate as fact. It comes from one job advert.</li><li>Do not open with the September outage or the complaints rule. Let them raise it.</li><li>Do not mention a tender, a contract term or a vendor support date. Ask about plans.</li><li>Do not say Navi is weak. It handles 58% of web chats alone.</li><li>Do not quote a value number in outreach. Offer to walk through the model.</li><li>Never say we tested, audited or mystery-shopped their contact centre.</li><li>Never share live-test screenshots or transcripts. Never name their staff.</li></ul>
+    <div class="grow col" style="gap:12px">
+      <div>
+        <h2>Likely objections</h2>
+        <table>
+          <tr><th style="width:36%">They say</th><th>You say</th></tr>
+<tr><td class="b">“We build our AI in-house.”</td><td>Keep it. Navi already handles 58% of web chats. We focus on the hand-over to people and on testing before release.</td></tr><tr><td class="b">“We already use Helix CRM for service.”</td><td>It stays the system of record. We connect to it and add the channels and context around the agent.</td></tr><tr><td class="b">“Our telephony contract has years to run.”</td><td>Then start with digital channels and context. Voice can follow when the contract allows.</td></tr><tr><td class="b">“We are in a cost programme. No new spend.”</td><td>That is why we modelled cost levers first. Let us test the low scenario with your data.</td></tr><tr><td class="b">“Sprinklr is a social media tool.”</td><td>Social care is one part. Forrester named Sprinklr a Strong Performer for contact-centre platforms in Q2 2025.</td></tr>        </table>
       </div>
       <div class="card soft">
         <h2>Analyst facts you may cite</h2>
-        <ul class="tight tiny ink2"><li>Forrester Wave: Contact-Center-As-A-Service Platforms, Q2 2025: Sprinklr named a Strong Performer; one of 10 vendors evaluated; received the highest scores possible in seven... (2025-04-15)</li><li>Gartner Magic Quadrant for Conversational AI Platforms 2026: Sprinklr listed as a Niche Player (as reported by CX Today&#39;s rundown; Gartner report itself not read). (2026)</li><li>IDC MarketScape: Worldwide Contact Center-as-a-Service Software Applications 2024 Vendor Assessment: Sprinklr named a Major Player. (2024-07-30)</li></ul>
+        <ul class="tight tiny ink2"><li>Forrester Wave: Contact-Center-As-A-Service Platforms, Q2 2025: Sprinklr named a Strong Performer; one of 10 vendors evaluated; received the highest scores possible in seven criteria including omnichannel routing, AI orchestration, and GenAI and LLM support. This is the most recent CCaaS-specific evaluation found that includes Sprinklr. (2025-04-15)</li><li>Gartner Magic Quadrant for Conversational AI Platforms 2026: Sprinklr listed as a Niche Player (as reported by CX Today&#39;s rundown; Gartner report itself not read). (2026)</li><li>IDC MarketScape: Worldwide Contact Center-as-a-Service Software Applications 2024 Vendor Assessment: Sprinklr named a Major Player. (2024-07-30)</li></ul>
       </div>
     </div>
+    <div style="width:420px;flex:none" class="col">
+<div class="card dns">
+  <div class="label">Do not say</div>
+  <h2>About them</h2>
+  <ul class="tight small"><li>Do not name VoxCore CX, Chorus Social or Harbourline Assist to the prospect. Ask instead.</li><li>Do not mention a tender, a contract term or a vendor support date. Ask about plans.</li><li>Do not open with the September outage or the complaints rule. Let them raise it.</li><li>Do not quote the 1% quality sampling estimate as fact. It comes from one job advert.</li><li>Do not say Navi is weak. It handles 58% of web chats alone.</li><li>Do not quote an app rating, a review count or a maturity score to the prospect.</li></ul>
+</div><div class="card dns">
+  <div class="label">Do not say</div>
+  <h2>About us</h2>
+  <ul class="tight small"><li>Do not claim a Gartner Magic Quadrant position for contact centre as a service. Sprinklr is not in the 2025 or 2026 editions.</li><li>Do not say Sprinklr cuts contact-centre costs by 30%. That claim is unverified.</li><li>Do not name a reference bank in APJI for Sprinklr Service. None is published with results.</li><li>Do not present the Forrester 210% ROI study as new. Its date is unclear.</li><li>Never write a value number in a message. Only our infographic may carry the range.</li><li>Never say we tested, audited or mystery-shopped their contact centre. Never share our live-test notes.</li></ul>
+</div>    </div>
   </div>
   <div class="foot"><span>Sprinklr Service · Account Radar · Northstar Pacific Bank · Internal. Never send to a prospect.</span><span>Built 2026-11-22 · <b class="pg"></b></span></div>
 </section>
@@ -2381,18 +2459,17 @@ If the timing is off, tell me and I will come back next quarter.
         <h2>Validation gates</h2>
         <table class="tightrows">
           <tr><th style="width:112px">Gate</th><th style="width:158px">Checked by</th><th style="width:116px">Result</th><th>Note</th></tr>
-<tr><td class="b">G1 Facts</td><td>V1 and V2 fact-check agents</td><td><span class="st friction"><svg viewBox="0 0 16 16"><path d="M9 1.6a1.2 1.2 0 0 0-2 0L.3 13.1A1.2 1.2 0 0 0 1.300 15h13.4a1.2 1.2 0 0 0 1-1.9L9 1.600ZM8 5.500c.5 0 .9.4.9.9v3.200a.9.9 0 0 1-1.8 0V6.400c0-.5.4-.9.9-.9Zm0 7.300a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>Pass with notes</span></td><td class="ink2">67 facts checked. 3 corrected, 6 dropped, 2 unverified and 1 stale kept internal. 5 not checked, kept internal.</td></tr><tr><td class="b">G2 People</td><td>V3 people-check agent</td><td><span class="st friction"><svg viewBox="0 0 16 16"><path d="M9 1.6a1.2 1.2 0 0 0-2 0L.3 13.1A1.2 1.2 0 0 0 1.300 15h13.4a1.2 1.2 0 0 0 1-1.9L9 1.600ZM8 5.500c.5 0 .9.4.9.9v3.200a.9.9 0 0 1-1.8 0V6.400c0-.5.4-.9.9-.9Zm0 7.300a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>Pass with notes</span></td><td class="ink2">11 people checked. 2 removed. 1 acting role kept as map only.</td></tr><tr><td class="b">G3 ICP</td><td>V4 ICP judge</td><td><span class="st works"><svg viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.7 6.3-4.2 4.6a.9.9 0 0 1-1.3 0L4.3 8.8a.9.9 0 0 1 1.3-1.2l1.2 1.3 3.6-3.9a.9.9 0 1 1 1.3 1.3Z"/></svg>Pass</span></td><td class="ink2">92.5 points, tier A. No hard stop.</td></tr><tr><td class="b">G4 Red team</td><td>V5 red-team agent</td><td><span class="st friction"><svg viewBox="0 0 16 16"><path d="M9 1.6a1.2 1.2 0 0 0-2 0L.3 13.1A1.2 1.2 0 0 0 1.300 15h13.4a1.2 1.2 0 0 0 1-1.9L9 1.600ZM8 5.500c.5 0 .9.4.9.9v3.200a.9.9 0 0 1-1.8 0V6.400c0-.5.4-.9.9-.9Zm0 7.300a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>Pass with notes</span></td><td class="ink2">Outage, regulator and vendor findings set to internal only. No blocks open.</td></tr>          <tr><td class="b">G5 Dossier</td><td>Code: validate.py</td><td><span class="st friction"><svg viewBox="0 0 16 16"><path d="M9 1.6a1.2 1.2 0 0 0-2 0L.3 13.1A1.2 1.2 0 0 0 1.300 15h13.4a1.2 1.2 0 0 0 1-1.9L9 1.600ZM8 5.500c.5 0 .9.4.9.9v3.200a.9.9 0 0 1-1.8 0V6.400c0-.5.4-.9.9-.9Zm0 7.300a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>Pass with notes</span></td><td class="ink2">Schema, sources, freshness, scores, maths. 0 errors, 1 warning.</td></tr>
-          <tr><td class="b">G6 Content rules</td><td>Code: validate.py</td><td><span class="st works"><svg viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.7 6.3-4.2 4.6a.9.9 0 0 1-1.3 0L4.3 8.8a.9.9 0 0 1 1.3-1.2l1.2 1.3 3.6-3.9a.9.9 0 1 1 1.3 1.3Z"/></svg>Pass</span></td><td class="ink2">Prospect content uses only facts checked on the page, by two sources or by live test. No people, no vendor names.</td></tr>
+<tr><td class="b">G1 Facts</td><td>Fact-check agents</td><td><span class="st friction"><svg viewBox="0 0 16 16"><path d="M9 1.6a1.2 1.2 0 0 0-2 0L.3 13.1A1.2 1.2 0 0 0 1.300 15h13.4a1.2 1.2 0 0 0 1-1.9L9 1.600ZM8 5.500c.5 0 .9.4.9.9v3.200a.9.9 0 0 1-1.8 0V6.400c0-.5.4-.9.9-.9Zm0 7.300a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>Pass with notes</span></td><td class="ink2">67 facts checked. 3 corrected, 6 dropped, 2 unverified and 1 stale kept internal. 5 not checked, kept internal.</td></tr><tr><td class="b">G2 People</td><td>People-check agent</td><td><span class="st friction"><svg viewBox="0 0 16 16"><path d="M9 1.6a1.2 1.2 0 0 0-2 0L.3 13.1A1.2 1.2 0 0 0 1.300 15h13.4a1.2 1.2 0 0 0 1-1.9L9 1.600ZM8 5.500c.5 0 .9.4.9.9v3.200a.9.9 0 0 1-1.8 0V6.400c0-.5.4-.9.9-.9Zm0 7.300a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>Pass with notes</span></td><td class="ink2">11 people checked. 2 removed. 1 acting role kept as map only.</td></tr><tr><td class="b">G3 ICP</td><td>Fit-score judge</td><td><span class="st works"><svg viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.7 6.3-4.2 4.6a.9.9 0 0 1-1.3 0L4.3 8.8a.9.9 0 0 1 1.3-1.2l1.2 1.3 3.6-3.9a.9.9 0 1 1 1.3 1.3Z"/></svg>Pass</span></td><td class="ink2">92.5 points, tier A. No hard stop.</td></tr><tr><td class="b">G4 Red team</td><td>Red-team agent</td><td><span class="st friction"><svg viewBox="0 0 16 16"><path d="M9 1.6a1.2 1.2 0 0 0-2 0L.3 13.1A1.2 1.2 0 0 0 1.300 15h13.4a1.2 1.2 0 0 0 1-1.9L9 1.600ZM8 5.500c.5 0 .9.4.9.9v3.200a.9.9 0 0 1-1.8 0V6.400c0-.5.4-.9.9-.9Zm0 7.300a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>Pass with notes</span></td><td class="ink2">Outage, regulator and vendor findings set to internal only. No blocks open.</td></tr><tr><td class="b">G7 Content QA</td><td>QA agents and editor</td><td><span class="st friction"><svg viewBox="0 0 16 16"><path d="M9 1.6a1.2 1.2 0 0 0-2 0L.3 13.1A1.2 1.2 0 0 0 1.300 15h13.4a1.2 1.2 0 0 0 1-1.9L9 1.600ZM8 5.500c.5 0 .9.4.9.9v3.200a.9.9 0 0 1-1.8 0V6.400c0-.5.4-.9.9-.9Zm0 7.300a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>Pass with notes</span></td><td class="ink2">Checklist complete. 15 facts traced to evidence. Plain-English and prospect read done. 4 fixes applied.</td></tr>          <tr><td class="b">G5 Dossier</td><td>Code</td><td><span class="st friction"><svg viewBox="0 0 16 16"><path d="M9 1.6a1.2 1.2 0 0 0-2 0L.3 13.1A1.2 1.2 0 0 0 1.300 15h13.4a1.2 1.2 0 0 0 1-1.9L9 1.600ZM8 5.500c.5 0 .9.4.9.9v3.200a.9.9 0 0 1-1.8 0V6.400c0-.5.4-.9.9-.9Zm0 7.300a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>Pass with notes</span></td><td class="ink2">Schema, sources, freshness, scores, maths. 0 errors, 1 warning.</td></tr>
+          <tr><td class="b">G6 Content rules</td><td>Code</td><td><span class="st works"><svg viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.7 6.3-4.2 4.6a.9.9 0 0 1-1.3 0L4.3 8.8a.9.9 0 0 1 1.3-1.2l1.2 1.3 3.6-3.9a.9.9 0 1 1 1.3 1.3Z"/></svg>Pass</span></td><td class="ink2">Prospect content uses only facts checked on the page, by two sources or by live test. No people, no vendor names.</td></tr>
           <tr><td class="b">G8 Human</td><td>You</td><td><span class="st unknown"><svg viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm0 12.600a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm1.500-4.800c-.5.300-.6.500-.6.900a.9.9 0 0 1-1.800 0c0-1.200.7-1.900 1.400-2.300.5-.300.6-.500.6-.800 0-.500-.5-.900-1.100-.900-.600 0-1 .300-1.200.800a.9.9 0 1 1-1.700-.600A3 3 0 0 1 8 3c1.600 0 2.900 1.100 2.900 2.600 0 1.100-.600 1.800-1.400 2.200Z"/></svg>Pending</span></td><td class="ink2">Five checks on page 2, before every send.</td></tr>
         </table>
       </div>
 <div class="card soft" style="padding:7px 11px"><span class="label">Open warnings</span><ul class="tight tiny ink2" style="margin-top:3px"><li>evidence: 2 technology or AI records are over 12 months old (R3-03, R3b-01)</li></ul></div>      <div class="row" style="gap:12px;align-items:flex-start">
         <div class="card grow" style="padding:8px 12px">
-          <div class="label">Model and effort, by agent</div>
+          <div class="label">Which model did which job</div>
           <table class="tightrows" style="font-size:9.8px;margin-top:2px">
-<tr><td style="width:104px;padding:2.5px 8px 2.5px 0;white-space:nowrap" class="b">sonnet / medium</td><td style="padding:2.5px 0" class="ink2">R2 · R3a · R3b · R3c · R4 · R6 · R8 · R9 · V1 · V4 · V6 · Q1</td></tr><tr><td style="width:104px;padding:2.5px 8px 2.5px 0;white-space:nowrap" class="b">opus / medium</td><td style="padding:2.5px 0" class="ink2">R5 · C1 · C2 · C3 · C4 · F1</td></tr><tr><td style="width:104px;padding:2.5px 8px 2.5px 0;white-space:nowrap" class="b">inherit / high</td><td style="padding:2.5px 0" class="ink2">R3j · V5 · S1b · S1c · Q3</td></tr><tr><td style="width:104px;padding:2.5px 8px 2.5px 0;white-space:nowrap" class="b">opus / high</td><td style="padding:2.5px 0" class="ink2">R1 · R7 · V2 · V3 · S1a</td></tr><tr><td style="width:104px;padding:2.5px 8px 2.5px 0;white-space:nowrap" class="b">sonnet / low</td><td style="padding:2.5px 0" class="ink2">B1 · Q2</td></tr><tr><td style="width:104px;padding:2.5px 8px 2.5px 0;white-space:nowrap" class="b">haiku / low</td><td style="padding:2.5px 0" class="ink2">D1</td></tr>          </table>
-          <div class="tiny muted" style="margin-top:3px">Inherit = the model the run was started on.</div>
-        </div>
+<tr><td style="width:112px;padding:2.5px 8px 2.5px 0;white-space:nowrap" class="b">Strongest model</td><td style="padding:2.5px 0" class="ink2">Research: company and board, customer voice, AI. Channel deep-dives. Checks: tools and AI, people. Writing: account and people. Final edit.</td></tr><tr><td style="width:112px;padding:2.5px 8px 2.5px 0;white-space:nowrap" class="b">The run&#39;s own model</td><td style="padding:2.5px 0" class="ink2">Research: incumbent scorecard. Checks: red team. Writing: experience, outreach. Quality checks: prospect read.</td></tr><tr><td style="width:112px;padding:2.5px 8px 2.5px 0;white-space:nowrap" class="b">Mid model</td><td style="padding:2.5px 0" class="ink2">Research: people, tools, volumes, paper paths, why now, hooks. Checks: company facts, fit score, catch-up. Page build. Quality checks: completeness, plain English.</td></tr><tr><td style="width:112px;padding:2.5px 8px 2.5px 0;white-space:nowrap" class="b">Small model</td><td style="padding:2.5px 0" class="ink2">Joining facts to their checks.</td></tr>          </table>
+<div class="tiny muted" style="margin-top:3px">The stronger the model, the more a mistake in that job would cost. The run's own model is the one the run was started on.</div>        </div>
         <div class="card" style="padding:8px 12px;width:236px;flex:none">
           <div class="label">Connectors</div>
           <div style="margin-top:4px;display:flex;flex-direction:column;gap:3px">
@@ -2438,6 +2515,26 @@ If the timing is off, tell me and I will come back next quarter.
           <div><span class="ink2">What do they get afterwards?</span> <b>Ask:</b> what does a caller receive after the call ends?</div>
         </div>
         <div style="display:flex;gap:10px;border-bottom:1px solid var(--line);padding:5px 0;font-size:10.4px;line-height:1.38">
+          <div style="width:150px;flex:none"><b>Branches</b></div>
+          <div><span class="ink2">What meets them first?</span> <b>Ask:</b> who greets a customer in a branch, and what do they see?</div>
+        </div>
+        <div style="display:flex;gap:10px;border-bottom:1px solid var(--line);padding:5px 0;font-size:10.4px;line-height:1.38">
+          <div style="width:150px;flex:none"><b>Branches</b></div>
+          <div><span class="ink2">Which requests are sent to another channel?</span> <b>Ask:</b> which requests do branches send to the hotline?</div>
+        </div>
+        <div style="display:flex;gap:10px;border-bottom:1px solid var(--line);padding:5px 0;font-size:10.4px;line-height:1.38">
+          <div style="width:150px;flex:none"><b>Branches</b></div>
+          <div><span class="ink2">Does what they already said carry over?</span> <b>Ask:</b> can branch staff see a customer&#39;s earlier chats and calls?</div>
+        </div>
+        <div style="display:flex;gap:10px;border-bottom:1px solid var(--line);padding:5px 0;font-size:10.4px;line-height:1.38">
+          <div style="width:150px;flex:none"><b>Branches</b></div>
+          <div><span class="ink2">What do they get afterwards?</span> <b>Ask:</b> what does a customer receive after a branch visit?</div>
+        </div>
+        <div style="display:flex;gap:10px;border-bottom:1px solid var(--line);padding:5px 0;font-size:10.4px;line-height:1.38">
+          <div style="width:150px;flex:none"><b>Branches</b></div>
+          <div><span class="ink2">What goes wrong here in public view?</span> <b>Ask:</b> what do branch customers complain about most? Map reviews were not searched.</div>
+        </div>
+        <div style="display:flex;gap:10px;border-bottom:1px solid var(--line);padding:5px 0;font-size:10.4px;line-height:1.38">
           <div style="width:150px;flex:none"><b>Web assistant &#39;Navi&#39;</b></div>
           <div><span class="ink2">What do they get afterwards?</span> <b>Live test:</b> LT-4. Note whether Navi offers a transcript or a survey at the end.</div>
         </div>
@@ -2468,26 +2565,6 @@ If the timing is off, tell me and I will come back next quarter.
         <div style="display:flex;gap:10px;border-bottom:1px solid var(--line);padding:5px 0;font-size:10.4px;line-height:1.38">
           <div style="width:150px;flex:none"><b>WhatsApp service</b></div>
           <div><span class="ink2">Does what they already said carry over?</span> <b>Live test:</b> LT-3. Note whether the agent can see an earlier contact.</div>
-        </div>
-        <div style="display:flex;gap:10px;border-bottom:1px solid var(--line);padding:5px 0;font-size:10.4px;line-height:1.38">
-          <div style="width:150px;flex:none"><b>WhatsApp service</b></div>
-          <div><span class="ink2">What do they get afterwards?</span> <b>Live test:</b> LT-3. Note any closing message or survey.</div>
-        </div>
-        <div style="display:flex;gap:10px;border-bottom:1px solid var(--line);padding:5px 0;font-size:10.4px;line-height:1.38">
-          <div style="width:150px;flex:none"><b>Social care</b></div>
-          <div><span class="ink2">Where and how are they asked to prove who they are?</span> <b>Ask:</b> how do you verify a customer who writes on a social page?</div>
-        </div>
-        <div style="display:flex;gap:10px;border-bottom:1px solid var(--line);padding:5px 0;font-size:10.4px;line-height:1.38">
-          <div style="width:150px;flex:none"><b>Social care</b></div>
-          <div><span class="ink2">Which common requests can be finished in this channel?</span> <b>Ask:</b> which service questions can the social team close themselves?</div>
-        </div>
-        <div style="display:flex;gap:10px;border-bottom:1px solid var(--line);padding:5px 0;font-size:10.4px;line-height:1.38">
-          <div style="width:150px;flex:none"><b>Social care</b></div>
-          <div><span class="ink2">Does what they already said carry over?</span> <b>Ask:</b> does the hotline see the social conversation when the customer calls?</div>
-        </div>
-        <div style="display:flex;gap:10px;border-bottom:1px solid var(--line);padding:5px 0;font-size:10.4px;line-height:1.38">
-          <div style="width:150px;flex:none"><b>Social care</b></div>
-          <div><span class="ink2">What do they get afterwards?</span> <b>Live test:</b> LT-6. Read ten public threads. Note any follow-up after the first reply.</div>
         </div>
       </div>
 <div class="tiny muted" style="margin-top:5px">+7 more on the channel cards.</div>    </div>

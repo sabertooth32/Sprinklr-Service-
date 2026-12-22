@@ -15,27 +15,33 @@
    "gates": [
     {
      "gate": "G1 Facts",
-     "by": "V1 and V2 fact-check agents",
+     "by": "Fact-check agents",
      "status": "pass_with_notes",
      "note": "67 facts checked. 3 corrected, 6 dropped, 2 unverified and 1 stale kept internal. 5 not checked, kept internal."
     },
     {
      "gate": "G2 People",
-     "by": "V3 people-check agent",
+     "by": "People-check agent",
      "status": "pass_with_notes",
      "note": "11 people checked. 2 removed. 1 acting role kept as map only."
     },
     {
      "gate": "G3 ICP",
-     "by": "V4 ICP judge",
+     "by": "Fit-score judge",
      "status": "pass",
      "note": "92.5 points, tier A. No hard stop."
     },
     {
      "gate": "G4 Red team",
-     "by": "V5 red-team agent",
+     "by": "Red-team agent",
      "status": "pass_with_notes",
      "note": "Outage, regulator and vendor findings set to internal only. No blocks open."
+    },
+    {
+     "gate": "G7 Content QA",
+     "by": "QA agents and editor",
+     "status": "pass_with_notes",
+     "note": "Checklist complete. 15 facts traced to evidence. Plain-English and prospect read done. 4 fixes applied."
     }
    ],
    "limits": [
@@ -132,7 +138,7 @@
    },
    {
     "label": "Assisted contacts a year",
-    "value": "About 9.75M",
+    "value": "About 9.8M",
     "basis": "estimate",
     "evidence": [
      "R4-02",
@@ -142,7 +148,7 @@
     ]
    },
    {
-    "label": "Live service channels",
+    "label": "Service channels",
     "value": "7",
     "basis": "disclosed",
     "evidence": [
@@ -191,7 +197,7 @@
  "icp": {
   "total": 92.5,
   "tier": "A",
-  "verdict": "Tier A. High volume, seven channels, a public AI agenda and visible gaps between channels. Full pack, multi-thread now.",
+  "verdict": "Tier A. High volume, seven service channels, a public AI agenda and visible gaps between channels. Full pack, multi-thread now.",
   "scorecard": [
    {
     "line": "Contact volume",
@@ -209,7 +215,7 @@
     "line": "Channel complexity",
     "max": 15,
     "points": 15,
-    "reason": "Seven live channels across voice, chat, messaging, social and branches."
+    "reason": "Seven service channels across voice, chat, messaging, social and branches, plus the help centre and search."
    },
    {
     "line": "Industry fit",
@@ -979,6 +985,7 @@
      ]
     }
    ],
+   "ai_inventory": [],
    "top_complaints": [
     {
      "theme": "Long holds at peak",
@@ -1687,6 +1694,7 @@
      ]
     }
    ],
+   "ai_inventory": [],
    "top_complaints": [
     {
      "theme": "Slow replies",
@@ -1888,6 +1896,7 @@
      ]
     }
    ],
+   "ai_inventory": [],
    "top_complaints": [
     {
      "theme": "Told to call for account questions",
@@ -2066,6 +2075,7 @@
      ]
     }
    ],
+   "ai_inventory": [],
    "top_complaints": [
     {
      "theme": "Slow first replies",
@@ -2236,7 +2246,8 @@
      "evidence": [],
      "how_to_see": "Ask: what do branch customers complain about most? Map reviews were not searched."
     }
-   ]
+   ],
+   "ai_inventory": []
   },
   {
    "id": "help-centre",
@@ -2403,6 +2414,7 @@
      ]
     }
    ],
+   "ai_inventory": [],
    "top_complaints": [
     {
      "theme": "Articles end with 'call us'",
@@ -3411,6 +3423,108 @@
      }
     ],
     "leaves_public_view_at": "Inside the app, after login. The address form and its confirmation are not public."
+   },
+   {
+    "scenario": "Anxious: My transfer did not arrive. Where is my money?",
+    "steps": [
+     {
+      "n": 1,
+      "channel_id": "help-centre",
+      "what_customer_does": "Searches the help centre for a missing transfer.",
+      "what_brand_asks": "Nothing. The help centre needs no login.",
+      "basis": "help_page",
+      "evidence": [
+       "C4-01"
+      ]
+     },
+     {
+      "n": 2,
+      "channel_id": "whatsapp",
+      "what_customer_does": "Asks on WhatsApp where the money is.",
+      "what_brand_asks": "A choice from a six-option menu. Account questions go to the app or the hotline.",
+      "basis": "help_page",
+      "evidence": [
+       "R4-13"
+      ]
+     },
+     {
+      "n": 3,
+      "channel_id": "app-chat",
+      "what_customer_does": "Opens in-app chat to reach a person.",
+      "what_brand_asks": "The app login. Agents are there from 8am to 10pm.",
+      "basis": "help_page",
+      "evidence": [
+       "R4-07"
+      ]
+     },
+     {
+      "n": 4,
+      "channel_id": "phone",
+      "what_customer_does": "Calls the hotline when chat is closed.",
+      "what_brand_asks": "Card number and ID, even when the call starts in the app.",
+      "basis": "help_page",
+      "evidence": [
+       "R6-05"
+      ]
+     },
+     {
+      "n": 5,
+      "channel_id": "secure-msg",
+      "what_customer_does": "Sends a secure message to have it in writing.",
+      "what_brand_asks": "One of nine fixed topics. The reply target is three working days.",
+      "basis": "help_page",
+      "evidence": [
+       "R4-11"
+      ]
+     }
+    ],
+    "leaves_public_view_at": "After the login or the ID check. How the transfer is traced is not public."
+   },
+   {
+    "scenario": "Emotional: I want to make a complaint about service.",
+    "steps": [
+     {
+      "n": 1,
+      "channel_id": "help-centre",
+      "what_customer_does": "Finds the complaints page.",
+      "what_brand_asks": "A choice: web form, hotline or letter.",
+      "basis": "help_page",
+      "evidence": [
+       "C3-01"
+      ]
+     },
+     {
+      "n": 2,
+      "channel_id": "secure-msg",
+      "what_customer_does": "Fills in the web form.",
+      "what_brand_asks": "One of nine fixed topics.",
+      "basis": "help_page",
+      "evidence": [
+       "R4-11"
+      ]
+     },
+     {
+      "n": 3,
+      "channel_id": "secure-msg",
+      "what_customer_does": "Waits for the acknowledgement.",
+      "what_brand_asks": "Nothing. It is promised within two working days.",
+      "basis": "help_page",
+      "evidence": [
+       "C3-01"
+      ]
+     },
+     {
+      "n": 4,
+      "channel_id": "social",
+      "what_customer_does": "Some customers post in public while they wait.",
+      "what_brand_asks": "A move to a private message or the hotline, in most replies.",
+      "basis": "customer_reported",
+      "evidence": [
+       "R5-05"
+      ]
+     }
+    ],
+    "leaves_public_view_at": "After the form is sent. Who handles the complaint, and how, is not public."
    }
   ]
  },
@@ -3767,7 +3881,7 @@
    "Lower complaint-handling effort under the 2027 rule.",
    "Sales conversations started in verified messaging."
   ],
-  "narrative": "Northstar handles about ten million assisted contacts a year, mostly by phone. Five levers apply in order, so nothing is counted twice. The largest are AI resolution of routine requests and faster handling. All rates are planning assumptions. Lead with the low scenario and validate with Northstar's data."
+  "narrative": "Northstar handles about ten million assisted contacts a year. The phone is the largest channel. Five levers apply in order, so nothing is counted twice. The largest are AI resolution of routine requests and faster handling. All rates are planning assumptions. Lead with the low scenario and validate with Northstar's data."
  },
  "outreach": {
   "positioning": "We looked at Northstar's service journey the way a customer sees it. Each channel works well alone. The gaps appear when customers move between them.",
@@ -3846,7 +3960,7 @@
       "day": 1,
       "channel": "email",
       "subject": "Seven stages of Northstar's service journey",
-      "body": "Hi {{first_name}},\n\nWe looked at Northstar's service journey the way a customer sees it, across seven stages.\n\nThe app is a clear strength. It holds a 4.6 rating from 212,000 ratings.\n\nThe last stage is where we saw room. In a sample of 60 public posts, the median first reply took over four hours. Most replies moved the customer to a private message or the hotline.\n\nCould I share the two-page view in a short call?\n\n{{sdr_name}}"
+      "body": "Hi {{first_name}},\n\nWe looked at Northstar's service journey the way a customer sees it, across seven stages.\n\nThe app is a clear strength.\n\nThe last stage is where we saw room. In a sample of 60 public posts, the median first reply took over four hours. Most replies moved the customer to a private message or the hotline.\n\nCould I share the two-page view in a short call?\n\n{{sdr_name}}"
      },
      {
       "day": 3,
@@ -4076,23 +4190,23 @@
   }
  ],
  "do_not_say": [
+  "Do not name VoxCore CX, Chorus Social or Harbourline Assist to the prospect. Ask instead.",
+  "Do not mention a tender, a contract term or a vendor support date. Ask about plans.",
+  "Do not open with the September outage or the complaints rule. Let them raise it.",
+  "Do not quote the 1% quality sampling estimate as fact. It comes from one job advert.",
+  "Do not say Navi is weak. It handles 58% of web chats alone.",
+  "Do not quote an app rating, a review count or a maturity score to the prospect.",
   "Do not claim a Gartner Magic Quadrant position for contact centre as a service. Sprinklr is not in the 2025 or 2026 editions.",
   "Do not say Sprinklr cuts contact-centre costs by 30%. That claim is unverified.",
   "Do not name a reference bank in APJI for Sprinklr Service. None is published with results.",
   "Do not present the Forrester 210% ROI study as new. Its date is unclear.",
-  "Do not name VoxCore CX, Chorus Social or Harbourline Assist to the prospect. Ask instead.",
-  "Do not quote the 1% quality sampling estimate as fact. It comes from one job advert.",
-  "Do not open with the September outage or the complaints rule. Let them raise it.",
-  "Do not mention a tender, a contract term or a vendor support date. Ask about plans.",
-  "Do not say Navi is weak. It handles 58% of web chats alone.",
-  "Do not quote a value number in outreach. Offer to walk through the model.",
-  "Never say we tested, audited or mystery-shopped their contact centre.",
-  "Never share live-test screenshots or transcripts. Never name their staff."
+  "Never write a value number in a message. Only our infographic may carry the range.",
+  "Never say we tested, audited or mystery-shopped their contact centre. Never share our live-test notes."
  ],
  "prospect_view": {
   "title": "Northstar Pacific Bank: your service journey, seen from outside",
   "subtitle": "Fictional sample. An outside-in first view, built only from public sources.",
-  "framing": "We looked at your public service channels the way a customer sees them. This is a first view to test with you. It is an outside-in estimate, not a fact about your operation.",
+  "framing": "We looked at your public service channels the way a customer sees them. This is a first view to test with you. It is built only from public sources.",
   "strengths": [
    {
     "text": "In-app chat replies in under two minutes, and agents complete card tasks in the chat.",

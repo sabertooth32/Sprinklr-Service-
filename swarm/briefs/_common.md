@@ -56,7 +56,7 @@ Every fact is a finding record (see the evidence standard). Add these fields to 
 | `via` | `page` \| `search_summary` \| `connector:<name>` | How YOU saw it. `page` only when WebFetch opened the page and you read the words there |
 | `retrieved_on` | YYYY-MM-DD | The day you saw it. Normally the run date |
 | `source_date` | YYYY-MM-DD, YYYY-MM, YYYY or `undated` | The date the source was published. Never the day you read it. Never after the run date |
-| `category` | `ai` \| `customer_voice` \| leave out | Write `ai` on a fact about an AI: its launch, platform, metrics, governance. Write `customer_voice` on a customer review or complaint. Leave it out otherwise: code sets it from your agent id. It marks the fact for the freshness rules in `framework/02-evidence-standard.md` |
+| `category` | `ai` \| `customer_voice` \| leave out | Write `ai` on a fact about an AI: its launch, platform, metrics, governance. Write `customer_voice` on a customer review or complaint. Leave it out otherwise: code sets it from your agent id. It marks the fact for the freshness rules in `framework/02-evidence-standard.md`. Never write `ai` on a finding about a person: a finding from a people or why-now agent (R2, R9, R8) keeps its own window, whatever it says |
 
 The honest-label rules:
 
@@ -73,6 +73,7 @@ The honest-label rules:
 | One claim, one source, one finding | Two sources for one fact are two findings |
 
 - `via: sdr_live_test` exists, but only the SDR's own live tests carry it. Agents never write it.
+- An `LT-` id belongs to the SDR's live tests too. Never give a finding one. The digest skips such a finding and says so.
 - Unknown is fine. Guessing is not. Put what you could not find in `gaps`.
 - The account's region focus is APJI. Lead with the home market, then other APJI markets.
 
@@ -95,6 +96,7 @@ Every validator writes its checks as rows in a `verdicts` block. One row per fin
 - A second source must be on a different site. A copy of the same press release does not count.
 - If you opened the page and also found a second source, write `page` and fill `second_source_url` too.
 - Never write a verdict row for a finding you wrote yourself. Code ignores it.
+- A red-team `issues` row carries `severity`: `block`, `fix` or `note`. Any other word, or none, counts as `block`.
 - List every finding you did not reach under `not_checked`. No silent caps.
 
 ## Conduct

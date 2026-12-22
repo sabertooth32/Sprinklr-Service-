@@ -21,7 +21,8 @@ try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     await page.goto('file://' + path.resolve(outDir, `${name}.html`));
     await page.evaluate(() => document.fonts.ready);
-    // Layout gate: any element that spills out of its page, any box too small for its text, any clamped text that is cut.
+    // Layout gate: any element that spills out of its page, any box or part of a page too small for what it holds,
+    // any clamped text that is cut.
     const problems = await page.evaluate(() => {
       const out = [];
       const short = el => (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50);
@@ -39,6 +40,30 @@ try {
         pg.querySelectorAll('.card, .opp, .msg, .person, .pin, .obs, .stage, .chip, .ccard, .aibox, .pstep, .dcard').forEach(el => {
           if (el.scrollHeight - el.clientHeight > 3) out.push(`${where}: a box is too small for its text (${short(el)})`);
         });
+        // A part of the page that is squeezed (flex or grid with min-height 0) hides its overflow: what does not fit runs
+        // under the part below it, and stays above the footer, so the check above cannot see it.
+        // So: no flex or grid container may hold more than it has room for when another part of the page sits below it.
+        const squeezed = [];
+        pg.querySelectorAll('.body *').forEach(el => {
+          if (!el.clientHeight || el.closest('svg, table')) return;
+          if (!/flex|grid/.test(getComputedStyle(el).display)) return;
+          const over = el.scrollHeight - el.clientHeight;
+          if (over <= 3) return;
+          const r = el.getBoundingClientRect();
+          const inkBottom = r.bottom + over;
+          for (let node = el; node && !node.classList.contains('body'); node = node.parentElement) {
+            for (let below = node.nextElementSibling; below; below = below.nextElementSibling) {
+              const b = below.getBoundingClientRect();
+              if (b.height && b.top >= r.bottom - 1 && b.top < inkBottom - 3 && b.left < r.right && b.right > r.left) {
+                squeezed.push({ el, over, below });
+                return;
+              }
+            }
+          }
+        });
+        // Name the innermost part only: its parents overflow by the same content.
+        squeezed.filter(a => !squeezed.some(b => b !== a && a.el.contains(b.el))).forEach(({ el, over, below }) =>
+          out.push(`${where}: this part holds ${Math.round(over)}px more than fits and runs under "${short(below).slice(0, 30)}". Shorten it or give it fewer rows (${short(el)})`));
         // Clamped text hides its overflow. A reader of the PDF cannot see what was cut, so a cut is a failure.
         pg.querySelectorAll('.clamp2, .clamp3, .nocut').forEach(el => {
           if (el.scrollHeight - el.clientHeight > 2 || el.scrollWidth - el.clientWidth > 2) out.push(`${where}: text is cut off, shorten it (${short(el)})`);

@@ -39,7 +39,7 @@
     <div class="row" style="flex:none;align-items:stretch">
       <div class="card soft grow" style="padding:10px 14px">
         <div class="label">How to read this</div>
-        <div class="small" style="margin-top:3px">{{ pv.framing }}</div>
+        <div class="small" style="margin-top:3px">{{ framing }}</div>
       </div>
       <div class="card" style="padding:10px 14px;width:520px;flex:none;background:var(--good-bg);border-color:transparent">
         <div class="label" style="color:var(--good-ink)">What already works well</div>
@@ -84,7 +84,7 @@
       <div class="card" style="flex:1;padding:10px 14px">
         {{ m.gauge(idx, title ~ ' · outside-in estimate', 'Level ' ~ lvl[0] ~ ' of 5 · ' ~ lvl[1], 96) }}
         {{ m.ladder(levels, on) }}
-        <div class="tiny muted" style="margin-top:5px">Based on {{ pr.seen }} of {{ pr.total }} signals visible from outside.</div>
+        <div class="tiny muted" style="margin-top:5px">Based on {{ pr.seen }} of {{ pr.total }} signals visible from outside. Scores are outside-in estimates, not facts about your operation.</div>
       </div>
       {% elif key == 'exp' %}
       <div class="card" style="flex:1;padding:10px 14px">
