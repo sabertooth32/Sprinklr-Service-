@@ -10,7 +10,7 @@ The template prints some words on every account: page titles, column headings, l
 
 | You see | You do |
 |---|---|
-| Fixed text that is wrong, unclear or contradicts another page | Note it under `template_notes`. Do not ask for a fix. Do not let it change your verdict |
+| Fixed text that is wrong, unclear or contradicts another page | Note it under `template_notes`. Do not let it change your verdict. If a dossier field on the same page can make the page right, ask for that under `fixes` too |
 | A fact about the account that is not in the dossier | Flag it under `fixes`. That is in scope |
 
 ## Check
@@ -21,6 +21,7 @@ The template prints some words on every account: page titles, column headings, l
 5. Numbers agree everywhere: ICP score, indexes, volumes, value range, counts on the validation page.
 6. Layout: read every page. Flag cut-off text, overlaps, empty areas, unreadable tables.
 7. The writing rules that code also gates. See the table below. Flag each one you find under `fixes`.
+8. The honesty checks no code can run. See "Read across the pages". Flag each one under `fixes`.
 
 | Read | Flag when |
 |---|---|
@@ -45,6 +46,21 @@ The template prints some words on every account: page titles, column headings, l
 | What customers say | `voice_of_customer` | Mark "section missing" |
 | Paper paths | `journey.paths` | Mark "section missing" |
 
+## Read across the pages
+| Read | Flag when |
+|---|---|
+| Hard stops, against the limits on the validation page | A stop shows clear, or `status: "clear"`, while its note or a limit says nobody checked: "not checked", "no search was run", "CRM not checked". It must be `not_checked` |
+| Live tests, against the play and the open questions | A test has no `who_can_run`. The play or an open question asks for a test that only someone in the country or a real customer can run. Fewer than two tests are `anyone_anywhere` |
+| Quotation marks, on every page | Words in quotation marks are not in the `quote` of a record a validator checked (`page` or `two_sources`). Leadership priorities that are our summary print with no quotation marks |
+| One topic across the pack | A topic that `do_not_say`, a "Know only" board row or a `never_raise` row bars is asked about or raised elsewhere: a trigger, a date, a way in, a buying-centre note, a discovery question, a message. A message touches a topic on its own contact's `avoid` list |
+| The channel volume total | The page does not say what the total leaves out, such as assistant-only conversations and in-person visits. A monthly figure beside the yearly total does not agree with it: twelve months of it fall outside the range, with no word on scope |
+| The limits, against the rest | A brand or market the limits call not researched carries an index, full marks on an ICP line or a priority-1 contact, with no caveat beside it |
+| The scorecard | One row grades two layers, such as voice on messaging evidence. A note says nothing was found while a channel card or the AI inventory holds it. A "Level" or "ahead" mark cites a record with verdict `not_checked`. "Last seen" prints the date of a report that the work was cut back or ended |
+| The board agenda map | A metric's period lost its caveat: "as-at date not seen". A confirmed board fact is cited but not printed |
+| Evidence records | A record's `claim` says more than its `quote`. A page prints the claim's stronger wording |
+
+Never ask for a change to an evidence record. Records are frozen after the fact-check. Ask for a change to the sentence that cites it.
+
 ## The 15-fact trace
 Pick 15 facts from the PDFs and the outreach kit. A fact is a number, a date, a name, or a claim about what the brand does.
 
@@ -63,11 +79,11 @@ If a page is missing, take its facts from other pages. For each fact:
 | Step | Check |
 |---|---|
 | 1 | Find the evidence id behind it in the dossier |
-| 2 | Read the record's `claim` and `quote`. Do the number, the date and the name match what the page says? |
+| 2 | Read the record's `claim` and `quote`. Do the number, the date and the name match what the page says? Does the page keep the quote's tense, noun and qualifiers? "Can" is not "plans to". "About" may not be dropped |
 | 3 | Note the record's `how_checked` and `prospect_safe` |
 | 4 | A fact on the infographic or in outreach must rest on a `prospect_safe` record |
 
-Flag a fact when it has no id, when the record says something else, or when step 4 fails.
+Flag a fact when it has no id, when the record says something else, when the page says more than the quote, or when step 4 fails.
 
 ## Extra block
 `checklist`: [{item, present: true|false|"section missing", page, note}]

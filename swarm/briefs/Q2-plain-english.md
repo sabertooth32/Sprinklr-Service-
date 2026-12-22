@@ -17,8 +17,10 @@ The template prints some words on every account: page titles, column headings, l
 2. Each page: what is the one thing I should take away? If you cannot tell in 5 seconds, flag it.
 3. The step-by-step play: could you follow it with no help? What is missing or unclear?
 4. The new pages: can you act on each row? See the table below.
-5. Outreach copy: would a busy executive read past the first line? Is the ask small and clear? Any hype words? Any claim you could not back if challenged?
+5. Outreach copy: would a busy executive read past the first line? Is the ask small and clear? Any hype words? Any claim you could not back if challenged? See the table "Claims I could not back".
 6. Each opener: specific and true, or generic?
+7. A sequence that starts on LinkedIn: read each person's opener, then the Day 1 text, as one note. Does the text start with a capital letter and read as a full sentence? Is there a second greeting?
+   The table under the messages prints the length. Over 300 characters is cut off. Flag anything over 200 under `rewrites`.
 
 | Page | A junior SDR must be able to answer |
 |---|---|
@@ -27,6 +29,17 @@ The template prints some words on every account: page titles, column headings, l
 | Channel cards | For each unanswered question, which live test or question finds the answer? |
 | What customers say | Which theme do I listen for in the first call? |
 | Paper paths | Where does the public view stop? |
+
+| Claims I could not back | Flag under `rewrites` when |
+|---|---|
+| A first-hand phrase | "as a customer sees it", "what we saw", "we tried", with no live-test record (`LT-n`) in the dossier. The rewrite says "built from public sources" |
+| Something the prospect has not been shown | A message points at an estimate, a page or a finding that is not on the infographic or in an earlier message |
+| The two pages | A message says a question comes from the two pages, and the pages do not contain it |
+| Assumptions | A message offers to show assumptions the business case says are never stated |
+| A barred topic | A message touches a topic on that contact's avoid list or in the do-not-say boxes, even as a hint |
+| Two rules for one topic | One page says "know only" or "never raise". Another says "ask". Say which pages, under `unclear_steps` |
+| The second colleague | The kit gives two colleagues one body. The second gets their own opener and the ask only |
+| The play | It counts a live test that only someone in the country or a real customer can run. A hard stop reads as clear while its note says nobody checked |
 
 ## Extra block
 `rewrites`: [{where, original, rewrite, why}]

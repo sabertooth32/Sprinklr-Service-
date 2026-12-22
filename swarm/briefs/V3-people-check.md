@@ -37,6 +37,18 @@ Write one row for every finding about a person: R2's role finding, R9's role fin
 | `how_checked` | `page` if you opened the page. `two_sources` if a dated public source on a different site agrees with the finding. `summary` if you saw only a search summary or only a connector record |
 | `note` | For `likely_current`, say so: "Likely current. Proof is 9 months old." |
 
+## Two titles for one person
+Public sources often give one person two titles. An old profile says one thing. A newer release says another.
+
+| You found | Do this |
+|---|---|
+| Two titles, and dated proof shows which is current | Write the current one in `current_title`. Set `title_conflict: false` |
+| Two titles, and you cannot tell which is current | Write the one with the newest dated proof in `current_title`. Set `title_conflict: true`. List the other in `other_titles` |
+| One title in every source | Set `title_conflict: false` |
+
+- Never settle a conflict by guessing. The card then says "Verify title", and the SDR checks before writing.
+- A conflict is about the title only. Whether the person is still there is the person verdict.
+
 - A row is needed for every role finding of every person you checked. No row means "not checked".
 - For each person in `remove_from_outreach`, write a row for every finding about them. Code then blocks those findings. They leave the digest, so no writer can cite them.
 - `corrected` with no `corrected_claim` is read as `unverified`.
@@ -45,6 +57,6 @@ Write one row for every finding about a person: R2's role finding, R9's role fin
 
 ## Extra block
 `verdicts`: [rows as above]
-`people`: [{name, verdict: "current"|"likely_current"|"moved"|"unknown", current_title, evidence_date, evidence_url, finding_refs[] (every finding id about this person), note, quotes_ok: true|false, opener_ok: true|false, fix}]
+`people`: [{name, verdict: "current"|"likely_current"|"moved"|"unknown", current_title, title_conflict: true|false, other_titles[] (only with a conflict), evidence_date, evidence_url, finding_refs[] (every finding id about this person), note, quotes_ok: true|false, opener_ok: true|false, fix}]
 `remove_from_outreach`: [names]
 `not_checked`: [names and finding ids you did not get to]

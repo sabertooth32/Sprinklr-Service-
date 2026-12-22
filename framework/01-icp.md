@@ -50,7 +50,15 @@ Partial marks: give half points when the signal is present but below the bar. Gi
 
 ## Hard stops (any one = no outreach)
 
-Every pack lists all five, each marked triggered or not, with a note on the evidence. Code fails a pack that leaves one out.
+Every pack lists all five, each with a status and a note on the evidence. Code fails a pack that leaves one out.
+
+| `status` | Meaning |
+|---|---|
+| `clear` | A check was run. The evidence shows the stop does not apply |
+| `triggered` | The evidence shows the stop applies. No outreach |
+| `not_checked` | Nobody ran the check. It is never shown as clear. The note says who must check |
+
+No agent can see the CRM. So the last stop is always `not_checked` until the SDR checks it.
 
 | Stop | Why |
 |---|---|

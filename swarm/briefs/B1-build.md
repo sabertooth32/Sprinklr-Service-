@@ -37,7 +37,7 @@ Fix the **dossier text**, never the templates. The output names the page and quo
 | Shorten first | Cut words from the longest text on that page. Keep the meaning |
 | Then cut a row | Remove the least important row, only if the section stays above its minimum in the schema |
 | Edit `dossier.json` directly | Do not run `engine/merge_parts.py`. It would rebuild the dossier from the parts and undo your edits |
-| Never touch the evidence | Do not change `verdict`, `how_checked` or `prospect_safe` on any record |
+| Never touch the evidence | Records are frozen. Do not change a record's `claim`, `quote`, source, `source_date`, `verdict`, `how_checked` or `prospect_safe`. Code fails the dossier if one differs from the digest. Shorten the sentence that cites it |
 | Never add | No new fact, name, number or date |
 | Re-run | Build again after each fix. Stop after 5 rounds and report what still overflows |
 

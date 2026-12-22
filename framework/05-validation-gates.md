@@ -11,7 +11,7 @@ Eight gates. Five by agents, two by code, one by the SDR. The build adds a layou
 | **G5 Dossier** | `engine/validate.py` | The dossier's structure, labels, links and maths. See the table below | Any FAIL | The writer fixes the part and re-runs |
 | **G6 Content rules** | `engine/validate.py` | What the prospect and the contacts will read. See the table below | Any FAIL | Fix the dossier and rebuild |
 | **G7 Content QA** | QA agents Q1, Q2, Q3. The editor F1 applies their fixes | Completeness against the checklist. A 15-fact trace to evidence. Plain English. A prospect-lens read of the final PDF | Missing section, untraceable fact, long sentence, risky wording | Fix and re-render |
-| **G8 Human** | The SDR, 5 minutes | Five checks below | Any "no" | Do not send |
+| **G8 Human** | The SDR, 5 minutes | Five checks below, plus every open box the play page points to | Any "no" | Do not send |
 
 ## What "confirmed" means now
 
@@ -63,6 +63,7 @@ A dossier that cannot be read gives one line and exit code 1: `FAIL  cannot read
 | Only the SDR's own records (id `LT-n`) say `live_test` or `sdr_live_test` | FAIL |
 | A record marked prospect-safe was checked on the page, by two sources or in a live test. It is not inferred, not low confidence, dated to the month, and fresh | FAIL |
 | `first_hand` evidence was seen on a page or in a live test | FAIL |
+| Evidence records are frozen after the fact-check: no record's claim, quote, source, date, verdict or how-checked label differs from the digest. No record is marked safer than the digest marks it. Only V6 changes one, through a verdict row and a new digest run | FAIL |
 | No source date is after the run date. A year-only date is never prospect-safe | FAIL |
 | The run date is not after today. `retrieved_on` is a real date, not after today. `check_date` is not after the run date | FAIL |
 | Every score has evidence. Every journey stage number is 1 to 7 | FAIL |
@@ -109,6 +110,7 @@ Code reads AI names in those two places only. It cannot tell that an AI named in
 | What the SDR says aloud, `incumbents[].ask_line` and `objections[].response`: no contact's name, no timing word, no vendor name. An ask line may name its own row's tool when that row says `may_name` | FAIL |
 | Numbers in an ask line or an objection response | Not checked by code. The writers keep them out |
 | No "we tested", "we audited" or "we mystery-shopped" in an opener or a message | FAIL |
+| No words that say we saw the service ourselves, in the prospect view, a message or an opener, unless the dossier holds a live-test record: "as a customer sees it", "what we saw", "we tried" | FAIL |
 | Prospect and outreach sentences: over 30 words | FAIL. Over 20 words is a WARN |
 | Outreach length: email 120 words, LinkedIn 60, call 90, event 90. An email has a subject | FAIL |
 | Live tests: no mention of Sprinklr, no claimed personal case | FAIL |
@@ -140,12 +142,30 @@ Run `python3 tests/test_gates.py` after any engine change. Each gate test breaks
 | # | Check | Time |
 |---|---|---|
 | 1 | Open the contact's LinkedIn. Same role today? | 1 min |
-| 2 | Do one live test as an ordinary customer (never as Sprinklr). Does the break point still happen? | 2 min |
+| 2 | Do one live test anyone can run, as an ordinary customer (never as Sprinklr). Does the break point still happen? | 2 min |
 | 3 | Open the source of each fact you use. Still true? Any news in the last 7 days? | 2 min |
 | 4 | Check CRM. Open opportunity or existing owner? | 30 s |
 | 5 | Read the message aloud. Would you send it to a friend who works there? | 30 s |
 
 Check 3 matters most for facts the validation page lists as "summary only" or "not checked". Nobody opened those pages. You are the first.
+
+Check 4 is yours alone. No agent can see the CRM, so that hard stop prints "not checked" until you look.
+
+## What the QA agents read for (G7)
+
+No code can check these. Q1 and Q3 read for them. The editor F1 fixes the sentence, never the record.
+
+| Check | Detail |
+|---|---|
+| Inside the quote | No tense the quote does not carry. No dropped qualifier. Quotation marks only around a checked record's own words |
+| One topic, one rule | A topic barred in one place is not asked about in another. The stricter rule wins |
+| No first-hand words without a live test | "As a customer sees it" and "what we saw" need a live-test record |
+| Nothing the prospect has not seen | No estimate, page or finding is mentioned unless it was shown |
+| Colleagues | A second colleague in the same sequence gets their own opener and the ask only. One in another sequence gets that sequence's messages. Each waits 3 working days |
+| Honest scope | The channel total says what it leaves out. A brand the limits call not researched carries no index, full ICP mark or priority-1 contact without a caveat |
+| Live tests | Each test says who can run it. The play counts only tests anyone can run |
+| Hard stops | Each row says whether the check was run: `clear`, `triggered` or `not_checked`. A check nobody ran, such as the CRM check, is never shown as clear |
+| Template faults | The editor never declines a finding only because the cause is in the template. It fixes what the dossier can carry and reports the cause to the engine owner |
 
 ## Completeness checklist (G7)
 
@@ -165,6 +185,6 @@ Check 3 matters most for facts the validation page lists as "summary only" or "n
 
 **The outreach kit must have:** the positioning · first lines by contact, with a "When" column and a row for every contact a sequence names · the send rules · each sequence with its messages.
 
-**Prospect infographic must have:** outside-in framing (it mentions scores only when a score switch is on) · journey with break points · the two maturity scales, each with a number only when its score switch is on and coverage allows · three opportunities · the value range (low to base, marked illustrative) when `show_value_band` is on · sources · one clear call to action.
+**Prospect infographic must have:** outside-in framing (it mentions scores only when a score switch is on) · journey with break points · a maturity scale, with its number, only for an index whose score switch is on and whose coverage allows. With no score shown, no scale prints and the stage cards take the room · three opportunities · the value range (low to base, marked illustrative) when `show_value_band` is on · sources · one clear call to action.
 
 **Prospect infographic must not have:** contact names · vendor or product names · any decision window or contract timing · ratings or review scores · internal scores · anything inferred · anything checked only by summary.

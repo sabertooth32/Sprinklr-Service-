@@ -25,6 +25,10 @@ Some tests work from anywhere. Some need a local phone. Some need a real custome
 | It is `real_customer` and you are not one | Ask a colleague who is. If nobody is, leave it |
 | Nobody can run it | Leave it blank. The question stays "unknown" and becomes a discovery question. Never guess the result |
 
+- Every test says who can run it. A test with no `who_can_run` is not ready.
+- The step-by-step play counts only the tests anyone can run. The rest are a bonus, when a colleague can help.
+- No test is a condition for sending unless anyone can run it.
+
 - Never open an account, borrow a login or pretend to be a customer to run a test.
 - Each test has an id, such as `LT-2`. Bring your notes back under the same id. The pack then marks that answer as seen first-hand.
 - Each test says which channel question it answers. One test, one contact, one channel.
@@ -74,4 +78,9 @@ Never lie about being from a company if asked directly. You are asking as an ind
 | Use it to choose which break point to lead with | Quote or name any staff member |
 | Describe it later as "what a customer sees" | Say "we tested", "we audited" or "we mystery-shopped you" |
 
-Outreach is different. When you email or call a prospect, you are openly an SDR from Sprinklr. The infographic is built from public sources and a customer's-eye view. It is respectful and names strengths first.
+Outreach is different. When you email or call a prospect, you are openly an SDR from Sprinklr. The infographic is built from public sources. It is respectful and names strengths first.
+
+| Before any live test has come back | After your own test, for the point you saw |
+|---|---|
+| Say "built from public sources" and "what we read" | You may say "what a customer sees" |
+| Never say "as a customer sees it", "what we saw" or "a customer's-eye view" | Still never "we tested" or "we audited" |

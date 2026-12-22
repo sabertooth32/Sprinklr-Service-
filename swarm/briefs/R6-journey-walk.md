@@ -50,7 +50,9 @@ Start a chat, submit a form, call, message, or log in. You only read.
 | Cover the big channels first | At least one test for each of the three largest channels in R4's volume estimates |
 | Each test answers what public pages cannot | Aim at what is hidden from outside: wait time, the identity step, reaching a person, whether context carries over, what arrives afterwards |
 | `feeds` | Name the channel and the question each test answers. Use these question ids only: `get_in`, `first_contact`, `identity_step`, `time_to_answer`, `finishes_here`, `sent_elsewhere`, `reach_person`, `context_carries`, `afterwards`, `public_failures` |
-| `who_can_run` | `anyone_anywhere` (open web chat, public pages), `in_country` (a domestic phone number, a local messaging number), `real_customer` (anything behind a login) |
+| `who_can_run` | Required on every test. `anyone_anywhere` (open web chat, public pages), `in_country` (a domestic phone number, a local messaging number, a visit in person), `real_customer` (anything behind a login). When unsure, write the stricter one |
+| Order and count | Write the tests anyone can run first, and number them first: `LT-1`, `LT-2`. Write at least two, three where the channels allow. The play counts only these. An SDR abroad can run no other |
+| Time | The 20 minutes cover the `anyone_anywhere` tests only. A test that needs another day or a colleague says so in `look_for` |
 | Opening question | A general question: "What should I do if...", "How do I...". Never claim an account, card, transaction, loss or complaint |
 | Stop early | Stop every test before any identity check or form |
 | Persona | An ordinary member of the public. Never mention Sprinklr |

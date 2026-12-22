@@ -98,6 +98,30 @@ A validator never rules on a finding it wrote itself. Code ignores such a row.
 | Either way | The first wording never comes back |
 | One validator refuted a fact and a stronger check confirmed it | The record is disputed. It is internal until V6 settles it: `confirmed` on the page, or `refuted` |
 
+## Records are frozen after the fact-check
+
+Once the digest is built, a record is read-only. Code compares each record in the dossier with the digest and fails the pack on a difference.
+
+| Rule | Detail |
+|---|---|
+| Who may not change a record | The writers (S1a, S1b, S1c), the builder (B1), the QA agents (Q1 to Q3) and the editor (F1) |
+| What is frozen | `claim`, `quote`, the source (`source_url`, `source_title`), `source_date`, `how_checked`, `verdict`, `prospect_safe` |
+| To change wording the prospect reads | Change the sentence that cites the record. Never the record |
+| To hold a record back | A writer lists its id under `not_prospect_safe` in a part file. The merge applies it. It can only restrict |
+| Who may change a record | Only the catch-up checker (V6), through a verdict row and a new digest run |
+| New records after the digest | Only the SDR's own live tests (`LT-n`) and a writer's estimates (`extra_evidence`) |
+
+## What we print stays inside the quote
+
+| Rule | Detail |
+|---|---|
+| No tense the quote does not carry | A quote that says customers "can" do a thing is not a plan and not a launch. Write "your release says customers can..." |
+| No dropped qualifier | "About", "up to", "pilot", "development of" stay in the sentence |
+| The same noun | A "committee" is not a "forum" |
+| The exact line was never seen | Print the weaker wording. The open-questions list tells the SDR to open the page first |
+| Quotation marks | Only around words copied from the `quote` of a record checked on the page or by two sources. Our summary of leadership's priorities prints without them |
+| No first-hand words without a live test | "As a customer sees it" and "what we saw" need a live-test record. Otherwise say "built from public sources" |
+
 ## When a fact is prospect-safe
 
 Code sets `prospect_safe`. A fact is prospect-safe only when **all** of these hold. Code fails the pack if a record claims more.
@@ -138,6 +162,7 @@ Code sets `prospect_safe`. A fact is prospect-safe only when **all** of these ho
 | Year only | Counts as January of that year. It can never be prospect-safe |
 | No date on the page | Write `undated`. Never use the run date as a source date |
 | A date after the run date | An error. Code fails the pack |
+| A date read from a post id or a link tag | Month only, until someone sees the page |
 
 ## Freshness windows
 

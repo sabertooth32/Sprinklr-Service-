@@ -136,7 +136,19 @@ DATE = re.compile(r"^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$")
 LIVE_TEST_ID = re.compile(r"^LT-\d+[a-z]?$")
 ANALYST_SOURCE = re.compile(r"^analyst:\s*\S.*\b(19|20)\d{2}\b", re.IGNORECASE)  # "analyst: <name, date>"
 IN_HOUSE = {"in-house", "in house", "inhouse"}
+# A hard-stop note that says the check was never run. Such a row is not_checked, never clear.
+CHECK_NOT_RUN = re.compile(
+    rf"\bnot{SEP}(?:been{SEP}|be{SEP}|yet{SEP})?(?:checked|searched|verified)\b|\bnobody{SEP}(?:has{SEP}|could{SEP}|can{SEP})?(?:checked|check|verified|verify)\b|\bunchecked\b|\bunverified\b"
+    rf"|\b(?:did|do|does|have|has|could|can)(?:{SEP}not|n['’]t){SEP}(?:check|search|verify|look)\b"
+    rf"|\bno{SEP}(?:\w+{SEP}){{0,3}}(?:search|check|look{SEP}?up){SEP}(?:(?:was|were|has{SEP}been){SEP})?(?:run|made|done)\b", re.IGNORECASE)
+# Words that say we saw the service ourselves. True only when a person ran a live test.
+FIRST_HAND_CLAIM = re.compile(
+    rf"\b(?:as|how|the{SEP}way){SEP}(?:a|the|your|their){SEP}customers?{SEP}sees?{SEP}(?:it|them|things)\b"
+    rf"|\bwe(?:{SEP}have|{SEP}had|['’]ve|['’]d)?{SEP}(?:saw|seen|observed|tested|tried)\b"
+    rf"|\bcustomer['’]?s?['’]?{SEP}eyes?\b", re.IGNORECASE)
 AGENTS_WARN_X, AGENTS_FAIL_X = 3, 10  # business_case.agents_fte against the agent count the contact volume implies
+NOTE_MAX, NOTE_FREE = 300, 200  # characters in a LinkedIn connection note: a paid account, a free account
+SDR_NAME_ROOM = 20  # characters kept for the SDR's name when a note is measured
 
 # People. Words in a contact name that are a title, not a name.
 NAME_TITLES = {"mrs", "miss", "prof", "professor", "sir", "dame", "dato", "datuk", "datin", "tun", "shri", "smt", "phd", "mba"}
@@ -559,6 +571,34 @@ def name_hit(label, rx, soft, text, own_words=(), place_words=()):
     return (True, why) if why else None
 
 
+def linkedin_first_notes(dossier):
+    """The first LinkedIn note of each person, as the SDR sends it: their opener, a space, the Day 1 text.
+
+    Only a sequence whose first step is on LinkedIn has one. A person is counted in the first sequence that lists them.
+    The first name is filled in, and the SDR's name takes SDR_NAME_ROOM characters. Returns [{"persona", "day", "name", "chars"}].
+    """
+    by_name = {str(c.get("name") or "").strip().lower(): c for c in dossier.get("contacts") or []}
+    placed, out = set(), []
+    for seq in (dossier.get("outreach") or {}).get("sequences") or []:
+        mine = [k for k in dict.fromkeys(str(n).strip().lower() for n in seq.get("for_contacts") or []) if k not in placed]
+        placed.update(mine)
+        if not seq.get("steps"):
+            continue
+        first = min(seq["steps"], key=lambda st: st.get("day") or 0)
+        if first.get("channel") != "linkedin":
+            continue
+        for k in mine:
+            c = by_name.get(k)
+            opener = str((c or {}).get("opener") or "").strip()
+            if not opener:
+                continue
+            note = f"{opener} {str(first.get('body') or '').strip()}"
+            note = re.sub(r"\{\{\s*first_name\s*\}\}", (c["name"].split() or [""])[0], note)
+            note = re.sub(r"\{\{\s*sdr_name\s*\}\}", "x" * SDR_NAME_ROOM, note)
+            out.append({"persona": seq.get("persona"), "day": first.get("day"), "name": c["name"], "chars": len(note)})
+    return out
+
+
 def without_greeting_names(body, addressed):
     """A message may greet the person it is sent to by name. Blank that name out of the greeting line only."""
     m = GREETING.match(body or "")
@@ -805,7 +845,61 @@ def schema_message(err):
     return msg if len(msg) <= 200 else f"{msg[:50]} … {msg[-130:]}"
 
 
-def validate(dossier):
+DIGEST_TEXT_FIELDS = ("claim", "quote", "source_title", "source_url", "source_date", "how_checked", "verdict", "evidence_type")
+CONFIDENCE_RANK = {"low": 0, "medium": 1, "high": 2}
+
+
+def _same_text(value):
+    """How a digest value reads once the merge has written it: empty and missing are the same thing."""
+    if value in ("", None):
+        return ""
+    return value.encode("utf-8", errors="replace").decode("utf-8") if isinstance(value, str) else value
+
+
+def digest_differences(dossier, folder):
+    """Evidence integrity. A record copied from the digest must still say what the digest says.
+
+    The digest (digest/evidence.jsonl beside the dossier) is written by code from the validators' results.
+    An editor may hold a record back from the prospect, or lower its confidence. Nobody may reword a claim or a
+    quote, change a source, a date, a check label or the evidence type, raise the confidence, or mark a record
+    safer than the digest does.
+    No digest folder: nothing to compare, so no finding. Records the digest does not hold are exempt.
+    """
+    path = Path(folder) / "digest" / "evidence.jsonl" if folder else None
+    if not path or not path.is_file():
+        return []
+    found, digest = [], {}
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except (OSError, ValueError) as e:
+        return [f"evidence digest: digest/evidence.jsonl cannot be read ({e}). Run engine/digest.py again"]
+    for n, line in enumerate(lines, 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+            digest[row["id"]] = row
+        except (ValueError, KeyError, TypeError):
+            found.append(f"evidence digest: digest/evidence.jsonl line {n} is not an evidence record. Run engine/digest.py again")
+    for e in dossier.get("evidence") or []:
+        want = digest.get(e.get("id")) if isinstance(e, dict) else None
+        if not want:
+            continue
+        for field in DIGEST_TEXT_FIELDS:
+            if _same_text(e.get(field)) != _same_text(want.get(field)):
+                found.append(f"evidence {e['id']}: {field} differs from the digest. Dossier says {_short(e.get(field), 60)}, "
+                             f"the digest says {_short(want.get(field), 60)}. Evidence is copied by engine/merge_parts.py, never edited by hand")
+        mine, theirs = CONFIDENCE_RANK.get(e.get("confidence")), CONFIDENCE_RANK.get(want.get("confidence"), 0)
+        if mine is not None and mine > theirs:
+            found.append(f"evidence {e['id']}: confidence differs from the digest. The dossier says {e.get('confidence')}, "
+                         f"the digest says {want.get('confidence') or 'nothing'}. Confidence may be lowered, never raised")
+        if e.get("prospect_safe") is True and want.get("prospect_safe") is not True:
+            found.append(f"evidence {e['id']}: prospect_safe differs from the digest. The dossier marks it safe, the digest does not. "
+                         f"A record may be held back, never made safer")
+    return found
+
+
+def validate(dossier, folder=None):
     errors, warnings = [], []
     E, W = errors.append, warnings.append
 
@@ -830,6 +924,10 @@ def validate(dossier):
         if e["id"] in ev:
             E(f"evidence: duplicate id {e['id']}")
         ev[e["id"]] = e
+
+    # --- G5.1b integrity: a record copied from the digest still says what the digest says
+    for problem in digest_differences(dossier, folder):
+        E(problem)
 
     # --- G5.2 every evidence record is traceable, fresh and honestly labelled
     no_how = [e["id"] for e in dossier["evidence"] if not e.get("how_checked")]
@@ -1165,6 +1263,9 @@ def validate(dossier):
             words = len(str(row.get(field) or "").split())
             if words > limit:
                 long_board.append(f"row {n} {field} {words}/{limit}")
+        for k, line in enumerate(row.get("know_only") or [], 1):
+            if len(str(line).split()) > 22:
+                long_board.append(f"row {n} know_only {k} {len(str(line).split())}/22")
     if long_board:
         W(f"board_agenda: {len(long_board)} fields over their word limit ({', '.join(long_board[:4])})")
     voc = dossier.get("voice_of_customer")
@@ -1205,7 +1306,21 @@ def validate(dossier):
             E(f"icp: hard stop not listed in a row of its own: '{stop}'. All five must be answered, one row each")
         else:
             E(f"icp: hard stop not listed: '{stop}'. All five must be answered, one row each")
-    if any(h["triggered"] for h in icp["hard_stops"]):
+    no_status = 0
+    for h in icp["hard_stops"]:
+        status, name = h.get("status"), str(h.get("stop") or "")[:48]
+        if status is None:
+            no_status += 1
+        elif (status == "triggered") != bool(h["triggered"]):
+            E(f"icp: hard stop '{name}' has status '{status}' but triggered is {str(h['triggered']).lower()}. The two must agree")
+        said = CHECK_NOT_RUN.search(str(h.get("note") or ""))
+        if status == "clear" and said:
+            E(f"icp: hard stop '{name}' is marked clear, but its note says '{' '.join(said.group(0).split())}'. "
+              f"Clear means a check was run. Write status not_checked")
+    if no_status:
+        W(f"icp: {no_status} of {len(icp['hard_stops'])} hard stops carry no status, so the page prints 'You check' for them. "
+          f"Write clear, triggered or not_checked")
+    if any(h["triggered"] or h.get("status") == "triggered" for h in icp["hard_stops"]):
         E("icp: a hard stop is triggered. This account must not get a pack")
     if want == "C":
         E("icp: tier C. This account must not get a pack")
@@ -1306,6 +1421,9 @@ def validate(dossier):
     pv_text = " ".join(s for _, s in walk_strings(pv)).lower()
     # Everything a prospect can receive: the infographic (prospect_view and the KPI rows it prints) and every message.
     prospect_texts = list(walk_strings(pv, "prospect_view")) + list(walk_strings(bc["kpis"], "business_case.kpis"))
+    caption = str(bc.get("kpis_caption") or "").strip()  # the line under the measures table. The prospect reads it
+    if caption:
+        prospect_texts.append(("business_case.kpis_caption", caption))
     # The infographic prints a source line for each record the prospect view cites: its title, or its claim when untitled.
     printed = set()
     for _, refs in walk_evidence_refs(pv, "prospect_view"):
@@ -1418,7 +1536,8 @@ def validate(dossier):
             W(f"prospect_view: contains '{bad}'. Phrase gaps as opportunities")
     crisp = [("prospect_view", pv, True), ("outreach", dossier["outreach"], True),
              ("contacts", dossier["contacts"], False), ("entry_points", dossier["entry_points"], False),
-             ("journey", dossier["journey"], False), ("gap_map", dossier["gap_map"], False)]
+             ("journey", dossier["journey"], False), ("gap_map", dossier["gap_map"], False),
+             ("business_case.kpis_caption", caption, True)]
     long_count = 0
     for label, node, strict in crisp:
         for path, text in walk_strings(node, label):
@@ -1438,6 +1557,14 @@ def validate(dossier):
                 E(f"outreach '{seq['persona']}' day {st['day']} {st['channel']}: {words} words, limit {cap}")
             if st["channel"] == "email" and not st.get("subject"):
                 E(f"outreach '{seq['persona']}' day {st['day']}: email needs a subject")
+    # The SDR opens with the person's own opener, then sends the Day 1 text. LinkedIn cuts a connection note that is too long.
+    for note in linkedin_first_notes(dossier):
+        where = f"outreach '{note['persona']}' day {note['day']} linkedin, to {note['name']}"
+        if note["chars"] > NOTE_MAX:
+            E(f"{where}: opener plus note is {note['chars']} characters. A LinkedIn connection note allows {NOTE_MAX}. "
+              f"Shorten the note or the opener")
+        elif note["chars"] > NOTE_FREE:
+            W(f"{where}: opener plus note is {note['chars']} characters. A free LinkedIn account allows {NOTE_FREE}")
 
     # --- live-test rules (framework/08-live-test-rules.md)
     for t in dossier["mystery_shop"]:
@@ -1456,6 +1583,17 @@ def validate(dossier):
         for st in seq["steps"]:
             if re.search(r"\b(mystery[- ]shopp\w*|we (tested|audited)|our audit)\b", st["body"].lower()):
                 E(f"outreach '{seq['persona']}' day {st['day']}: do not say we tested, audited or mystery-shopped them")
+
+    # --- first-hand sight: nobody may say we saw or tried the service unless a person ran a live test
+    if not any(e.get("how_checked") == "live_test" for e in dossier["evidence"]):
+        for path, text in outreach_texts + opener_texts + list(walk_strings(pv, "prospect_view")):
+            # one line each: a match may span a line break in the message
+            said = list(dict.fromkeys(" ".join(h.group(0).split()) for h in FIRST_HAND_CLAIM.finditer(text)))
+            if said:
+                where = "prospect_view" if path.startswith("prospect_view") else path
+                quoted = ", ".join(f"'{x}'" for x in said)
+                once(f"{where}: says {quoted}, which claims we saw the service first hand. No live test is on record. "
+                     f"Say 'built from public sources' instead")
 
     # --- gates recorded by the swarm: G1 to G4 must each be there and passed
     gates = dossier["meta"]["validation"]["gates"]
@@ -1523,7 +1661,7 @@ def main():
     except OSError as e:
         stop(f"FAIL  cannot read {path}: {e.strerror or e}")
     try:
-        errors, warnings, stats = validate(dossier)
+        errors, warnings, stats = validate(dossier, path.parent)
     except Exception as e:  # a bug in a rule must still fail closed, in one line
         tb = e.__traceback__
         while tb.tb_next:

@@ -97,6 +97,22 @@ HOW_LABEL = {k: label for k, label, _ in HOW_CHECKED}
 LINK_STRENGTH = {"direct": ("works", "Direct"), "plausible": ("friction", "Plausible"), "none_found": ("unknown", "None found")}
 SDR_USE = {"say": ("Say", "you may say this link"), "ask": ("Ask", "ask about it, do not state it"), "know_only": ("Know only", "background, do not raise it")}
 READ = {"page": "page read", "uploaded": "uploaded document", "summary": "summary only"}
+# How well a row is checked, weakest first, in the words the board page prints.
+HOW_WEAKEST = ("not_checked", "summary", "two_sources", "page", "live_test")
+HOW_PLAIN = {"not_checked": "not checked", "summary": "summary only", "two_sources": "two sources", "page": "page read", "live_test": "live test"}
+# A paper-path step keeps its own tag only when someone opened the page or ran the test. Otherwise the tag says how it was read.
+PATH_BASIS = {"help_page": "Help page", "customer_reported": "Customers say", "live_test": "Live test"}
+PATH_HOW = {"summary": "Summary", "not_checked": "Not checked", "two_sources": "Two sources"}
+PATH_GLOSS = {"Help page": "the brand's own guide", "Customers say": "public reviews or posts", "Live test": "seen by an SDR as a customer",
+              "Summary": "a search summary, page not opened", "Not checked": "no validator checked it", "Two sources": "two sources agree, page not opened"}
+HARD_STOP_STATE = {"clear": ("good-ink", "✓ Clear"), "triggered": ("crit-ink", "✕ Triggered"), "not_checked": ("warn-ink", "You check")}
+PAGE_MARK = re.compile(r'<[a-z]+\b[^<>]*\bdata-ref="([a-z]+)"')  # a mark in the brief template: page 2 prints the page it lands on
+DAY_ONE_ATTACH = re.compile(r"\battach\w*|\benclos\w*|\binfographic\b", re.I)  # a Day 1 message that says the infographic comes with it
+NOT_ATTACHED = re.compile(r"\b(?:not|no|nothing|never|without)\b|n['’]t\b", re.I)  # "I have not attached anything" attaches nothing
+# What a second colleague gets. Page 2, the outreach pages and the kit all print these words.
+COLLEAGUE_RULE = ("A second colleague in the same sequence gets their own opener and the ask only. "
+                  "One in another sequence gets that sequence's messages.")
+CHANNEL_WORD = {"email": "email", "linkedin": "LinkedIn", "call": "call", "event": "event"}
 WHO_CAN_RUN = {"anyone_anywhere": "Anyone, anywhere", "in_country": "Someone in the country", "real_customer": "Real customers only"}
 SIGNAL_KIND = {"regulator": "Regulator", "ombudsman": "Ombudsman", "news": "News", "status_page": "Status page"}
 PLACEHOLDER_VENDORS = {"", "not public", "unknown", "none", "not disclosed", "undisclosed", "not known", "n/a", "na", "tbc"}
@@ -121,7 +137,15 @@ PATH_ROOM = 528  # px the paper paths on one page may take. 535px is the real ro
 PATH_SCALES = (1.35, 1.25, 1.15, 1.07, 1.0)  # paper paths print in larger type when the page has room
 PEOPLE_ROOM = 532  # px the buying centres, and the second-wave table under them, may take on one page. 546px is the real room
 DISCOVERY_ROOM = 528  # px the discovery questions, and the tool questions under them, may take on one page. 546px is the real room
+WHY_ROOM = 572  # px a column of the why-now page may take. 580px is the real room
+WHY_SCALES = (1.4, 1.3, 1.2, 1.1, 1.0)  # the second why-now page prints in larger type when it has room
+ENTRY_ROOM = 540  # px the Entry points table may take. 557px is the real room
+ENTRY_SCALES = (1.3, 1.25, 1.2, 1.15, 1.1, 1.05, 1.0)  # the Entry points table prints in larger type when the page has room
+CONTACT_ROOM = 568  # px the contact cards may take on one page. 580px is the real room
+CONTACT_SCALES = (1.4, 1.3, 1.2, 1.1, 1.0, 0.96, 0.92)  # contact cards print larger when the page has room, a little smaller to save a page
 OUTREACH_ROOM = 492  # px the messages of a sequence, and the opener table under them, may take. 508px is the real room under a three-line note
+OUTREACH_SCALES = (1.3, 1.2, 1.1, 1.0)  # message cards print in larger type when their page has room
+OUTREACH_NOTE_LINE = 19  # px each line of the note under an outreach headline takes from that room
 VOC_ROOM = 528  # px the ratings, and the themes or the side column under them, may take on the customer page. 546px is the real room
 VALIDATION_ROOM = 554  # px the gates, the warnings and the model table may take on the validation page. 558px is the real room
 SIDE_ROOM = 560  # px a side column may take on a page with a one-line headline. 569px is the real room
@@ -273,7 +297,9 @@ def send_plans(sequences, contacts):
     Day 1 is one priority-1 person per team, counted across every sequence: two colleagues in two sequences are still
     two colleagues. Each later priority-1 colleague in that team waits 3 more working days. A priority 2 or 3 contact is
     never in a wave. They carry their own rule. A name that is not a contact is treated as priority 1 in a team of its own.
-    A plan is {"waves": [{"wait": working days after day 1, "names": [...]}], "later": [{"rule": ..., "names": [...]}]}.
+    A plan is {"waves": [{"wait": working days after day 1, "names": [...], "ask_only": bool}], "later": [{"rule": ..., "names": [...]}]}.
+    ask_only = a colleague in the same team gets this same sequence earlier. That person must never get the same body,
+    so they get their own opener and the ask only. A person who waits for a colleague in another sequence gets the messages.
     """
     by_name = {c["name"]: c for c in contacts}
     placed, in_team = {}, {}
@@ -292,10 +318,18 @@ def send_plans(sequences, contacts):
     plans = []
     for seq in sequences:
         waves, later = {}, {}
-        for name in dict.fromkeys(seq.get("for_contacts") or []):
+        names_here = list(dict.fromkeys(seq.get("for_contacts") or []))
+
+        def team(name):
+            return by_name[name]["centre"] if name in by_name else f"no team: {name}"
+        for name in names_here:
             kind, value = placed[name]
-            (waves if kind == "wave" else later).setdefault(value, []).append(name)
-        plans.append({"waves": [{"wait": w, "names": names} for w, names in sorted(waves.items())],
+            if kind != "wave":
+                later.setdefault(value, []).append(name)
+                continue
+            same_body = any(placed[o][0] == "wave" and placed[o][1] < value and team(o) == team(name) for o in names_here if o != name)
+            waves.setdefault((value, same_body), []).append(name)
+        plans.append({"waves": [{"wait": w, "names": names, "ask_only": same_body} for (w, same_body), names in sorted(waves.items())],
                       "later": [{"rule": LATER_RULES.get(p, LATER_RULES[3]), "names": names} for p, names in sorted(later.items())]})
     return plans, [n for n, (kind, value) in placed.items() if kind == "wave" and value == 0], placed
 
@@ -308,6 +342,144 @@ def send_when(place):
     if kind == "later":
         return LATER_RULES.get(value, LATER_RULES[3])
     return "Day 1" if not value else f"{value} working days later"
+
+
+def weakest_how(refs, ev):
+    """The weakest how_checked label among the records a row cites. None when it cites no record we hold."""
+    found = [str(ev[r].get("how_checked") or "not_checked") for r in refs or [] if r in ev]
+    return min(found, key=lambda h: HOW_WEAKEST.index(h) if h in HOW_WEAKEST else 0) if found else None
+
+
+def hard_stop_rows(rows):
+    """Each hard stop with the state the page prints. A row with no status was not checked: it never prints as clear."""
+    out = []
+    for h in rows or []:
+        state = "triggered" if h.get("triggered") or h.get("status") == "triggered" else h.get("status") if h.get("status") in HARD_STOP_STATE else "not_checked"
+        out.append({**h, "state": state, "ink": HARD_STOP_STATE[state][0], "state_label": HARD_STOP_STATE[state][1]})
+    return out
+
+
+def hard_stop_count(rows):
+    """'4 clear · 1 for you to check · 0 triggered'. Never 'checked' for a stop nobody checked."""
+    n = {k: sum(1 for h in rows if h["state"] == k) for k in HARD_STOP_STATE}
+    return f"{n['clear']} clear · {n['not_checked']} for you to check · {n['triggered']} triggered"
+
+
+def verify_tag(c):
+    """The warning a contact carries: the role is not confirmed, or public sources give two titles."""
+    role, title = c.get("role_status") != "current", bool(c.get("title_conflict"))
+    return "Verify role and title" if role and title else "Verify role" if role else "Verify title" if title else ""
+
+
+def say_name(inc):
+    """The tool name an SDR may say for a 'may name' row: 'Vendor, Product'. An in-house build is named by its product."""
+    tool = tool_name(inc)
+    if not tool["known"] or inc.get("say_rule") != "may_name":
+        return ""
+    vendor, product = tool["name"], str(inc.get("product") or "").strip()
+    if vendor.lower().replace(" ", "-") in ("in-house", "inhouse"):
+        return product
+    return f"{vendor}, {product}" if product and vendor.lower() not in product.lower() else product or vendor
+
+
+def ask_condition(inc):
+    """When a tool question may be asked: the row's own ask_when, or a pitch_when that starts with 'Only'."""
+    when = str(inc.get("ask_when") or "").strip()
+    pitch = str(inc.get("pitch_when") or "").strip()
+    return when or (pitch if re.match(r"only\b", pitch, re.I) else "")
+
+
+def strength_rows(dossier, ev):
+    """Maturity strengths, the ones an SDR may say first. A strength may be said only when every record it cites is prospect-safe."""
+    rows = []
+    for item in (dossier.get("maturity") or {}).get("strengths") or []:
+        text, refs = (item.get("text"), item.get("evidence") or []) if isinstance(item, dict) else (item, [])
+        rows.append({"text": str(text or ""), "say": bool(refs) and all(r in ev and ev[r].get("prospect_safe") is True for r in refs)})
+    return sorted(rows, key=lambda r: not r["say"])
+
+
+def citable_analyst_facts(facts):
+    """Analyst facts an SDR may cite. Never one the facts file lists as unverified, or one that says its report was not read."""
+    def key(text):
+        head = re.split(r"\s+-\s+|:\s+Sprinklr\b", re.sub(r"^(?:Adjacent \([^)]*\)|Historical):\s*", "", str(text or "")))[0]
+        return re.sub(r"[^a-z0-9]+", " ", re.sub(r"\([^)]*\)", "", head).lower()).strip()
+    unverified = [re.sub(r"[^a-z0-9]+", " ", str(u).lower()).strip() for u in facts.get("unverified") or []]
+    doubtful = re.compile(r"\bnot read\b|\bnot confirmed\b|\bunverified\b|\bcould not be confirmed\b|\bas reported by\b", re.I)
+    out = []
+    for a in facts.get("analyst_recognition", []):
+        what = str(a.get("what") or "")
+        if "NOT" in what or "not included" in what or doubtful.search(what):
+            continue
+        k = key(what)
+        if k and any(u.startswith(k) for u in unverified):
+            continue
+        out.append(a)
+    return out
+
+
+def says_attached(body):
+    """True when a message says the infographic comes with it. A sentence that says no, not or nothing does not count."""
+    text = str(body or "")
+    for hit in DAY_ONE_ATTACH.finditer(text):
+        before = re.split(r"[.!?\n]", text[:hit.start()])[-1]
+        after = re.split(r"[.!?\n]", text[hit.end():])[0]
+        if not NOT_ATTACHED.search(before + hit.group(0) + after):
+            return True
+    return False
+
+
+def page_refs(html):
+    """Where page 2 sends the reader. {mark: 'page 35' or 'pages 31 to 34'} for every data-ref mark in the built brief.
+
+    A mark sits on what the SDR must read before a send: the live tests, the messages, the open checks, the do-not-say
+    list and the hard stops. Pages are counted as the brief prints them, so a number on page 2 is never out of date.
+    """
+    span = {}
+    for n, page in enumerate(re.split(r'(?=<section class="page)', html)[1:], 1):
+        for mark in PAGE_MARK.findall(page):
+            span[mark] = (span.get(mark, (n, n))[0], n)
+    return {mark: f"page {first}" if first == last else f"pages {first} to {last}" for mark, (first, last) in span.items()}
+
+
+def play_steps(dossier):
+    """The words of play steps 2, 4 and 5, read from the live tests and the sequences. So page 2 never disagrees with the kit."""
+    tests = dossier.get("mystery_shop") or []
+    anyone = [str(t.get("id") or n) for n, t in enumerate(tests, 1) if t.get("who_can_run") == "anyone_anywhere"]
+    # About 5 minutes a test. The live-tests page and step 2 print this one count and this one time.
+    can_run = len(anyone) if anyone else 0 if any(t.get("who_can_run") for t in tests) else min(len(tests), 3)
+    minutes = min(5 * can_run, 30)
+    if anyone:
+        shown = anyone[:5]
+        names = (", ".join(shown[:-1]) + " and " + shown[-1] if len(shown) > 1 else shown[0]) + (f" and {len(anyone) - 5} more" if len(anyone) > 5 else "")
+        test = f"Run the {len(anyone)} live test{'' if len(anyone) == 1 else 's'} anyone can run from anywhere: {names}. Never mention Sprinklr. Note what happens."
+    elif any(t.get("who_can_run") for t in tests):
+        test = "No live test here can be run from anywhere. The script says who can run each one. Never mention Sprinklr."
+    else:
+        test = f"Run {min(len(tests), 3)} live tests from the script as an ordinary customer. Never mention Sprinklr. Note what happens."
+    sequences = (dossier.get("outreach") or {}).get("sequences") or []
+    firsts = [min(seq["steps"], key=lambda st: st.get("day") or 0) for seq in sequences if seq.get("steps")]
+    if firsts and all(says_attached(st.get("body")) for st in firsts):
+        send = "Message one person per team first, on their best channel. Start with their opener. Attach the infographic."
+    else:
+        send = "Message one person per team first. Open with their opener. Send the Day 1 message. Share the infographic when the sequence says so."
+    order = []
+    if sequences and sequences[0].get("steps"):
+        steps = sorted(sequences[0]["steps"], key=lambda st: st.get("day") or 0)[1:]
+        mid = [st for st in steps if (st.get("day") or 0) <= 7] or steps
+        for st in mid:
+            word = CHANNEL_WORD.get(st.get("channel"), str(st.get("channel") or ""))
+            if word and (not order or order[-1] != word):
+                order.append(word)
+    follow = ("Follow the sequence: " + ", then ".join(order[:3]) + ". ") if order else "Follow the sequence. "
+    if anyone:
+        kicker = f"Do it yourself · {can_run} test{'' if can_run == 1 else 's'} anyone can run · about {minutes} minutes"
+    elif can_run:
+        kicker = f"Do it yourself · about {minutes} minutes"
+    else:
+        kicker = "No test here runs from anywhere · ask who can run each one"
+    return {"test": test, "send": send, "follow": follow + COLLEAGUE_RULE, "test_count": can_run, "test_minutes": minutes,
+            "test_when": f"Day 0 · {minutes} min" if minutes else "Day 0 · ask who can", "test_kicker": kicker,
+            "prep_minutes": 15 + minutes + 5}
 
 
 def model_rows(models):
@@ -375,6 +547,21 @@ def framing_text(text, score_shown):
         return text
     kept = [s for s in re.split(r"(?<=[.!?])\s+", text) if not re.search(r"\b(scores?|index(es)?|rating)\b", s, re.I)]
     return " ".join(kept) or text
+
+
+OBS_SCALES = (1.3, 1.2, 1.1, 1.0)  # the stage cards of the prospect page print in larger type when no scale strip takes the room
+OBS_ROOM = 372  # px the tallest stage column may take when the page has no scale strip. 400px is the real room under a three-line note
+
+
+def obs_scale(obs_by_stage, score_shown):
+    """How much larger the stage cards of the prospect page print. 1.0 whenever a score, and so the scale strip, is shown."""
+    if score_shown:
+        return 1.0
+
+    def column(items, k):
+        return sum(4 + 22 + 15 + wrap_lines([(o.get("title"), "b")], 136, 13 * k) * 13 * k * 1.2 + 4
+                   + wrap_lines(o.get("text"), 136, 11.6 * k) * 11.6 * k * 1.42 + 6 for o in items)
+    return next((k for k in OBS_SCALES if all(column(items, k) <= OBS_ROOM for items in obs_by_stage.values())), 1.0)
 
 
 def initials(name):
@@ -475,9 +662,13 @@ def discovery_height(questions):
 
 def tool_questions_height(rows):
     """Estimated px height of the tool questions table, with its heading."""
-    return 14 + 38 + table_height(rows, lambda r: [
-        ([(r["layer"], "b")], 222, 10.8), (r["say_label"], 142, 10.8),
-        ([(r["ask_line"], "b"), (f"Also question {r['same_as']}" if r["same_as"] else "", "nowrap")], 770, 10.8)], pad=9)
+    def row(r):
+        return max(
+            wrap_lines([(r["layer"], "b")], 222, 10.8) * 15.2 + (wrap_lines(r.get("business_unit"), 222, 9.5) * 13.3 if r.get("business_unit") else 0),
+            wrap_lines(r["say_label"], 142, 10.8) * 15.2 + (wrap_lines([("Say:", ""), (r["say_name"], "b")], 142, 9.5) * 13.3 if r.get("say_name") else 0),
+            wrap_lines([(r["ask_line"], "b"), (f"Also question {r['same_as']}" if r["same_as"] else "", "nowrap")], 770, 10.8) * 15.2
+            + (wrap_lines(r.get("ask_when"), 770, 9.5) * 13.3 if r.get("ask_when") else 0)) + 9
+    return 14 + 38 + 20 + sum(row(r) for r in rows)
 
 
 def message_height(step, width):
@@ -487,19 +678,298 @@ def message_height(step, width):
     return h + sum(max(wrap_lines(line, inner, 11), 1) * 15.95 for line in str(step.get("body") or "").split("\n"))
 
 
-def sequence_height(steps):
-    """Estimated px height of the message cards of one sequence, as the outreach page lays them out."""
-    cols = 3 if len(steps) > 4 else max(len(steps), 2)
+def sequence_cols(steps):
+    """How many message cards sit side by side on an outreach page."""
+    return 3 if len(steps) > 4 else max(len(steps), 2)
+
+
+def sequence_height(steps, cols=None, scale=1.0):
+    """Estimated px height of the message cards of one sequence, as the outreach page lays them out.
+
+    scale is the zoom of the cards: a card keeps its width on the page, so its text wraps as in a card 1/scale as wide.
+    """
+    cols = cols or sequence_cols(steps)
     width = (1176 - 12 * (cols - 1)) / cols
-    heights = [message_height(st, width) for st in steps]
+    heights = [message_height(st, width / scale) * scale for st in steps]
     rows = [max(heights[i:i + cols]) for i in range(0, len(heights), cols)]
     return sum(rows) + 12 * max(len(rows) - 1, 0)
 
 
 def opener_table_height(people):
     """Estimated px height of the table of who gets a sequence, with its heading."""
-    return 12 + 20 + table_height(people, lambda c: [
-        (c["when"], 190, 10.8), ([(c["name"], "b"), (c.get("title"), "")], 330, 10.8), (c.get("opener"), 620, 10.8)], pad=9)
+    return 12 + 20 + sum(max(
+        wrap_lines(c["when"], 190, 10.8) * 15.2 + (wrap_lines(c.get("gets"), 190, 9.5) * 13.3 if c.get("gets") else 0),
+        wrap_lines([(c["name"], "b"), (c.get("title"), "")], 330, 10.8) * 15.2,
+        wrap_lines(c.get("opener"), 620, 10.8) * 15.2 + (13.3 if c.get("note_chars") else 0)) + 9 for c in people)
+
+
+def sequence_pages_for(steps, people, note=None):
+    """The pages of one sequence. The table of who gets it, when, and their opener is never dropped.
+
+    One page when the messages and the table fit. If not, the rows of message cards are split by height, a page for
+    each row when needed, and the table goes under the last row. When it does not fit there, the first page keeps
+    it. A single row of three or four long messages is laid out again as two rows, so the table is never left alone
+    on a page while the cards can still be split. In a sequence of two or more pages, a page with room left prints
+    its cards in larger type.
+    A first page whose note takes fewer than three lines has that much more room. A continuation page has a one-line note.
+    """
+    table = opener_table_height(people) if people else 0
+    note_lines = min(max(wrap_lines([(text, "b" if bold else "") for text, bold in note], 940, 13), 1), 3) if note else 3
+    first_room = OUTREACH_ROOM + OUTREACH_NOTE_LINE * (3 - note_lines)
+    next_room = OUTREACH_ROOM + OUTREACH_NOTE_LINE * 2
+
+    def split(cols):
+        """Pages of whole rows of cards, and the page that also holds the table: its index, or None for a page of its own."""
+        pages, used = [[]], 0
+        for row in chunks(steps, cols) if steps else []:
+            h = sequence_height(row, cols)
+            if pages[-1] and used + 12 + h > (first_room if len(pages) == 1 else next_room):
+                pages.append([])
+                used = 0
+            used += (12 if pages[-1] else 0) + h
+            pages[-1].append(row)
+        if not people:
+            return pages, None
+
+        def holds(rows, first):
+            return sequence_height([st for row in rows for st in row], cols) + table <= (first_room if first else next_room)
+        if holds(pages[-1], len(pages) == 1):
+            return pages, len(pages) - 1
+        if len(pages[-1]) > 1 and holds(pages[-1][-1:], False):  # the last row moves on, and takes the table with it
+            pages[-1:] = [pages[-1][:-1], pages[-1][-1:]]
+            return pages, len(pages) - 1
+        if len(pages) > 1 and holds(pages[0], True):
+            return pages, 0
+        return pages, None
+
+    cols = sequence_cols(steps)
+    pages, with_table = split(cols)
+    if people and with_table is None and 3 <= len(steps) <= 4:  # one long row: two rows of two leave room for the table
+        again, there = split(2)
+        if there is not None:
+            cols, pages, with_table = 2, again, there
+    out = []
+    for n, rows in enumerate(pages):
+        here = [st for row in rows for st in row]
+        if not here:
+            continue
+        room = (first_room if n == 0 else next_room) - (table if with_table == n else 0)
+        wide = max(len(here), 2) if len(rows) == 1 else cols  # a lone short row uses the width of the page
+        # a sequence that fits one page keeps the normal type, so every one-page sequence looks the same
+        scale = next((k for k in OUTREACH_SCALES if sequence_height(here, wide, k) <= room), 1.0) if len(pages) > 1 else 1.0
+        out.append({"steps": here, "people": people if with_table == n else [], "cols": wide, "scale": scale})
+    if people and with_table is None:
+        out.append({"steps": [], "people": people, "cols": cols, "scale": 1.0})
+    return out or [{"steps": [], "people": people, "cols": cols, "scale": 1.0}]
+
+
+def triggers_height(triggers, board_rows=()):
+    """Estimated px height of the triggers heading and table, in the 734px left column of the why-now page."""
+    def row(t):
+        kind = wrap_lines(t.get("type"), 88, 10.8) * 15.4 + (13.3 if t.get("board_row") in board_rows else 0)
+        return max(kind, wrap_lines(t.get("what"), 216, 10.8) * 15.4, wrap_lines(t.get("so_what"), 242, 10.8) * 15.4, 20.3) + 13.5
+    return 26.2 + 20.5 + sum(row(t) for t in triggers)
+
+
+def dates_height(upcoming, width=734):
+    """Estimated px height of the 'Dates coming up' heading and table, with the 10px above the heading."""
+    if not upcoming:
+        return 0
+    return 36.2 + 20.5 + sum(max(wrap_lines(u.get("event"), 0.44 * width - 8, 10.8), wrap_lines(u.get("use"), 0.56 * width - 88, 10.8), 1) * 15.4 + 9.5
+                             for u in upcoming)
+
+
+def priorities_height(prios, width=734, per_row=3):
+    """Estimated px height of the 'What leadership says it wants' heading and cards, with the 10px above the heading."""
+    if not prios:
+        return 0
+    per_row = min(len(prios), per_row)
+    inner = (width - 10 * (per_row - 1)) / per_row - 22
+    cards = [wrap_lines([(p_.get("priority"), "b")], inner, 10.5) * 13.2 + 3 + wrap_lines(p_.get("so_what"), inner, 9.5) * 13.3 + 18 for p_ in prios]
+    rows = [max(cards[i:i + per_row]) for i in range(0, len(cards), per_row)]
+    return 36.2 + sum(rows) + 8 * (len(rows) - 1)
+
+
+def icp_height(scorecard):
+    """Estimated px height of the ICP scorecard heading and table, in the 420px right column of the why-now page."""
+    return 26.2 + sum(max(wrap_lines([(l.get("line"), "b")], 120, 10.8) * 15.4, 10 + wrap_lines(l.get("reason"), 242, 9.5) * 13.3) + 9.5 for l in scorecard)
+
+
+def hard_stops_height(hard_stops, count, width=420, tight=False):
+    """Estimated px height of the hard-stops box, with the space above it. tight = the denser box that saves a page."""
+    inner = width - 24
+    label = f"HARD STOPS · {count}".upper()
+    head = math.ceil((text_px(label, 9.5, True) + 0.86 * len(label)) / inner) * 16.8
+    line, gap = (12.2, 1) if tight else (13.2, 2)
+    rows = sum(gap + wrap_lines([(f"{str(h.get('stop') or '').rstrip('.')}.", "b"), (h.get("note"), "")], inner - 60, 9.5) * line for h in hard_stops)
+    return (6 + 12 if tight else 8 + 16) + head + rows
+
+
+def why_now_plan(triggers, upcoming, prios, scorecard, hard_stops, count, board_rows=()):
+    """Where the blocks of the why-now page go.
+
+    One page when both columns fit: the dates and the priorities under the triggers, the hard stops under the ICP
+    scorecard. When only the hard stops are too tall by a few lines, their box prints tight. When a second page is
+    needed, page one is filled first: the dates stay when they fit, then the priorities, and the hard stops stay when
+    their column has the room. The second page holds the rest, one block under the other, in larger type when it has room.
+    A second page that would be under half full takes one block more from page one.
+    Returns {"first": blocks on page one, "second": blocks on page two, "tight": bool, "scale": page-two scale, "per_row": cards a row there}.
+    """
+    left = triggers_height(triggers, board_rows)
+    right = icp_height(scorecard)
+    stops = next((t for t in (False, True) if right + hard_stops_height(hard_stops, count, tight=t) <= WHY_ROOM), None)
+    first = []
+    if upcoming and left + dates_height(upcoming) <= WHY_ROOM:
+        first.append("dates")
+    if prios and (not upcoming or "dates" in first) and left + dates_height(upcoming) + priorities_height(prios) <= WHY_ROOM:
+        first.append("prios")
+    if stops is not None:
+        first.append("stops")
+    second = [b for b, there in (("dates", upcoming), ("prios", prios), ("stops", True)) if there and b not in first]
+    per_row = 4 if len(prios) == 4 else 3  # four cards share one row of the full-width second page
+
+    def stacked(k):
+        width = 1176 / k
+        return k * ((dates_height(upcoming, width) if "dates" in second else 0)
+                    + (priorities_height(prios, width, per_row) if "prios" in second else 0)
+                    + (hard_stops_height(hard_stops, count, width) if "stops" in second else 0))
+    # A second page under half full, even in its largest type, takes one block more: the hard stops, else the priorities.
+    if second and stacked(WHY_SCALES[0]) < WHY_ROOM / 2:
+        more = "stops" if "stops" in first else "prios" if "prios" in first else None
+        if more:
+            first.remove(more)
+            second = [b for b in ("dates", "prios", "stops") if b in second or b == more]
+    scale = next((k for k in WHY_SCALES if stacked(k) <= WHY_ROOM), 1.0) if second else 1.0
+    # a line on page one says what moved, when the triggers leave room for it
+    pointer = bool([b for b in second if b != "stops"]) and left + 22 <= WHY_ROOM
+    return {"first": first, "second": second, "tight": bool(stops), "scale": scale, "per_row": per_row, "pointer": pointer}
+
+
+def gap_table_height(gaps, board_rows=(), scale=1.0):
+    """Estimated px height of the Entry points table at a type scale. The table is zoomed, so it is laid out 1/scale as wide.
+
+    board_rows = the board agenda rows that exist: a gap that names one prints a line more. A scale at which a
+    column would be narrower than its heading or its widest capability name is no use: the browser would widen
+    that column and squeeze the others. It counts as not fitting.
+    """
+    table = 1176 / scale
+    gap_w, caps_w, proof_w = 0.26 * table - 8, 0.21 * table - 8, 0.22 * table - 8
+    outcome_w = table - 28 - 112 - 0.69 * table - 8
+    if scale != 1:
+        def heading(label):
+            return text_px(label.upper(), 9.5, True) + 1.33 * len(label)
+        pills = [text_px(c, 9.5, True) + 18 for g in gaps for c in (g.get("caps") or [])[:3]]
+        if (max(pills, default=0) > caps_w or heading("Sprinklr capability") > caps_w or heading("Outcome for them") > outcome_w
+                or heading("Proof you can cite") > proof_w):
+            return float("inf")
+
+    def row(g):
+        where = wrap_lines(g.get("channel"), 104, 9.5) + wrap_lines(f"Stage {g.get('stage')}" + (f" · {g['stage_name']}" if g.get("stage_name") else ""), 104, 9.5)
+        where += 1 if g.get("board_row") in board_rows else 0
+        used, pill_rows = 0.0, 1 if g.get("caps") else 0
+        for c in (g.get("caps") or [])[:3]:
+            w = text_px(c, 9.5, True) + 18 + 3
+            if used and used + w > caps_w:
+                pill_rows, used = pill_rows + 1, 0.0
+            used += w
+        more = 15.2 if len(g.get("caps") or []) > 3 else 0  # "+2 more" may take a line of its own
+        return max(34.3, wrap_lines([(g.get("gap"), "b")], gap_w, 10.8) * 15.2, where * 13.3, pill_rows * 22.5 + more,
+                   wrap_lines(g.get("outcome"), outcome_w, 10.8) * 15.2, wrap_lines(g.get("proof"), proof_w, 9.5) * 13.3) + 13.5
+    return (20.5 + sum(row(g) for g in gaps)) * scale
+
+
+def contact_beside(c, width):
+    """px left for the name and the title of a contact card: beside the initials and the send tag."""
+    tag = text_px(c["when"], 9.5, True) + 18 + 9 if c.get("when") else 0
+    return width - 28 - 39 - tag  # 28 = 13px of padding and a 1px border on each side
+
+
+def contact_title_lines(c, width):
+    """Lines the title of a contact card needs. The page shows two: a third is cut, and the layout gate fails."""
+    title = f"{c.get('title') or ''} · {c['location']}" if c.get("location") else c.get("title")
+    return wrap_lines(title, contact_beside(c, width), 9.5)
+
+
+def contact_height(c, width):
+    """Estimated px height of one contact card `width` px wide, sized to its content. Each part is measured as the browser lays it out."""
+    inner, beside = width - 28, contact_beside(c, width)
+    name = wrap_lines([(c.get("name"), "b")] + ([("LinkedIn ↗", "b")] if c.get("linkedin_url") else []), beside, 12.5) * 14.4
+    head = max(30, name + min(contact_title_lines(c, width), 2) * 13.3)
+    used, pill_rows = 0.0, 1
+    for label in [str(c.get("deal_role") or "").capitalize(), c.get("centre"), c.get("verify")]:
+        if not label:
+            continue
+        w = text_px(label, 9.5, True) + 18
+        if used and used + 4 + w > inner:
+            pill_rows, used = pill_rows + 1, 0.0
+        used += w + (4 if used else 0)
+    care = sum(wrap_lines(x, inner - 11, 9.5) * 13.3 + 3 for x in (c.get("care_about") or [])[:3])
+    hook = wrap_lines([("HOOK__", "b"), (c.get("hook"), "")], inner, 9.5) * 13.3
+    opener = 10 + 14.7 * (1 + wrap_lines(c.get("opener"), inner - 21, 10.5))
+    best = wrap_lines([("Best channel:", "b"), (c.get("best_channel"), "")]
+                      + ([("·", ""), ("Avoid:", "b"), (" ".join(c.get("avoid") or []), "")] if c.get("avoid") else []), inner, 9.5) * 13.3
+    return 24 + head + 19.3 + 21 * (pill_rows - 1) + care + hook + opener + best + 30  # 24 = padding and border, 30 = five gaps
+
+
+def contact_grid(cards, scale=1.0):
+    """(columns, estimated px height) of one page of contact cards at a type scale. Each row is as tall as its tallest card.
+
+    The whole grid is zoomed, so at a larger scale each card is laid out narrower, and its text wraps sooner.
+    """
+    cols = 2 if len(cards) in (1, 2, 4) else 3
+    width = (1176 / scale - 12 * (cols - 1)) / cols
+    if scale > 1 and any(contact_title_lines(c, width) > 2 for c in cards):
+        return cols, float("inf")  # larger type would cut a title that fits at the normal size
+    heights = [contact_height(c, width) for c in cards]
+    rows = [max(heights[i:i + cols]) for i in range(0, len(heights), cols)]
+    return cols, (sum(rows) + 12 * (len(rows) - 1)) * scale
+
+
+def contact_pages_for(cards):
+    """The pages of the priority-1 contact cards: as few pages as hold them, with the cards shared out evenly.
+
+    Up to six cards share a page, in two rows sized to their content. Three cards and five or six sit three to a
+    row, two and four sit two to a row. A page with room left prints in larger type. Type goes a little smaller
+    only when that keeps every card on one page fewer.
+    """
+    cards = list(cards)
+    if not cards:
+        return []
+    count = math.ceil(len(cards) / 6)
+    while True:
+        base, extra = divmod(len(cards), count)
+        sizes = [base + (1 if n < extra else 0) for n in range(count)]
+        groups = [cards[sum(sizes[:n]):sum(sizes[:n + 1])] for n in range(count)]
+        scales = [next((k for k in CONTACT_SCALES if contact_grid(g, k)[1] <= CONTACT_ROOM), None) for g in groups]
+        if all(scales) or count >= len(cards):
+            break
+        count += 1
+    return [{"cards": g, "cols": contact_grid(g)[0], "scale": k or CONTACT_SCALES[-1], "rows": math.ceil(len(g) / contact_grid(g)[0])}
+            for g, k in zip(groups, scales)]
+
+
+def send_note(seq):
+    """The line under an outreach headline: who starts when, and what each person gets. A list of (text, bold) runs."""
+    runs, plan = [], seq["plan"]
+    def say(text, names=None, after="."):
+        runs.append((text, False))
+        if names:
+            runs.extend([(", ".join(names), True), (after + " ", False)])
+    if not plan and not seq["later"]:
+        say(f"For anyone in this persona. Message one person per team first. A second colleague waits 3 working days. {COLLEAGUE_RULE} ")
+    if plan and plan[0]["wait"]:
+        say("Nobody here goes first. ")
+    for wave in plan:
+        if not wave["wait"]:
+            say("Day 1, with the messages below: ", wave["names"])
+        elif wave.get("ask_only"):
+            say(f"{wave['wait']} working days after the first message to their team, with their own opener and the ask only: ", wave["names"])
+        else:
+            say(f"{wave['wait']} working days after a colleague in another sequence, with the messages below: ", wave["names"])
+    for rule in seq["later"]:
+        say(f"{rule['rule']}: ", rule["names"])
+    say("Day numbers count from the day you first message that person. Open with the person's own opener.")
+    return runs
 
 
 def voc_layout(voc):
@@ -578,10 +1048,12 @@ def scorecard(dossier, ev, caps, run_date):
             **inc, "n": n, "tool": tool, "basis_tag": basis if (tool["known"] or tool["candidate"]) else None,
             "grade": inc.get("evidence_grade") if (tool["known"] or tool["candidate"]) else None,
             "since_text": f"{SINCE_KIND.get(since.get('kind'), 'Since')} {since['date']}" if since.get("date") else "",
-            "last_seen_text": inc.get("last_seen") or (basis or {}).get("newest") or "",
+            # Only the row's own dates print. The newest date among its sources is not a sighting of the tool
+            "last_seen_text": str(inc.get("last_seen") or ""), "no_date": not since.get("date") and not inc.get("last_seen"),
             "has_marks": bool(inc.get("vs_sprinklr")), "marks": marks,
             "has_window": "decision_window" in inc, "window_known": known_window,
-            "window_text": f"{win.get('from')} to {win.get('to')}" if known_window and win.get("from") != win.get("to") else win.get("from") if known_window else "Unknown. Ask.",
+            "window_text": f"{win.get('from')} to {win.get('to')}" if known_window and win.get("from") != win.get("to") else win.get("from") if known_window
+            else "Unknown. Do not raise." if inc.get("say_rule") == "never_raise" else "Unknown. Ask.",
             "window_basis": WINDOW_BASIS.get(win.get("basis"), ""), "window_confidence": win.get("confidence", ""),
             # "In use" is a fact, so it prints only for a named tool with grade A or B. A weaker row says what was seen, and no more
             "window_note": "" if known_window or not since_year else (
@@ -669,6 +1141,8 @@ def scorecard(dossier, ev, caps, run_date):
         detail_pages = [{"cards": details, "cols": len(details)}] if details else []
     # every row's ask line, in scorecard order. They print on the discovery page, so no row's question is left out
     ask_rows = [r for r in rows if r.get("ask_line") and r.get("say_rule") != "never_raise"]
+    for r in ask_rows:
+        r["say_name"], r["ask_when"] = say_name(r), ask_condition(r)
     return {"rows": rows, "pages": pages, "timeline": timeline, "details": details, "detail_pages": detail_pages, "v2": v2, "ask_rows": ask_rows,
             "criteria": CRITERIA, "grades": GRADES, "verdicts": [VERDICT[k] for k in ("sprinklr_ahead", "level", "incumbent_ahead", "unknown")],
             "plays": [PLAY[k] for k in ("displace", "sit_beside", "nurture", "leave_alone")]}
@@ -922,10 +1396,16 @@ def path_height(p, scale=1.0):
 
     def box(rows, channel, tag):
         body = sum(wrap_lines(r, room, size) * line for r in rows) + 2 * (len(rows) - 1)
-        return 14 + max(17, wrap_lines([(channel, "b")], room - 23, 9.5) * 12.8) + 4 + body + (4 + line if tag else 0)
+        return 14 + max(17, wrap_lines([(channel, "b")], room - 23, 9.5) * 12.8) + 4 + body + (4 + line * tag if tag else 0)
+
+    def tag_lines(s):
+        """The tag and its evidence ids share one line when they fit. A long tag in a narrow box pushes the ids to a second line."""
+        tag = text_px(str(s.get("basis_label") or "").upper(), 9, True) * 1.12 + 13 if s.get("basis_label") else 0
+        refs = text_px(", ".join((s.get("evidence") or [])[:2]), 9) + 4 if s.get("evidence") else 0
+        return 2 if tag and refs and tag + refs > room else 1
     boxes = [box([[("Customer:", "b"), (s.get("what_customer_does"), "")]] + ([[("Brand asks:", "b"), (s["what_brand_asks"], "")]] if s.get("what_brand_asks") else []),
-                 s["channel"], True) for s in p["steps"]]
-    boxes.append(box([p.get("leaves_public_view_at") or "Not recorded."], "Public view ends", False) + 2)
+                 s["channel"], tag_lines(s)) for s in p["steps"]]
+    boxes.append(box([p.get("leaves_public_view_at") or "Not recorded."], "Public view ends", 0) + 2)
     grid = sum(max(row) for row in chunks(boxes, cols)) + 6 * (math.ceil(len(boxes) / cols) - 1)
     side = 12.8 + 3 + wrap_lines([(p.get("scenario"), "b")], 178, 12.5) * 15.7 + 4 + 12.8
     return max(grid, side) + 20
@@ -1047,7 +1527,8 @@ def build_context(dossier, theme):
     if stray:
         centres.append({"centre": "Other", "what_they_own": "", "our_angle": "", "people": stray})
 
-    # ---- outreach: one person per team first. A colleague in the same team waits 3 working days, and gets a reworded message
+    # ---- outreach: one person per team first. A colleague in the same team waits 3 working days. In the same sequence
+    # they get their own opener and the ask only. In another sequence they get that sequence's messages.
     # The plan is made once, for every sequence together. Page 2, the outreach pages and the kit all read this one plan.
     plans, first_names, send_place = send_plans(dossier["outreach"]["sequences"], contacts)
     sequences = [{**seq, "plan": plan["waves"], "later": plan["later"]} for seq, plan in zip(dossier["outreach"]["sequences"], plans)]
@@ -1055,12 +1536,26 @@ def build_context(dossier, theme):
     first_messages = len(first_names) if send_place else len({c["centre"] for c in contacts if c["priority"] == 1})
     # The kit lists an opener for everyone who gets a message: every priority-1 contact, and anyone else a sequence names.
     opener_rows = [{**c, "when": send_when(send_place.get(c["name"]))} for c in contacts if c["priority"] == 1 or c["name"] in send_place]
-    # Each outreach page lists who gets the sequence, with their own opener, when the messages leave room for it.
+    # Each sequence lists who gets it, when, and their own opener: under the messages, or on a continuation page. Never dropped.
+    # The body is written for the first people of a sequence. A colleague who waits gets their own opener and the ask only.
     by_name = {c["name"]: c for c in opener_rows}
+    # Where a sequence starts on LinkedIn, the table prints how long each person's opener plus the Day 1 note is.
+    note_chars = {(n["persona"], n["name"]): n for n in gates.linkedin_first_notes(dossier)}
     for seq in sequences:
         people = [by_name[n] for n in dict.fromkeys(seq.get("for_contacts") or []) if n in by_name]
         people.sort(key=lambda c: (send_place[c["name"]][0] != "wave", send_place[c["name"]][1]))
-        seq["people"] = people if people and sequence_height(seq["steps"]) + opener_table_height(people) <= OUTREACH_ROOM else []
+        waits = {n for wave in seq["plan"] if wave.get("ask_only") for n in wave["names"]}
+        seq["people"] = [{**c, "gets": "Their opener and the ask only" if c["name"] in waits else "These messages",
+                          "note_chars": (note_chars.get((seq["persona"], c["name"])) or {}).get("chars"),
+                          "note_day": (note_chars.get((seq["persona"], c["name"])) or {}).get("day")} for c in people]
+        seq["note"] = send_note(seq)
+        seq["pages"] = sequence_pages_for(seq["steps"], seq["people"], seq["note"])
+    # Every contact card says when that person gets a first message, and carries the warning the buying-centres page defines.
+    for c in contacts:
+        place = send_place.get(c["name"])
+        c["when"] = send_when(place) if send_place and c["priority"] == 1 else ""
+        c["day_one"] = bool(place) and place == ("wave", 0)
+        c["verify"] = verify_tag(c)
 
     # ---- second wave: four people or fewer sit under the buying centres when both fit. Otherwise they keep pages of their own.
     later = [c for c in contacts if c["priority"] > 1]
@@ -1073,9 +1568,11 @@ def build_context(dossier, theme):
                                                 "caps": [caps[c]["name"] for c in b["capability_ids"] if c in caps]} for b in bps]})
     all_bps = [b for st in stages for b in st["break_points"]]
     stage_name = {st["n"]: st["name"] for st in stages}
+    stage_verdict = {st["n"]: st.get("verdict") for st in stages}
 
     gaps = sorted(dossier["gap_map"], key=lambda g: g["priority"])
-    for g in gaps:
+    for no, g in enumerate(gaps, 1):
+        g["no"] = no  # the number in the # column of the Entry points page. Every other page says "gap <no>"
         g["channel"] = chan_name(g["channel_id"])
         g["stage_name"] = stage_name.get(g.get("stage"), "")
         g["caps"] = [caps[c]["name"] for c in g["capability_ids"] if c in caps]
@@ -1095,33 +1592,105 @@ def build_context(dossier, theme):
         obs_by_stage.setdefault(o["stage"], []).append(o)
 
     cov = coverage(dossier)
-    # ---- contact cards: six to a page, or three taller ones when any card on the page is long
-    def contact_height(c):
-        h = 8 + 36 + (12 if len(f"{c.get('title', '')} · {c.get('location') or ''}") > 62 else 0) + 27
-        h += sum(lines(x, 66) * 13.4 for x in (c.get("care_about") or [])[:3]) + lines("HOOK  " + str(c.get("hook") or ""), 66) * 13.4
-        h += 28 + lines(c.get("opener"), 54) * 15.2
-        h += lines(f"Best channel: {c.get('best_channel') or ''} · Avoid: " + " ".join(c.get("avoid") or []), 70) * 12.8 + 30
-        return h
-    first_wave, contact_pages = [c for c in contacts if c["priority"] == 1], []
-    while first_wave:
-        take = 6 if all(contact_height(c) <= 266 for c in first_wave[:6]) else 3  # each of the two rows is 273px high
-        contact_pages.append({"cards": first_wave[:take], "rows": 2 if take == 6 else 1})
-        first_wave = first_wave[take:]
+    # ---- contact cards
+    # Day 1 people first, then those who wait, in the order they are messaged. So the first cards are the first messages.
+    def send_order(c):
+        place = send_place.get(c["name"])
+        return (0, place[1]) if place and place[0] == "wave" else (1, 0)
+    contact_pages = contact_pages_for(sorted((c for c in contacts if c["priority"] == 1), key=send_order))
 
-    # ---- why-now page: when either column is too tall, dates, priorities and hard stops move to a second page
+    # ---- board agenda map
+    board = None
+    if "board_agenda" in dossier:
+        used_in = {}
+        for ep in dossier["entry_points"]:
+            if ep.get("board_row"):
+                used_in.setdefault(ep["board_row"], []).append(f"way in {ep.get('rank', '')}".strip())
+        for g in gaps:
+            if g.get("board_row"):
+                used_in.setdefault(g["board_row"], []).append(f"gap {g['no']}")
+        for t in dossier["why_now"]:
+            if t.get("board_row"):
+                used_in.setdefault(t["board_row"], []).append(f"trigger {t.get('date', '')}".strip())
+        gap_no = {str(g.get("gap", "")).strip().lower(): g["no"] for g in gaps}
+        rows = []
+        for n, b in enumerate(dossier.get("board_agenda") or [], 1):
+            use = b.get("sdr_use", "know_only")
+            how = weakest_how(b.get("evidence"), ev)  # the weakest check among the records the row cites
+            downgraded = use == "say" and (b.get("read") not in ("page", "uploaded") or how in ("summary", "not_checked"))
+            if downgraded:
+                use = "ask"  # a link we only saw in a summary is asked about, never stated
+            seen_in, loose = [], []
+            for x in b.get("linked") or []:
+                if x in chan:
+                    seen_in.append(chan[x]["name"])
+                elif str(x).strip().lower() in gap_no:
+                    seen_in.append(f"gap {gap_no[str(x).strip().lower()]}")
+                else:
+                    loose.append(str(x))
+            seen_in += [u for u in used_in.get(n, []) if u not in seen_in]
+            row = {**b, "n": n, "use": use, "use_label": SDR_USE.get(use, (use, ""))[0], "downgraded": downgraded,
+                   "strength": LINK_STRENGTH.get(b.get("link_strength"), ("unknown", "Not rated")),
+                   "seen_in": seen_in, "linked_text": loose,
+                   "know": [str(x).strip() for x in (b.get("know_only") or []) if str(x).strip()][:2],  # background lines, never raised
+                   "read_label": HOW_PLAIN.get(how) or READ.get(b.get("read"), ""),
+                   "why_ask": "No validator checked the source, so ask." if how == "not_checked" else "We read a summary only, so ask."}
+            metric = b.get("board_metric") or {}
+            note = (f"Was “say”. {row['why_ask']}" if downgraded else f"Source: {row['read_label']}." if row["read_label"] else "")
+            note += (" " + ", ".join((b.get("evidence") or [])[:3]) + (" +1" if len(b.get("evidence") or []) > 3 else "")) if b.get("evidence") else ""
+            # each cell wrapped word by word in its column: 176, 175, 282, 88, 129, 193 and 104 px wide, less 8px of padding
+            row["height"] = 14 + max(
+                wrap_lines([(b.get("board_problem"), "b")], 168, 10.8) * 15.2,
+                (wrap_lines(metric.get("name"), 167, 9.5) * 13.3 + wrap_lines([(metric.get("value"), "b")], 167, 13) * 15.6
+                 + wrap_lines(metric.get("period"), 167, 9.5) * 13.3) if metric else 0,
+                wrap_lines(b.get("service_link"), 274, 10.8) * 15.2
+                + (wrap_lines([("Seen in:", "b"), (" · ".join(seen_in), "")], 274, 9.5) * 13.3 + 3 if seen_in else 0)
+                + (wrap_lines([("We saw:", "b"), (" ".join(loose), "")], 274, 9.5) * 13.3 if loose else 0)
+                + sum(wrap_lines([("Know only:", "b"), (x, "")], 274, 9.5) * 13.3 for x in row["know"]),
+                wrap_lines(b.get("sprinklr_angle"), 185, 10.8) * 15.2, wrap_lines(b.get("owner"), 121, 10.8) * 15.2,
+                19.3 + 3 + wrap_lines(note, 96, 9.5) * 13.3)
+            rows.append(row)
+        prios = dossier["snapshot"]["strategic_priorities"]
+        prio_room = (1176 - 10 * (len(prios) - 1)) / max(len(prios), 1) - 22
+        prio_height = 28 + 18 + max([wrap_lines([(p_.get("priority"), "b")], prio_room, 10.5) * 13.2 + 3 + wrap_lines(p_.get("so_what"), prio_room, 9.5) * 13.3
+                                     for p_ in prios] + [0])
+        # Rows per page by estimated height: all on one page when they fit. If not, the first page takes the extra row
+        # (five rows split 3 + 2) and the priorities strip goes under the rows of the last page.
+        tail = prio_height + 10 if prios else 0
+        split = paginate_tail(rows, lambda r: r["height"], BOARD_ROOM, tail)
+        # When the rows miss one page by less than the strip's own padding, the strip prints tight: a label, not a heading, and thin cards.
+        tight = bool(prios) and len(split) > 1 and len(paginate_tail(rows, lambda r: r["height"], BOARD_ROOM, tail - 24)) == 1
+        if tight:
+            split = paginate_tail(rows, lambda r: r["height"], BOARD_ROOM, tail - 24)
+        pages = [{"rows": pg, "priorities": False, "tight": tight} for pg in split] or [{"rows": [], "priorities": False, "tight": False}]
+        if prios:
+            pages[-1]["priorities"] = True
+        board = {"rows": rows, "pages": pages, "by_n": {r["n"]: r for r in rows}, "uses": [SDR_USE[k] for k in ("say", "ask", "know_only")]}
+
+    # ---- why-now page: one page when both columns fit. If not, page one is filled first and the rest goes to a second page
     upcoming = dossier.get("upcoming_dates") or []
-    prios_here = [] if "board_agenda" in dossier else dossier["snapshot"]["strategic_priorities"]
-    left = 46 + sum(max(lines(t.get("what"), 37), lines(t.get("so_what"), 43), lines(t.get("type"), 15) + (0.85 if t.get("board_row") else 0)) * 14.8 + 13
-                    for t in dossier["why_now"])
-    if upcoming:
-        left += 56 + sum(max(lines(u.get("event"), 56), lines(u.get("use"), 58)) * 14.8 + 9 for u in upcoming)
-    if prios_here:
-        per_row = min(len(prios_here), 3)
-        left += 34 + sum(max(lines(p_.get("priority"), 40 * 3 / per_row) * 13.6 + lines(p_.get("so_what"), 46 * 3 / per_row) * 12.4 for p_ in row) + 27
-                         for row in chunks(prios_here, per_row))
-    right = 26 + sum(11 + lines(l.get("reason"), 48) * 12.4 + 9 for l in dossier["icp"]["scorecard"])
-    right += 36 + sum(lines(f"{h.get('stop')}. {h.get('note')}", 62) * 13.2 + 2 for h in dossier["icp"]["hard_stops"])
-    why_split = left > 572 or right > 572  # 580px is the real room
+    all_prios = dossier["snapshot"]["strategic_priorities"]
+    hard_stops = hard_stop_rows(dossier["icp"]["hard_stops"])
+    stop_count = hard_stop_count(hard_stops)
+
+    def why_with(prios):
+        return why_now_plan(dossier["why_now"], upcoming, prios, dossier["icp"]["scorecard"], hard_stops, stop_count,
+                            set(board["by_n"]) if board else ())
+    prios_here = [] if board else all_prios
+    why = why_with(prios_here)
+    # The priorities strip sits under the board rows. When only the strip pushes the board on to one more page, it moves
+    # here instead, if it costs this page nothing: under the triggers, or on the second page that this page already needs.
+    if board and all_prios and len(board["pages"]) > 1:
+        rows_only = paginate_tail(board["rows"], lambda r: r["height"], BOARD_ROOM, 0)
+        moved = why_with(all_prios)
+        if len(rows_only) < len(board["pages"]) and bool(moved["second"]) == bool(why["second"]):
+            board["pages"] = [{"rows": pg, "priorities": False, "tight": False} for pg in rows_only]
+            prios_here, why = all_prios, moved
+    why_split = bool(why["second"])
+    names = [{"dates": "dates", "prios": "priorities", "stops": "hard stops"}[b] for b in why["second"]]
+    # the headline of the second page, from what it holds: "Dates, priorities" + "and hard stops", or "Hard stops" alone
+    why_lead = ", ".join(names[:-1]).capitalize()
+    why.update(last=names[-1] if names else "", moved=" and ".join(n for n in names if n != "hard stops").capitalize())
 
     # everything the channel cards mark "not known", in one list for the open-questions page
     card_pages = channel_cards(channels, ev)
@@ -1146,92 +1715,60 @@ def build_context(dossier, theme):
             mime = "image/svg+xml" if p.suffix == ".svg" else f"image/{p.suffix.lstrip('.')}"
             logo = f"data:{mime};base64,{base64.b64encode(p.read_bytes()).decode()}"
 
-    # ---- board agenda map
-    board = None
-    if "board_agenda" in dossier:
-        used_in = {}
-        for ep in dossier["entry_points"]:
-            if ep.get("board_row"):
-                used_in.setdefault(ep["board_row"], []).append(f"way in {ep.get('rank', '')}".strip())
-        for n, g in enumerate(gaps, 1):
-            if g.get("board_row"):
-                used_in.setdefault(g["board_row"], []).append(f"gap {n}")
-        for t in dossier["why_now"]:
-            if t.get("board_row"):
-                used_in.setdefault(t["board_row"], []).append(f"trigger {t.get('date', '')}".strip())
-        gap_no = {str(g.get("gap", "")).strip().lower(): n for n, g in enumerate(gaps, 1)}
-        rows = []
-        for n, b in enumerate(dossier.get("board_agenda") or [], 1):
-            use = b.get("sdr_use", "know_only")
-            downgraded = use == "say" and b.get("read") not in ("page", "uploaded")
-            if downgraded:
-                use = "ask"  # a link we only saw in a summary is asked about, never stated
-            seen_in, loose = [], []
-            for x in b.get("linked") or []:
-                if x in chan:
-                    seen_in.append(chan[x]["name"])
-                elif str(x).strip().lower() in gap_no:
-                    seen_in.append(f"gap {gap_no[str(x).strip().lower()]}")
-                else:
-                    loose.append(str(x))
-            seen_in += [u for u in used_in.get(n, []) if u not in seen_in]
-            row = {**b, "n": n, "use": use, "use_label": SDR_USE.get(use, (use, ""))[0], "downgraded": downgraded,
-                   "strength": LINK_STRENGTH.get(b.get("link_strength"), ("unknown", "Not rated")),
-                   "seen_in": seen_in, "linked_text": loose, "read_label": READ.get(b.get("read"), "")}
-            metric = b.get("board_metric") or {}
-            note = ("Was “say”. We read a summary only, so ask." if downgraded else f"Source: {row['read_label']}." if row["read_label"] else "")
-            note += (" " + ", ".join((b.get("evidence") or [])[:3]) + (" +1" if len(b.get("evidence") or []) > 3 else "")) if b.get("evidence") else ""
-            # each cell wrapped word by word in its column: 176, 175, 282, 88, 129, 193 and 104 px wide, less 8px of padding
-            row["height"] = 14 + max(
-                wrap_lines([(b.get("board_problem"), "b")], 168, 10.8) * 15.2,
-                (wrap_lines(metric.get("name"), 167, 9.5) * 13.3 + wrap_lines([(metric.get("value"), "b")], 167, 13) * 15.6
-                 + wrap_lines(metric.get("period"), 167, 9.5) * 13.3) if metric else 0,
-                wrap_lines(b.get("service_link"), 274, 10.8) * 15.2
-                + (wrap_lines([("Seen in:", "b"), (" · ".join(seen_in), "")], 274, 9.5) * 13.3 + 3 if seen_in else 0)
-                + (wrap_lines([("We saw:", "b"), (" ".join(loose), "")], 274, 9.5) * 13.3 if loose else 0),
-                wrap_lines(b.get("sprinklr_angle"), 185, 10.8) * 15.2, wrap_lines(b.get("owner"), 121, 10.8) * 15.2,
-                19.3 + 3 + wrap_lines(note, 96, 9.5) * 13.3)
-            rows.append(row)
-        prios = dossier["snapshot"]["strategic_priorities"]
-        prio_room = (1176 - 10 * (len(prios) - 1)) / max(len(prios), 1) - 22
-        prio_height = 28 + 18 + max([wrap_lines([(p_.get("priority"), "b")], prio_room, 10.5) * 13.2 + 3 + wrap_lines(p_.get("so_what"), prio_room, 9.5) * 13.3
-                                     for p_ in prios] + [0])
-        # Rows per page by estimated height: all on one page when they fit. If not, the first page takes the extra row
-        # (five rows split 3 + 2) and the priorities strip goes under the rows of the last page.
-        tail = prio_height + 10 if prios else 0
-        split = paginate_tail(rows, lambda r: r["height"], BOARD_ROOM, tail)
-        # When the rows miss one page by less than the strip's own padding, the strip prints tight: a label, not a heading, and thin cards.
-        tight = bool(prios) and len(split) > 1 and len(paginate_tail(rows, lambda r: r["height"], BOARD_ROOM, tail - 24)) == 1
-        if tight:
-            split = paginate_tail(rows, lambda r: r["height"], BOARD_ROOM, tail - 24)
-        pages = [{"rows": pg, "priorities": False, "tight": tight} for pg in split] or [{"rows": [], "priorities": False, "tight": False}]
-        if prios:
-            pages[-1]["priorities"] = True
-        board = {"rows": rows, "pages": pages, "by_n": {r["n"]: r for r in rows}, "uses": [SDR_USE[k] for k in ("say", "ask", "know_only")]}
-
     # ---- what customers say
     voc = None
     if dossier.get("voice_of_customer") is not None:
         raw = dossier["voice_of_customer"]
         themes = sorted(raw.get("themes") or [], key=lambda t: (-(t.get("severity") or 0), {"common": 0, "recurring": 1, "occasional": 2}.get(t.get("frequency"), 3)))
         voc = {**raw,
-               "themes": [{**t, "channel": chan_name(t.get("channel_id")), "stage_name": stage_name.get(t.get("stage"), "")} for t in themes],
+               # A stage the journey page shows as "Not visible" is not printed beside a theme: the two pages would disagree
+               "themes": [{**t, "channel": chan_name(t.get("channel_id")), "stage_name": stage_name.get(t.get("stage"), ""),
+                           "stage": t.get("stage") if stage_verdict.get(t.get("stage"), "known") != "unknown" else None,
+                           "sources_label": "" if not isinstance(t.get("source_count"), (int, float)) or isinstance(t.get("source_count"), bool)
+                           else f"{t['source_count']:g} source{'' if t['source_count'] == 1 else 's'}"} for t in themes],
                "ratings": [{**r, "count_fmt": f"{r['review_count']:,}" if isinstance(r.get("review_count"), (int, float)) else ""} for r in raw.get("ratings") or []],
                "signals": [{**s, "kind": SIGNAL_KIND.get(s.get("source_kind"), "")} for s in sorted(raw.get("signals") or [], key=lambda s: str(s.get("date")), reverse=True)],
                "strengths": raw.get("strengths") or [], "not_searched": raw.get("not_searched") or []}
         voc["theme_pages"], voc["n_signals"], voc["n_strengths"] = voc_layout(voc)
 
+    # ---- journey: the sub-heading says how the journey evidence was read. "Walked" only when a person ran a live test
+    journey_hows = [str(ev[r].get("how_checked") or "not_checked") for st in (dossier.get("journey") or {}).get("stages") or []
+                    for row in (st.get("break_points") or []) + (st.get("bright_spots") or []) for r in row.get("evidence") or [] if r in ev]
+    opened = [h for h in journey_hows if h in ("page", "live_test")]
+    if journey_hows and len(opened) == len(journey_hows):
+        journey_basis = "Walked as a customer and read on public pages" if "live_test" in opened else "Read on public pages"
+    elif opened:
+        journey_basis = "Read from public pages and search summaries"
+    elif journey_hows:
+        journey_basis = "Read from search summaries"
+    else:
+        journey_basis = "Read from public sources"
+
     # ---- paper paths
     paths = []
     for p in (dossier.get("journey") or {}).get("paths") or []:
-        steps = [{**s, "channel": chan_name(s.get("channel_id")),
-                  "basis_label": {"help_page": "Help page", "customer_reported": "Customers say", "live_test": "Live test"}.get(s.get("basis"), "")}
-                 for s in sorted(p.get("steps") or [], key=lambda s: s.get("n") or 0)]
+        steps = []
+        for s in sorted(p.get("steps") or [], key=lambda s: s.get("n") or 0):
+            how = weakest_how(s.get("evidence"), ev)
+            # "Help page" means someone opened it. A step read from a search summary, or never checked, says so instead
+            label = PATH_HOW.get(how) or PATH_BASIS.get(s.get("basis"), "")
+            steps.append({**s, "channel": chan_name(s.get("channel_id")), "how": how, "basis_label": label, "opened": how not in PATH_HOW})
         paths.append({**p, "steps": steps})
+    path_steps = [s for p in paths for s in p["steps"]]
+    unopened = [s for s in path_steps if not s["opened"]]
+    if path_steps and len(unopened) == len(path_steps):
+        path_note = "Read from search summaries. Not opened. No step is invented. Each path stops where public view ends."
+    elif unopened:
+        path_note = "Steps tagged Summary or Not checked were not opened. No step is invented. Each path stops where public view ends."
+    else:
+        path_note = "Read from help pages, customer reports and live tests. No step is invented. Each path stops where public view ends."
+    path_legend = [(label, PATH_GLOSS[label]) for label in PATH_GLOSS if any(s["basis_label"] == label for s in path_steps)]
 
     # a scenario with no path is named under the paths, so the reader knows it was not traced
     paths_missing = [x for x in dossier["journey"].get("scenarios") or [] if x not in {p.get("scenario") for p in paths}] if paths else []
     path_room = PATH_ROOM - (16 * math.ceil(len(paths_missing) / 2) + 6 if paths_missing else 0)
+    if sum(len(label) + len(gloss) + 4 for label, gloss in path_legend) > 120:
+        path_room -= 17  # a long key under the paths takes a second line
     path_pages = []
     for pg in paginate(paths, path_height, path_room):
         scale = next((k for k in PATH_SCALES if sum(path_height(p, k) for p in pg) <= path_room), 1.0)
@@ -1259,7 +1796,7 @@ def build_context(dossier, theme):
                        for m in re.findall(r"\b([A-Z][A-Za-z]+) (?:Wave|Magic Quadrant|MarketScape|Research)\b", str(a.get("what") or ""))})
     dns = do_not_say_boxes(dossier.get("do_not_say"), theme.get("brand_name"), analysts)
     dns_side = sum(50 + sum(lines(x, 64) * 14.8 + 3 for x in b["rows"]) + (14 if b["more"] else 0) for b in dns) + 10 * max(len(dns) - 1, 0)
-    analyst_safe = [a for a in facts.get("analyst_recognition", []) if "NOT" not in a["what"] and "not included" not in a["what"]][:3]
+    analyst_safe = citable_analyst_facts(facts)[:3]
     obj_left = 26 + 20 + sum(max(lines(f"“{o.get('objection')}”", 38), lines(o.get("response"), 78)) * 15.2 + 13 for o in dossier["objections"])
     obj_left += 10 + 50 + sum(lines(f"{a['what']} ({a.get('source_date')})", 122) * 13.3 + 3 for a in analyst_safe)  # printed in full
     dns_beside = dns_side <= SIDE_ROOM and obj_left <= SIDE_ROOM
@@ -1281,7 +1818,11 @@ def build_context(dossier, theme):
         "currency_note": val.get("currency_note", ""), "unit_scale": unit_scale,
         "loaded_cost": f"US${val['loaded_cost_per_agent_usd']:,.0f}",
         "contacts": contacts, "p1": [c for c in contacts if c["priority"] == 1], "centres": centres,
-        "contact_pages": contact_pages, "why_split": why_split, "prios_here": prios_here,
+        "contact_pages": contact_pages, "why_split": why_split, "prios_here": prios_here, "why_lead": why_lead, "why": why,
+        "hard_stops": hard_stops, "hard_stop_count": hard_stop_count(hard_stops), "play": play_steps(dossier),
+        "strengths": strength_rows(dossier, ev), "path_note": path_note, "path_legend": path_legend, "journey_basis": journey_basis,
+        "gap_scale": next((k for k in ENTRY_SCALES if gap_table_height(gaps, set(board["by_n"]) if board else (), k) <= ENTRY_ROOM), 1.0),
+        "verify_title": any(c.get("title_conflict") for c in contacts),
         "stages": stages, "stage_name": stage_name, "all_bps": all_bps, "gaps": gaps,
         "sequence_pages": sequences, "first_messages": first_messages, "first_names": first_names, "opener_rows": opener_rows,
         "later_here": later_here, "later_pages": [] if later_here else [pg for pg in chunks(later, 8) if pg],
@@ -1301,6 +1842,7 @@ def build_context(dossier, theme):
         "channel_phrase": channel_phrase(dossier["channels"]),
         "channel_table_pages": paginate(channels, channel_row_height, CHANNEL_TABLE_ROOM) or [[]],
         "score_shown": prospect["exp"]["show"] or prospect["ai"]["show"],
+        "obs_scale": obs_scale(obs_by_stage, prospect["exp"]["show"] or prospect["ai"]["show"]),
         "framing": framing_text(pv.get("framing"), prospect["exp"]["show"] or prospect["ai"]["show"]),
     }
 
@@ -1331,28 +1873,43 @@ def font_faces(theme):
 
 def outreach_md(ctx):
     d = ctx["d"]
+    where = ctx.get("where") or {}
+    # The kit is often read alone. It names every stop the brief holds before a send, with the page.
+    first = "Do the five pre-send checks on page 2 of the brief first."
+    if where.get("open"):
+        first += f" Then close every box on {where['open']} that touches your message."
+    if where.get("dns"):
+        first += f" Read 'Do not say' on {where['dns']}."
     out = [f"# Outreach kit — {d['meta']['account']}", "",
-           f"_Built {d['meta']['run_date']} by Account Radar. Internal. Do the five pre-send checks first._", "",
+           f"_Built {d['meta']['run_date']} by Account Radar. Internal. {first}_", "",
            f"**Positioning:** {d['outreach']['positioning']}", "", "## First lines by contact", "",
            "| Contact | Role | When | Hook | Opener |", "|---|---|---|---|---|"]
     for c in ctx["opener_rows"]:
         out.append(f"| {c['name']}, {c['title']} | {c['deal_role']} | {c['when']} | {c['hook']} | {c['opener']} |")
     out += ["", "## Before you send", "",
             "- Message one person per team first.",
-            "- Message the next person 3 working days later, with the second paragraph reworded.",
+            f"- A second colleague in the same team waits 3 working days. {COLLEAGUE_RULE}",
+            "- Day numbers in a sequence count from the day you first message that person.",
             "- Never the same message to several colleagues on one day.",
             "- Priority 2: only after a first reply, or in week two. Priority 3: do not contact cold.",
-            "- No value number in any message. Only the infographic may carry the range."]
+            "- No value number in any message. " + ("Only the infographic carries the low-to-base range."
+                                                   if ctx["pv"].get("show_value_band") else "The infographic shows no value number for this account.")]
     for seq in ctx["sequence_pages"]:
         out += ["", f"## Sequence — {seq['persona']}", "", f"For: {', '.join(seq['for_contacts']) or 'this persona'}", ""]
         if seq["plan"] and seq["plan"][0]["wait"]:
             out.append("- Message first: nobody from this sequence. A colleague in the same team goes first, in another sequence")
         for wave in seq["plan"]:
-            when = "Message first" if not wave["wait"] else f"{wave['wait']} working days later, second paragraph reworded"
+            when = ("Message first" if not wave["wait"]
+                    else f"{wave['wait']} working days after the first message to their team, their own opener and the ask only" if wave.get("ask_only")
+                    else f"{wave['wait']} working days after a colleague in another sequence, with these messages")
             out.append(f"- {when}: {', '.join(wave['names'])}")
         for rule in seq["later"]:
             out.append(f"- {rule['rule']}: {', '.join(rule['names'])}")
-        out += [""] if seq["plan"] or seq["later"] else []
+        counted = [c for c in seq["people"] if c.get("note_chars")]
+        if counted:
+            out.append(f"- Opener + Day {counted[0]['note_day']} note, in characters: " + ", ".join(f"{c['name']} {c['note_chars']}" for c in counted)
+                       + f". LinkedIn allows {gates.NOTE_MAX}, and {gates.NOTE_FREE} on a free account")
+        out += [""] if seq["plan"] or seq["later"] or counted else []
         for st in seq["steps"]:
             out.append(f"### Day {st['day']} · {st['channel'].title().replace('Linkedin', 'LinkedIn')}" + (f" · Subject: {st['subject']}" if st.get("subject") else ""))
             out += ["", "```", st["body"], "```", ""]
@@ -1459,7 +2016,7 @@ def main():
         write_report()
         print("Build refused: the dossier must be one JSON object. Old outputs were deleted. Nothing was built.")
         sys.exit(1)
-    errors, warnings, stats = gates.validate(dossier)
+    errors, warnings, stats = gates.validate(dossier, path.parent)
     report = {"dossier": str(path), "passed": not errors, "errors": errors, "warnings": warnings, "stats": stats}
     (path.parent / "validation_report.json").write_text(json.dumps(report, indent=1))
     build_report["validation_passed"] = not errors
@@ -1483,6 +2040,10 @@ def main():
     ctx["warn_rows"], ctx["warn_more"], ctx["models_note"] = validation_fit(ctx, report, warnings)
     ctx["css"] = env.get_template("base.css").render(theme=theme, font_faces=font_faces(theme))
 
+    # The brief is rendered twice. The first pass shows which page each marked block lands on. The second prints those
+    # numbers on page 2. The numbers add words to page 2 only, so no block moves to another page between the passes.
+    ctx["where"] = {}
+    ctx["where"] = page_refs(env.get_template("brief.html.j2").render(**ctx))
     built = []
     for tpl, name in (("brief.html.j2", "sdr-brief"), ("infographic.html.j2", "prospect-infographic")):
         html = env.get_template(tpl).render(**ctx)

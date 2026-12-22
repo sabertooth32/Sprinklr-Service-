@@ -257,28 +257,33 @@
   "hard_stops": [
    {
     "stop": "Fewer than 100 service agents",
+    "status": "clear",
     "triggered": false,
     "note": "More than 1,000 service colleagues disclosed."
    },
    {
     "stop": "Pure B2B, low contact volume",
+    "status": "clear",
     "triggered": false,
     "note": "Retail bank with millions of contacts."
    },
    {
     "stop": "Signed a full-suite competitor in the last 12 months, no visible gaps",
+    "status": "clear",
     "triggered": false,
     "note": "No such signing found. Gaps are visible."
    },
    {
     "stop": "Sanctions, legal or reputational block",
+    "status": "clear",
     "triggered": false,
     "note": "None found."
    },
    {
     "stop": "Open Sprinklr Service opportunity already owned by an AE",
+    "status": "not_checked",
     "triggered": false,
-    "note": "Fictional account. The SDR checks CRM before sending."
+    "note": "Not checked. No agent can see the CRM. The SDR checks it before any outreach."
    }
   ]
  },
@@ -421,6 +426,9 @@
    "sdr_use": "ask",
    "owner": "Chief Customer Officer",
    "sprinklr_angle": "One record per complaint across channels. Progress updates the customer does not have to chase.",
+   "know_only": [
+    "The complaints rule comes from the regulator. Never use it to sell. Let them raise it."
+   ],
    "read": "summary",
    "evidence": [
     "R8-03",
@@ -2995,6 +3003,7 @@
    ],
    "say_rule": "ask_only",
    "ask_line": "How do you plan staffing across calls and chats today?",
+   "ask_when": "Only if they raise staffing at peak times.",
    "so_what": "One old database entry, not checked. Treat as unknown. Ask.",
    "evidence": [
     "R3a-03"
@@ -3693,9 +3702,26 @@
   "experience_headline": "Connected: strong inside each channel, weaker when customers move between them.",
   "ai_headline": "Assisted: a capable web assistant and live pilots, while menus still run phone and WhatsApp.",
   "strengths": [
-   "In-app chat replies in under two minutes and completes card tasks.",
-   "Navi is always on and handled 58% of web chats without a human.",
-   "A published Responsible AI statement, with human review before release.",
+   {
+    "text": "In-app chat replies in under two minutes and completes card tasks.",
+    "evidence": [
+     "R4-03",
+     "R4-07"
+    ]
+   },
+   {
+    "text": "Navi is always on and handled 58% of web chats without a human.",
+    "evidence": [
+     "R6-01",
+     "R7-02"
+    ]
+   },
+   {
+    "text": "A published Responsible AI statement, with human review before release.",
+    "evidence": [
+     "R7-05"
+    ]
+   },
    "Service standards are published every quarter."
   ],
   "confidence_note": "Outside-in view from public sources. Agent assist, routing and quality tools are mostly not visible. Confirm in discovery."
@@ -3867,6 +3893,7 @@
     "lever": "Voice to messaging shift"
    }
   ],
+  "kpis_caption": "Targets are directions to test with your own numbers.",
   "assumptions": [
    "Volumes are estimates built from disclosed figures. Each channel shows its method.",
    "Cost per contact is a US benchmark, scaled down by local agent cost.",

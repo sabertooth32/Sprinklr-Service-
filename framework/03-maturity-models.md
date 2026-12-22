@@ -147,7 +147,7 @@ How the indexes are built:
 | A channel index needs 3 of 5 dimensions scored | With fewer, the channel shows "partial" and no index |
 | Only sized channels count | A channel with no volume, or with `exclude_from_index: true`, stays out of the overall index |
 | The page says what the number covers | The overall index lists the channels behind it |
-| The prospect sees a number only when it is earned | The score switch is on, coverage is at least 60%, and every scored cell rests on prospect-safe evidence. Otherwise the page shows the scale with no number |
+| The prospect sees a number only when it is earned | The score switch is on, coverage is at least 60%, and every scored cell rests on prospect-safe evidence. Otherwise the page prints no scale and no number for that index |
 
 ## F. Journey stages (for the break-point map and the paper paths)
 

@@ -142,6 +142,9 @@ Never edit templates to make one account fit. Shorten the dossier text.
 
 1. Run `SHOTS=1 python3 engine/build.py accounts/<slug>/dossier.json` and view a few page images in `out/shots/`.
 2. Read the prospect infographic once as the prospect. If any line would embarrass Sprinklr, fix it and rebuild.
+3. Fix the sentence, never the evidence. Records are frozen after the fact-check: code fails a dossier whose record differs from the digest. Rules: `framework/02-evidence-standard.md`.
+4. Read the hard stops. A stop marked "not checked" is not clear. Tell the SDR which ones they must check, the CRM first.
+5. Never write "as a customer sees it" or "what we saw" before the SDR's own live test covers that point. Write "built from public sources".
 
 ## 5. Contact details (only if the SDR asks)
 
@@ -153,7 +156,7 @@ Emails and phones are never revealed by the swarm. If the SDR wants them:
 ## 5b. When the SDR brings back live-test notes
 
 The SDR's own tests are the only evidence a person saw first-hand. When they share notes ("here is what I saw"):
-1. Add one evidence record per test to `dossier.json`: id `LT-n`, `evidence_type: first_hand`, `via: sdr_live_test`, `how_checked: live_test`, the channel's public URL as `source_url`, today's date as `source_date` and `retrieved_on`, `verdict: confirmed`, `confidence: medium`, `category: channel`. Record what happened, never a staff name.
+1. Add one evidence record per test to `dossier.json`. Add records only. Never edit a record that came from the digest. Each new record has id `LT-n`, `evidence_type: first_hand`, `via: sdr_live_test`, `how_checked: live_test`, the channel's public URL as `source_url`, today's date as `source_date` and `retrieved_on`, `verdict: confirmed`, `confidence: medium`, `category: channel`. Record what happened, never a staff name.
    - Add `prospect_safe: true` only when the SDR saw it themselves, on a public channel, as the rules in `framework/08-live-test-rules.md` allow. Without it, no prospect observation may cite the record.
    - Only an `LT-n` record may say `live_test` or `sdr_live_test`. Code fails any other id.
 2. Update what the test feeds. Use the test's `feeds` list in `mystery_shop`: set that channel question's `answer`, `basis: observed` and `evidence: ["LT-n"]`.
@@ -177,7 +180,8 @@ Then give this summary, nothing longer:
 | Contact this week | Count and names |
 | Value at stake | Low to base, "illustrative" |
 | Checked | Facts checked on the page, by two sources, by summary only, not checked; people removed |
-| Still to check | The top 3 open questions from the brief |
+| Still to check | The top 3 open questions from the brief. Any hard stop marked "not checked" |
+| Live tests | Which tests anyone can run, by id. The rest need someone in the country or a real customer |
 | Re-verify by | The date on the cover |
 | Your next step | "Open the brief at 'Your play'. Do the five checks before you send." |
 

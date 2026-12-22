@@ -28,7 +28,7 @@ A helper that researches one company for you. It hands you a sales pack for Spri
 | 2 | Type `/account-radar` and the company name. Example: `/account-radar Northstar Pacific Bank` | "Workflow launched in background" |
 | 3 | Wait. Plan for about 3 hours. You can close the tab and come back | A message: pack ready, with three files |
 | 4 | Open **sdr-brief.pdf**. Read the three places below first | What to do, what they use today, where customers struggle |
-| 5 | Do the five checks on the "Your play" page. Then send the first email with **prospect-infographic.pdf** | Your first touch is out |
+| 5 | Do the five checks on the "Your play" page. Close the open boxes it points to. Then send the Day 1 message as the sequence says | Your first touch is out |
 
 Use a portal link instead? Type the company name there. Steps 3 to 5 are the same.
 
@@ -37,7 +37,8 @@ Use a portal link instead? Type the company name there. Steps 3 to 5 are the sam
 | Timing | Start the second person at least 3 working days after the first |
 | Priority 2 contacts | Write after a first reply, or in week two |
 | Priority 3 contacts | Know the name. Do not contact cold |
-| Wording | Change the second paragraph. Never send two colleagues the same message |
+| Wording, same sequence | The second person gets their own opener and the ask only |
+| Wording, another sequence | The second person gets that sequence's messages |
 
 ## Where to look first
 

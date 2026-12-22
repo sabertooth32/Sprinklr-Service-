@@ -44,7 +44,7 @@ The run can stop after stage 1, 2, 3 or 4, so a person can look before the next 
 |---|---|---|
 | R7 AI footprint | The four channel files and R8 | The whole first wave |
 | R9 People hooks | R2's people list | The whole first wave |
-| R3j Scorecard judge | The three harvest files, R7 and R8 | R7 |
+| R3j Scorecard judge | The three harvest files, R7 and R8. The AI inventory in the four channel files | R7 |
 
 - The workflow tells R7 and R3j which input files exist: `INPUTS PRESENT THIS RUN` and `MISSING INPUT THIS RUN`. Neither waits for a file.
 - Each writes the list it saw into its file as `inputs_seen`. On a later pass it redoes its merge when the list has changed.
@@ -74,7 +74,7 @@ A full run ends with `pack_status`: `ready`, `built with gaps` or `needs attenti
 | R3a Stack: voice | Which tools run telephony, workforce and quality? | Dated releases, job adverts, tenders, tool reviews | 10 |
 | R3b Stack: CRM and AI | Which tools run cases, chat, bots and knowledge? | The same | 10 |
 | R3c Stack: social and feedback | Which tools run social care, surveys and outsourcing? | The same | 10 |
-| R3j Incumbent scorecard | How sure are we of each tool? Since when? When might they decide? What does the SDR do? | The three harvest files, R7, R8 and the Sprinklr facts file. It judges. It does not search | — |
+| R3j Incumbent scorecard | How sure are we of each tool? Since when? When might they decide? What does the SDR do? | The three harvest files, R7, R8, the AI inventory in the channel files and the Sprinklr facts file. It judges. It does not search | — |
 | C1 Channel: voice | The ten questions and the AI for phone channels | Help pages, the public phone-menu page, reviews, forums | 14 |
 | C2 Channel: assistant and messaging | The same, for assistants, chat and messaging | Assistant help pages, app stores, reviews | 14 |
 | C3 Channel: social and complaints | The same, for social care and public complaints | Public reply threads, complaint boards, regulator data | 14 |

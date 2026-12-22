@@ -322,6 +322,14 @@
        "stop": {
         "type": "string"
        },
+       "status": {
+        "enum": [
+         "clear",
+         "triggered",
+         "not_checked"
+        ],
+        "description": "clear = a check was run and a finding shows the stop does not apply. not_checked = nobody ran the check. A row with no status prints as not_checked"
+       },
        "triggered": {
         "type": "boolean"
        },
@@ -450,6 +458,15 @@
      "sprinklr_angle": {
       "type": "string",
       "description": "Max 20 words"
+     },
+     "know_only": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+       "type": "string",
+       "maxLength": 170
+      },
+      "description": "Background lines for the SDR, printed as 'Know only' under the service link: a confirmed regulator letter or review, or board oversight of a risk. Max 22 words each. Never raised, never used to sell. Cite the records in evidence"
      },
      "read": {
       "enum": [
@@ -631,6 +648,10 @@
      },
      "role_evidence_date": {
       "type": "string"
+     },
+     "title_conflict": {
+      "type": "boolean",
+      "description": "true when public sources give two versions of this person's title. The card then says Verify title"
      },
      "care_about": {
       "type": "array",
@@ -1877,6 +1898,10 @@
      "ask_line": {
       "type": "string",
       "description": "The question the SDR asks. Max 22 words"
+     },
+     "ask_when": {
+      "type": "string",
+      "description": "A condition on the ask line, printed under it: 'Only if they raise the second market.'"
      }
     }
    },
@@ -2250,7 +2275,30 @@
     "strengths": {
      "type": "array",
      "items": {
-      "type": "string"
+      "description": "A plain sentence, or the sentence with the evidence it rests on. Only a strength whose records are all prospect_safe prints as 'Say'",
+      "oneOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "object",
+        "required": [
+         "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "text": {
+          "type": "string"
+         },
+         "evidence": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      ]
      },
      "minItems": 2,
      "maxItems": 4
@@ -2407,6 +2455,11 @@
      },
      "minItems": 4,
      "maxItems": 7
+    },
+    "kpis_caption": {
+     "type": "string",
+     "maxLength": 70,
+     "description": "Optional. One short line beside the heading of the measures table, in the brief and on the infographic. Prospect text. Use it to say what we do not know: 'We do not know where you are on these today.' Never add a KPI row for that"
     },
     "assumptions": {
      "type": "array",

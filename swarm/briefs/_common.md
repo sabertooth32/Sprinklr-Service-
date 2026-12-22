@@ -67,6 +67,7 @@ The honest-label rules:
 | A search summary alone never reaches a prospect | A validator must open the page, or find a second source on another site |
 | Look for the month, not only the year | A year-only date counts as January. It can never reach a prospect |
 | No date on the page? Write `undated` | Do not use the run date as a source date |
+| A date read from a post id or a link tag | Write the month only, and say in `detail` how you got it. It is not a published date until someone sees the page |
 | `source_url` is the page behind the claim | A full `http` address. Not a search page. Not a home page |
 | A connector record needs a public page too | `source_url` is the public page the connector returned: a profile page, a company page. `evidence_type: third_party`. `source_date` is `undated` unless the record shows a date |
 | A connector record with no public page | Write `evidence_type: inferred` with `method`: "Lusha record, read 2026-11-22". Leave `source_url` out. It stays internal. Code fails a cited fact that has neither a page nor a method |
@@ -75,6 +76,7 @@ The honest-label rules:
 - `via: sdr_live_test` exists, but only the SDR's own live tests carry it. Agents never write it.
 - An `LT-` id belongs to the SDR's live tests too. Never give a finding one. The digest skips such a finding and says so.
 - Unknown is fine. Guessing is not. Put what you could not find in `gaps`.
+- A record is frozen once the fact-check has run. Writers, the builder, QA and the editor never change one. Only V6 does, through a verdict row and a new digest run.
 - The account's region focus is APJI. Lead with the home market, then other APJI markets.
 
 ## Verdict rows (validators only)
@@ -91,7 +93,8 @@ Every validator writes its checks as rows in a `verdicts` block. One row per fin
 | | `two_sources` | You could not open the page, but a second source on a different site says the same. Put it in `second_source_url` |
 | | `summary` | You only saw a search summary of the same source again. Internal use only |
 | `corrected_claim` | text | Required with `corrected`. The full sentence that replaces the claim: one sentence, one fact, with its subject. For a person: "<name> is <title> at <account>". Code treats `corrected` with no `corrected_claim` as `unverified` |
-| `evidence_url`, `evidence_date` | address, date | What you checked against, and its publication date |
+| `evidence_url`, `evidence_date` | address, date | What you checked against, and its publication date. With `corrected`, code makes them the record's source and date. So give both |
+| `evidence_quote` | text | Optional, with `corrected`. The exact words on that page that back the corrected claim. Max 40 words. Code drops the finding's first quote: it backed the first wording |
 
 - A second source must be on a different site. A copy of the same press release does not count.
 - If you opened the page and also found a second source, write `page` and fill `second_source_url` too.

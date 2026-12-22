@@ -1,6 +1,6 @@
 # Outreach kit — Northstar Pacific Bank
 
-_Built 2026-11-22 by Account Radar. Internal. Do the five pre-send checks first._
+_Built 2026-11-22 by Account Radar. Internal. Do the five pre-send checks on page 2 of the brief first. Then close every box on page 30 that touches your message. Read 'Do not say' on page 28._
 
 **Positioning:** We looked at Northstar's service journey the way a customer sees it. Each channel works well alone. The gaps appear when customers move between them.
 
@@ -19,17 +19,18 @@ _Built 2026-11-22 by Account Radar. Internal. Do the five pre-send checks first.
 ## Before you send
 
 - Message one person per team first.
-- Message the next person 3 working days later, with the second paragraph reworded.
+- A second colleague in the same team waits 3 working days. A second colleague in the same sequence gets their own opener and the ask only. One in another sequence gets that sequence's messages.
+- Day numbers in a sequence count from the day you first message that person.
 - Never the same message to several colleagues on one day.
 - Priority 2: only after a first reply, or in week two. Priority 3: do not contact cold.
-- No value number in any message. Only the infographic may carry the range.
+- No value number in any message. Only the infographic carries the low-to-base range.
 
 ## Sequence — Head of Customer Service
 
 For: Aiko Tanaka-Reyes, Priyanka Halvorsen-Tan
 
 - Message first: Aiko Tanaka-Reyes
-- 3 working days later, second paragraph reworded: Priyanka Halvorsen-Tan
+- 3 working days after the first message to their team, their own opener and the ask only: Priyanka Halvorsen-Tan
 
 ### Day 1 · Email · Subject: Northstar's service journey, seen from outside
 

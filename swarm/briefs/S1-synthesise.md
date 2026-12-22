@@ -36,6 +36,32 @@ The prospect column of the index:
 
 A finding you cannot find in any index was refuted, or is about a person the people check removed. Do not cite it. The merge stops on an id the digest does not hold: "UNKNOWN evidence ids".
 
+### Evidence records are frozen
+The fact-check ends when the digest is built. From then on every record is read-only: for the writers, the builder, the QA agents and the editor.
+
+| Rule | Detail |
+|---|---|
+| Never change a record | Not its `claim`, `quote`, source (`source_url`, `source_title`), `source_date`, `how_checked`, `verdict` or `prospect_safe`. Code compares each record with the digest and fails the dossier on a difference |
+| To change wording the prospect reads | Change the sentence that cites the record. Never the record |
+| To hold a SAFE record back | List its id under `not_prospect_safe` in your part (step 6). The merge applies it |
+| A record's `claim` says more than its `quote` | Write from the quote. Add an open question: "Open <source> and read the exact line before you use it." |
+| Who may change a record | Only V6, through a verdict row and a new digest run. Never by hand |
+
+### Stay inside the quote
+This binds every sentence a prospect or a contact reads: `prospect_view`, `outreach`, every `opener` and `hook`. It binds quotation marks on every page.
+
+| The record's `quote` | You write | Never |
+|---|---|---|
+| Says customers "can" do a thing. It gives no date for when | "Your March release says customers can track a claim in the app." | "You plan to let customers...", "You now let customers...". The quote carries neither tense |
+| Carries a qualifier: "about", "up to", "pilot", "development of" | The same qualifier | A sentence without it. "Oversees the development of a framework" is not "oversees the framework" |
+| Uses one noun: "committee" | The same noun | A near word: "forum", "board" |
+| Is a search summary's wording, and the second source confirmed only part of it | The weaker wording that both sources carry. S1c adds an open question: "Open <source> and read the exact line before you quote it." | The stronger wording |
+
+| Quotation marks | Rule |
+|---|---|
+| Allowed | Only around words copied from the `quote` of a record a validator checked: `how_checked` of `page` or `two_sources` |
+| Our summary of what leadership wants, or of a strategy | No quotation marks. An SDR may repeat quoted words to the brand as its own |
+
 | Also `internal`, whatever else the record says | Why |
 |---|---|
 | A finding that names a removed person but is not about them | The digest keeps it, with a `removed_person` note. Cite it in internal sections only, and never use the name |
@@ -87,13 +113,25 @@ The digest already applies fact-check verdicts and red-team blocks to each findi
 | V5 `issues` with severity `block` | Fix or delete. V5 `internal_only` never reaches the prospect |
 | V5 `say_rule_review` | Use `say_rule_yours` and `ask_line_fix`. A say rule may only get tighter |
 
-## Four rules that hold in every part
+## Five rules that hold in every part
 | # | Rule | Detail |
 |---|---|---|
 | 1 | Never a bare "Not public" when a candidate exists | If any cited evidence names a tool, the row carries `candidate_vendor: "Possibly X"`, grade C or D, and `say_rule: "ask_only"`. Ask, do not tell |
 | 2 | Every customer-facing AI gets an inventory entry | Each AI a customer meets, named anywhere in the dossier, sits in one channel's `ai_inventory` |
 | 3 | Timing and tool names stay inside | A decision window never appears in `prospect_view` or `outreach`. A vendor or product name never appears in `prospect_view`. Outreach may name a tool only when its incumbent row has `say_rule: "may_name"` |
 | 4 | Nearest proof first, with its distance stated | Pick the proof point by country, then industry, then use. Say how near it is at the end of `proof` |
+| 5 | One topic, one rule | A barred topic is never asked about or raised in another section. The stricter rule wins everywhere. See below |
+
+### Rule 5 in detail: one topic, one rule
+| A topic is barred when | It may not appear as "ask" or "raise" in |
+|---|---|
+| A `do_not_say` line says never raise it | `why_now[].so_what`, `upcoming_dates[].use`, `entry_points`, `buying_centres[].our_angle`, `discovery_questions`, any opener or message |
+| Its board row says `sdr_use: "know_only"` | The same places |
+| Its scorecard row says `say_rule: "never_raise"` | The same places |
+| A contact's `avoid` list names it | That contact's `opener`, and every message of a sequence that lists them. Not even as a hint |
+
+- Two sections disagree? The stricter one wins. Write "Know only. Do not raise." in the looser one.
+- S1a keeps `why_now`, `board_agenda` and `buying_centres` in line with each other. S1c checks all parts last.
 
 ### Rule 4 in detail: choosing `proof`
 Use proof points from the facts file only. Take the first row of this table that has a match.
@@ -113,9 +151,9 @@ Nothing in rows 1 to 3? S1c adds one line to `open_questions`: "Ask the account 
 |---|---|---|
 | `meta` | `account`, `slug` (the work folder name), `run_date`, `region`, `focus` | S1c and code fill the rest of `meta` |
 | `snapshot` | `one_liner`, `industry`, `hq`, 4–6 `facts`, 2–6 `strategic_priorities` each with a `so_what` for service, `sprinklr_relationship`, `why_now_headline` | One-liner max 25 words. Fact `label` max 32 characters, `value` max 20, e.g. "6.1M". `why_now_headline` max 20 words. The cover prints "Assisted contacts a year" from the value model. See S1a's brief |
-| `icp` | V4's scorecard: nine lines in framework order, `total`, `tier`, `verdict`. `hard_stops` lists all five stops, one row each, each with `triggered` and a `note` | The nine `max` values add up to 100. `verdict` max 25 words. `reason` max 14 words |
+| `icp` | V4's scorecard: nine lines in framework order, `total`, `tier`, `verdict`. `hard_stops` lists all five stops, one row each, each with `status` (`clear`, `triggered` or `not_checked`), `triggered` and a `note`. A check nobody ran is `not_checked`, never `clear` | The nine `max` values add up to 100. `verdict` max 25 words. `reason` max 14 words |
 | `why_now` | 3–7 dated triggers, most urgent first. Add `board_row` when a trigger supports a board row | `so_what` max 18 words |
-| `board_agenda` | 0–5 rows: the board's problem, its metric, how service moves it, what the SDR does with it | `board_problem` max 12 words. `service_link` max 25. `sprinklr_angle` max 20. Internal only |
+| `board_agenda` | 0–5 rows: the board's problem, its metric, how service moves it, what the SDR does with it | `board_problem` max 12 words. `service_link` max 25. `sprinklr_angle` max 20. Up to 2 `know_only` lines a row, max 22 each, for confirmed regulator and board-oversight records. Internal only |
 | `buying_centres` | 3–7 centres present at this account | |
 | `contacts` | Validated people only, at least 5. Priority 1 = contact this week (5–8 people). 2 = only after a first reply, or in week two. 3 = know the name, do not contact cold | `hook` max 20 words. `opener` max 25. `care_about` max 3. `career` max 4 lines |
 
@@ -123,19 +161,19 @@ Nothing in rows 1 to 3? S1c adds one line to `open_questions`: "Ask the account 
 | Section | What goes in | Limits |
 |---|---|---|
 | `channels` | One row per roster channel, 4–12. Scores, the ten `questions`, `ai_inventory` (always present, `[]` when none was found), `top_complaints`, `languages`. Write the channel count one way everywhere: "N service channels, plus the <excluded row's name>" | `name` max 30 characters. `headline_gap` and `strengths` max 14 words. `questions` exactly 10, in order. `answer` max 40 words. `top_complaints` max 3 |
-| `incumbents` | The scorecard: one row per stack layer and business unit | Max 12 rows. `vs_sprinklr` exactly 7. `pitch_when` max 14 words. `ask_line` max 22. `so_what` max 18. `review_signal.complaints` max 3 |
+| `incumbents` | The scorecard: one row per stack layer and business unit | Max 12 rows. `vs_sprinklr` exactly 7. `pitch_when` max 14 words. `ask_line` max 22. `ask_when`, only for a conditional ask, max 14. `so_what` max 18. `review_signal.complaints` max 3 |
 | `journey` | `scenarios`, exactly 7 `stages` with break points and bright spots, and `paths`: one paper path per scenario, so four | `what_breaks` max 16 words. Max 5 steps per path. Code fails a sixth |
 | `voice_of_customer` | `themes`, `ratings`, `signals`, `strengths`, `not_searched` | `themes` max 8. `paraphrase` max 25 words, never a verbatim quote. Internal only |
-| `maturity` | `experience_headline`, `ai_headline`, 2–4 genuine `strengths`, one `confidence_note` | |
+| `maturity` | `experience_headline`, `ai_headline`, 2–4 genuine `strengths`, one `confidence_note` | Each strength is `{text, evidence}`, never a bare sentence. It prints "Say" only when every cited record is SAFE |
 | `gap_map` | 4–8 gaps → Sprinklr capability → outcome → `proof`. Priority 1 = lead with this | `proof` follows rule 4 |
-| `mystery_shop` | 5–8 live tests the SDR runs as an ordinary member of the public | Ids `LT-1` to `LT-8`. Follow `framework/08-live-test-rules.md` |
+| `mystery_shop` | 5–8 live tests the SDR runs as an ordinary member of the public. Each says who can run it | Ids `LT-1` to `LT-8`. `who_can_run` on every test. Follow `framework/08-live-test-rules.md` |
 
 ### Part c (S1c)
 | Section | What goes in | Limits |
 |---|---|---|
 | `entry_points` | Exactly 3. Pain + buying centre + why now + capability ids + one `proof`. Add `board_row` when it supports a board row | `title` max 8 words |
 | `upcoming_dates` | Dated events still ahead: `date`, `event`, `use` | `use` is one line on what the SDR does |
-| `business_case` | `agent_cost_country`, `agents_fte`, 4–7 `kpis` (today → target), `assumptions`, `upside_not_counted`, `narrative` | Never put a value number in text. The engine computes them |
+| `business_case` | `agent_cost_country`, `agents_fte`, 4–7 `kpis` (today → target), optional `kpis_caption`, `assumptions`, `upside_not_counted`, `narrative` | Never put a value number in text. The engine computes them |
 | `outreach` | `positioning`, and 2–4 `sequences` by persona. 4–5 steps each over about 10 working days. `for_contacts` names who each sequence is sent to | `positioning` max 45 words. Email max 90 words, 4 short paragraphs. LinkedIn max 45. Call opener max 70 |
 | `discovery_questions` | 6–10 open questions that test our hypotheses | |
 | `objections` | 4–6 likely objections, each with a two-sentence response | Include "we build AI in-house" if true. The SDR says the response aloud: no contact's name, no tool name, no timing word, no number |
@@ -158,7 +196,7 @@ Nothing in rows 1 to 3? S1c adds one line to `open_questions`: "Ask the account 
 - Lead with what a customer sees, not with Sprinklr.
 - One idea per message. One clear, small ask.
 - **Never open with congratulations or praise.** No "I hope this finds you well". No hype words: revolutionary, game-changing, leverage, synergy, cutting-edge, seamless.
-- Mention the outside-in view as the reason to talk: "we looked at your service journey the way a customer sees it". Never write "we tested", "we audited" or "we mystery-shopped".
+- Mention the outside-in view as the reason to talk: "we built a short outside-in view of your service journey from public sources". Never write "we tested", "we audited" or "we mystery-shopped".
 - Never write a value number in a message: not in an email, a LinkedIn note or a call opener. Offer to walk through the model. The infographic may carry the low-to-base range, marked illustrative. It is the only place a prospect sees it.
 - Never write a number for a rating, a review count, an index or a score: not in outreach, not in an opener, not in the prospect view. Say it in words: "customers rate the app well". Code fails the number.
 - No contract or support timing word, in any form, in anything the prospect reads or hears. That covers messages, openers, the prospect view, every `ask_line` and every `objections[].response`. Code fails the pack on them.
@@ -174,9 +212,21 @@ Nothing in rows 1 to 3? S1c adds one line to `open_questions`: "Ask the account 
 - Avoid "renew" and "expires" even about a customer's card or policy. Code lets that through. A reader may not. Write "replace a card" or "the policy date".
 - A message uses one name only: the person it is sent to, in the greeting line. `{{first_name}}` is safest. No other contact's name anywhere, in any message, opener, `ask_line` or objection response.
 - Name a tool only when its incumbent row has `say_rule: "may_name"`. On every other row, use the row's `ask_line`.
-- Two people in one team never get the same message. Vary the body. Start them at least 3 working days apart. A sequence is written for a persona, so the SDR does the varying. List `for_contacts` in send order, with each name spelled as in `contacts`. Code reads it to know whose name a greeting may use. The kit prints one send plan from it: who starts on day 1 and who waits. `START-HERE.md` tells the SDR to start each later name in a team 3 working days after the one before. The SDR also rewords the second paragraph.
+- Two people in one team never get the same body. The body is written for the first name in each team. A second colleague in the same sequence gets their own opener and the ask, nothing more. One listed in another sequence gets that sequence's messages. Start them at least 3 working days apart. List `for_contacts` in send order, with each name spelled as in `contacts`. Code reads it to know whose name a greeting may use. The kit prints one send plan from it: who starts on day 1 and who waits. `START-HERE.md` tells the SDR to start each later name in a team 3 working days after the one before.
 - Do not repeat one sentence across sequences.
 - Use `{{first_name}}` and `{{sdr_name}}` as merge fields.
+
+Never claim what we did not do. Never point at what the prospect has not seen.
+
+| Never write, in a message, an opener, a call script or the prospect view | Unless | Write instead |
+|---|---|---|
+| "as a customer sees it", "a customer's-eye view", "what we saw", "we saw", "we tried" | The dossier holds a live-test record (`LT-n`) for that very point | "built from public sources", "what we read" |
+| "our estimate", "the finding on page two", or any figure, page or finding | The prospect has been shown it: it is on the infographic, or in an earlier message of the same sequence | Say what it is in one line, or leave it out |
+| "this question comes from the two pages" | A strength, an observation or an opportunity in `prospect_view` says it | "The two pages do not cover this. That is why I ask." |
+| "I can show you the assumptions" | No `business_case.assumptions` line says they are never stated to the account | Offer to walk through the method |
+| A line that touches a topic on the contact's `avoid` list or in `do_not_say`, even as a hint | Never | A neutral line about what any customer needs |
+| A statement about the contact's own brand or market, when it is not the one researched | A SAFE record about that brand supports it | Ask. Assume nothing. Do not call the other brand's pages theirs |
+| The first colleague's body, sent again to the second | Never | The second colleague's own opener, and the ask |
 
 ## Prospect view rules (this is what the customer sees)
 - Framing: respectful, outside-in, "a first view to test with you".
@@ -188,6 +238,13 @@ Nothing in rows 1 to 3? S1c adds one line to `open_questions`: "Ask the account 
 - Nothing from `board_agenda`, `voice_of_customer` or the incumbent scorecard is copied here. They are internal.
 - No words like fail, broken, poor, bad, worst. Say "conversations", not "interactions".
 - Sentences max 20 words.
+
+| Also on the infographic | Rule |
+|---|---|
+| The measures table | The first four `business_case.kpis` print on page two as "The measures that move": `kpi`, `target` and `lever`. They are prospect text. See S1c's brief |
+| Their present state | Never state it when it is not public. Say that we do not know where they are today, in `business_case.kpis_caption`. Never as a KPI row |
+| Beside their platform | Never claim a capability works beside their platform while a `do_not_say` line bars that claim. Call it a point to test together |
+| Who built it | Say "your service platform". Never say who built it, unless a SAFE record says so |
 
 ## Then pass the code gates (S1c does this, after a.json and b.json exist)
 | # | Step |

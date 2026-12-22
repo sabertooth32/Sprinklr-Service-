@@ -1020,7 +1020,12 @@ def merge_end_to_end():
             "other uses are listed to put back by hand": "journey.stages[0].break_points[0].evidence cited LT-1" in r.stdout,
             "stray keys are dropped": "summary" not in d and "extra_evidence" not in d,
             "code sets the re-verify date": d["meta"]["reverify_by"] == "2026-12-05",
+            "a clean merge passes the integrity gate": gates.digest_differences(d, work) == [],
         }
+        reworded = copy.deepcopy(d)
+        next(e for e in reworded["evidence"] if e["id"] == "R3a-01")["claim"] = "The bank runs Madeup Voice in every market."
+        wanted["a claim reworded after the merge is caught"] = any(
+            "evidence R3a-01: claim differs from the digest" in x for x in gates.digest_differences(reworded, work))
         missed = [k for k, ok in wanted.items() if not ok]
         if missed:
             raise RuntimeError("; ".join(missed) + " | " + r.stdout)
@@ -1369,6 +1374,269 @@ must_fail("a run dated far in the future", run_dated("2099-06-30"), "is after to
 must_fail("a run dated three days from now", run_dated((gates.date.today() + gates.timedelta(days=3)).isoformat()), "A run cannot be dated in the future")
 check("a run dated today is not refused for its date", lambda: not any(
     "is after today" in e for e in schema_errors(run_dated(gates.date.today().isoformat()))))
+
+
+# ------------------------------------------------------------------ round 3: evidence integrity, hard stops, first-hand words
+DIGEST_KEYS = ("id", "claim", "quote", "source_title", "source_url", "source_date", "how_checked", "verdict", "prospect_safe",
+               "evidence_type", "confidence")
+
+
+def beside_a_digest(change=None, digest_change=None, raw=None):
+    """Validate a copy of the sample that sits beside a digest of its own evidence. Returns the errors.
+
+    The digest holds every record but the SDR's live-test notes, as the real one does. `change` edits the dossier
+    after the digest is written. `digest_change` edits the digest rows. `raw` is appended to the digest file as it is.
+    """
+    d = copy.deepcopy(SAMPLE)
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        (folder / "digest").mkdir()
+        rows = [{k: e[k] for k in DIGEST_KEYS if k in e} for e in d["evidence"] if not e["id"].startswith("LT-")]
+        if digest_change:
+            digest_change({r["id"]: r for r in rows})
+        (folder / "digest" / "evidence.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n" + (raw or ""))
+        if change:
+            change(d)
+        errors, _, _ = gates.validate(d, folder)
+    return errors
+
+
+def digest_errors(change=None, **more):
+    return [e for e in beside_a_digest(change, **more) if "digest" in e]
+
+
+def edit_record(field, value, **want):
+    def change(d):
+        evidence(d, **want)[field] = value
+    return change
+
+
+def integrity_gate_cli():
+    """engine/validate.py reads the digest beside the dossier it is given."""
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        d = copy.deepcopy(SAMPLE)
+        (folder / "digest").mkdir()
+        (folder / "digest" / "evidence.jsonl").write_text("\n".join(json.dumps({k: e[k] for k in DIGEST_KEYS if k in e}) for e in d["evidence"]) + "\n")
+        (folder / "dossier.json").write_text(json.dumps(d))
+        clean = run_engine("validate.py", folder / "dossier.json")
+        d["evidence"][0]["quote"] = "A quote nobody read."
+        (folder / "dossier.json").write_text(json.dumps(d))
+        edited = run_engine("validate.py", folder / "dossier.json")
+        return clean.returncode == 0 and edited.returncode != 0 and f"evidence {d['evidence'][0]['id']}: quote differs from the digest" in edited.stdout
+
+
+check("integrity: the sample beside a digest of its own evidence passes", lambda: beside_a_digest() == [])
+check("integrity: no digest folder, no finding", lambda: gates.digest_differences(SAMPLE, ROOT / "accounts" / "_sample") == []
+      and gates.digest_differences(SAMPLE, None) == [])
+for field, value in (("claim", "The bank said something else."), ("quote", "A quote nobody read."), ("source_title", "Another page"),
+                     ("source_url", "https://example.com/another-page"), ("source_date", "2026-06-09"), ("how_checked", "two_sources"),
+                     ("verdict", "corrected")):
+    check(f"integrity: a changed {field} fails, and the message names the record and the field", lambda field=field, value=value: any(
+        f"evidence {SAMPLE['evidence'][1]['id']}: {field} differs from the digest" in e
+        for e in digest_errors(lambda d: d["evidence"][1].__setitem__(field, value))))
+check("integrity: the message shows both values, and says who copies evidence", lambda: any(
+    "Dossier says 'A quote nobody read.'" in e and "the digest says" in e and "engine/merge_parts.py" in e
+    for e in digest_errors(lambda d: d["evidence"][1].__setitem__("quote", "A quote nobody read."))))
+check("integrity: a record marked safer than the digest fails", lambda: any(
+    "prospect_safe differs from the digest" in e and "never made safer" in e
+    for e in digest_errors(edit_record("prospect_safe", True, prospect_safe=False))))
+
+
+def raised(field, low, high):
+    """Find a record the digest holds at `low`, and write `high` in the dossier. The digest keeps `low`."""
+    def change(d):
+        rec = next(e for e in d["evidence"] if not e["id"].startswith("LT-") and e.get("how_checked") != "live_test")
+        rec[field] = high
+    def digest_change(rows):
+        rec = next(e for e in SAMPLE["evidence"] if not e["id"].startswith("LT-") and e.get("how_checked") != "live_test")
+        rows[rec["id"]][field] = low
+    return {"change": change, "digest_change": digest_change}
+
+
+check("integrity: an evidence type made stronger after the fact-check fails", lambda: any(
+    "evidence_type differs from the digest" in e for e in digest_errors(**raised("evidence_type", "third_party", "disclosed"))))
+for low, high in (("low", "medium"), ("medium", "high"), ("low", "high")):
+    check(f"integrity: confidence raised from {low} to {high} fails, and the message says why", lambda low=low, high=high: any(
+        "confidence differs from the digest" in e and f"The dossier says {high}, the digest says {low}" in e and "never raised" in e
+        for e in digest_errors(**raised("confidence", low, high))))
+check("integrity: confidence lowered below the digest passes", lambda: digest_errors(**raised("confidence", "high", "medium")) == []
+      and digest_errors(**raised("confidence", "high", "low")) == [])
+check("integrity: a record held back from the prospect passes", lambda: digest_errors(edit_record("prospect_safe", False, prospect_safe=True)) == [])
+check("integrity: an empty field in the digest and a missing one in the dossier are the same", lambda: digest_errors(
+    lambda d: d["evidence"][2].pop("quote", None), digest_change=lambda rows: rows[SAMPLE["evidence"][2]["id"]].update(quote="")) == []
+    and digest_errors(lambda d: d["evidence"][2].pop("quote", None), digest_change=lambda rows: rows[SAMPLE["evidence"][2]["id"]].update(quote=None)) == [])
+check("integrity: a record the digest does not hold is exempt", lambda: digest_errors(edit_record("claim", "The SDR's own note, reworded.", how_checked="live_test")) == [])
+check("integrity: a digest line that is not a record is reported, not skipped", lambda: any(
+    "line" in e and "is not an evidence record" in e for e in digest_errors(raw="not json\n")))
+check("integrity: engine/validate.py reads the digest beside the dossier", integrity_gate_cli)
+
+
+def status_clear_on_an_unchecked_stop(d):
+    d["icp"]["hard_stops"][3].update(status="clear", note="No sanctions search was run. Nobody has checked.")
+
+
+def status_triggered_but_flag_off(d):
+    d["icp"]["hard_stops"][0].update(status="triggered", triggered=False)
+
+
+def status_clear_but_flag_on(d):
+    d["icp"]["hard_stops"][0].update(status="clear", triggered=True)
+
+
+def status_triggered(d):
+    d["icp"]["hard_stops"][0].update(status="triggered", triggered=True)
+
+
+def no_status_at_all(d):
+    for h in d["icp"]["hard_stops"]:
+        h.pop("status", None)
+
+
+must_fail("hard stop marked clear whose note says nobody checked", status_clear_on_an_unchecked_stop, "Write status not_checked")
+for note in ("We did not check this.", "No check run.", "Could not be checked from public sources.", "Not verified.",
+             "Nobody could verify it.", "We have not yet checked the list."):
+    must_fail(f"hard stop marked clear whose note says '{note}'",
+              lambda d, note=note: d["icp"]["hard_stops"][3].update(status="clear", note=note), "Write status not_checked")
+must_fail("the hard-stop message prints the words on one line",
+          lambda d: d["icp"]["hard_stops"][3].update(status="clear", note="The list was not\nchecked."), "its note says 'not checked'")
+for note in ("Checked the public list on the run date. Nothing found.", "Verified against the customer list. Not a customer."):
+    must_pass(f"hard stop marked clear with an honest note: '{note}'",
+              lambda d, note=note: d["icp"]["hard_stops"][3].update(status="clear", note=note, triggered=False))
+must_fail("hard stop with status triggered and triggered false", status_triggered_but_flag_off, "The two must agree")
+must_fail("hard stop with status clear and triggered true", status_clear_but_flag_on, "The two must agree")
+must_fail("a triggered hard stop still stops the pack", status_triggered, "This account must not get a pack")
+must_fail("a hard stop status outside the three words", lambda d: d["icp"]["hard_stops"][0].update(status="checked"), "status")
+must_pass("hard stops with no status still pass, with a warning", no_status_at_all, warn="carry no status")
+must_pass("a hard stop nobody checked is allowed, as not_checked", lambda d: d["icp"]["hard_stops"][3].update(
+    status="not_checked", note="Not checked. No sanctions search was run."))
+check("the sample marks the CRM stop not_checked, and every other stop clear", lambda: [h["status"] for h in SAMPLE["icp"]["hard_stops"]]
+      == ["clear"] * 4 + ["not_checked"])
+
+
+def no_live_test(d):
+    """Take the SDR's live-test records out of a copy of the sample, with every citation of them."""
+    gone = {e["id"] for e in d["evidence"] if e.get("how_checked") == "live_test"}
+    d["evidence"] = [e for e in d["evidence"] if e["id"] not in gone]
+
+    def strip(node):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k == "evidence" and isinstance(v, list):
+                    node[k] = [i for i in v if i not in gone] or [next(e["id"] for e in d["evidence"] if e.get("prospect_safe"))]
+                else:
+                    strip(v)
+        elif isinstance(node, list):
+            for v in node:
+                strip(v)
+    strip({k: v for k, v in d.items() if k != "evidence"})
+
+
+def says_without_a_test(text, where="email"):
+    def change(d):
+        no_live_test(d)
+        for seq in d["outreach"]["sequences"]:
+            for st in seq["steps"]:
+                st["body"] = "Hi {{first_name}}, a short note on your service journey. Could we talk for 20 minutes? {{sdr_name}}"
+        d["prospect_view"]["framing"] = "We read public sources on your service. This is a first view to test with you."
+        d["outreach"]["positioning"] = "We read public sources on the bank's service, from the customer's side."
+        for c in d["contacts"]:
+            c["opener"] = "A short question about your service journey."
+        if where == "email":
+            first_email(d)["body"] = f"Hi {{{{first_name}}}}, {text} Could we talk for 20 minutes? {{{{sdr_name}}}}"
+        elif where == "opener":
+            d["contacts"][0]["opener"] = text
+        elif where == "prospect_view":
+            d["prospect_view"]["framing"] = text
+    return change
+
+
+check("the sample has a live test on record, and says 'the way a customer sees it'", lambda: any(
+    e.get("how_checked") == "live_test" for e in SAMPLE["evidence"]) and "the way a customer sees it" in json.dumps(SAMPLE["outreach"]))
+for said in ("We wrote two pages on your service, as a customer sees it.", "I can walk you through what we saw.",
+             "We saw a long wait on the phone.", "We tested your web assistant last week.", "We tried your chat on a weekday.",
+             "I have a short customer's-eye view of your journey.", "We looked at your service the way a customer sees it."):
+    must_fail(f"first-hand words with no live test on record: '{said}'", says_without_a_test(said), "No live test is on record")
+for said in ("This is what we have seen so far.", "We've seen where the handover stops.", "Here is what we have seen in public.",
+             "A short view of your service through a customer's eyes.", "We observed a long wait on the phone.",
+             "We had seen the same step twice."):
+    must_fail(f"first-hand words with no live test on record: '{said}'", says_without_a_test(said), "No live test is on record")
+must_fail("first-hand words that span a line break print on one line",
+          says_without_a_test("Here is what we\nsaw last week."), "says 'we saw', which claims")
+must_fail("first-hand words in an opener, with no live test", says_without_a_test("We saw where your customers wait.", "opener"), "No live test is on record")
+must_fail("first-hand words on the prospect page, with no live test",
+          says_without_a_test("We looked at your channels the way a customer sees them.", "prospect_view"), "No live test is on record")
+must_fail("the message says what to write instead", says_without_a_test("I can walk you through what we saw."), "Say 'built from public sources' instead")
+must_pass("the same words pass when a live test is on record", lambda d: first_email(d).__setitem__(
+    "body", first_email(d)["body"] + "\n\nI can walk you through what we saw."))
+check("with no live test, plain words about public sources raise no first-hand finding", lambda: not any(
+    "No live test is on record" in e for e in schema_errors(says_without_a_test("We read public sources on your service, from the customer's side."))))
+
+
+# ------------------------------------------------------------------ LinkedIn first: the opener and the Day 1 note are sent as one note
+NOTE_OPENER = "You took over service in July. A short question."
+
+
+def joined_note(d, body, name):
+    """The note as the SDR sends it: the opener, a space, the text, with the names filled in."""
+    return f"{NOTE_OPENER} {body}".replace("{{first_name}}", (name.split() or [""])[0]).replace("{{sdr_name}}", "x" * 20)
+
+
+def linkedin_first(chars, day=1):
+    """Sequence 1 gets a LinkedIn step on `day`. Its text makes the longest joined note of the sequence exactly `chars` long."""
+    def change(d):
+        seq = d["outreach"]["sequences"][0]
+        for c in d["contacts"]:
+            if c["name"] in seq["for_contacts"]:
+                c["opener"] = NOTE_OPENER
+        ask, pad = "Could we talk for 20 minutes? {{sdr_name}}", "We read public sources on your service journey. "
+        short = len(joined_note(d, ask, "")) + 2
+        body = pad * ((chars - short) // len(pad))
+        left = chars - len(joined_note(d, body + ask, ""))
+        body += ("A" + "a" * (left - 3) + ". " if left else "") + ask
+        assert len(joined_note(d, body, "")) == chars, (chars, len(joined_note(d, body, "")))
+        step = {"day": day, "channel": "linkedin", "body": body}
+        if day == 1:
+            seq["steps"][0] = step
+        else:
+            seq["steps"] = [st for st in seq["steps"] if st["channel"] != "linkedin"] + [step]
+    return change
+
+
+def note_findings(change):
+    d = copy.deepcopy(SAMPLE)
+    change(d)
+    errors, warnings, _ = gates.validate(d)
+    return [m for m in errors + warnings if "opener plus note" in m], errors
+
+
+check("the sample starts every sequence with an email, so no note is measured", lambda: not gates.linkedin_first_notes(SAMPLE))
+must_fail("LinkedIn first: an opener plus note of 301 characters fails", linkedin_first(301), "opener plus note is 301 characters")
+must_fail("LinkedIn first: the failure names the sequence and the person", linkedin_first(340),
+          "outreach 'Head of Customer Service' day 1 linkedin, to Aiko Tanaka-Reyes: opener plus note is 340 characters. "
+          "A LinkedIn connection note allows 300")
+must_fail("LinkedIn first: every person who starts in the sequence is measured", linkedin_first(340), "to Priyanka Halvorsen-Tan: opener plus note is 340")
+must_pass("LinkedIn first: 300 characters passes with a warning", linkedin_first(300),
+          warn="to Aiko Tanaka-Reyes: opener plus note is 300 characters. A free LinkedIn account allows 200")
+must_pass("LinkedIn first: 201 characters warns", linkedin_first(201), warn="opener plus note is 201 characters. A free LinkedIn account allows 200")
+check("LinkedIn first: 200 characters passes with no finding", lambda: note_findings(linkedin_first(200)) == ([], []))
+check("LinkedIn first: a sequence that starts with an email is exempt, however long its LinkedIn note",
+      lambda: note_findings(linkedin_first(340, day=3)) == ([], []))
+
+
+def first_name_counts(d):
+    linkedin_first(300)(d)
+    step = d["outreach"]["sequences"][0]["steps"][0]
+    step["body"] = step["body"].replace("Could we talk", "{{first_name}}, could we talk")
+
+
+check("LinkedIn first: the person's real first name is counted, and 20 characters for the SDR's name", lambda: sorted(
+    (n["name"], n["chars"]) for n in gates.linkedin_first_notes((lambda d: (first_name_counts(d), d)[1])(copy.deepcopy(SAMPLE))))
+    == [("Aiko Tanaka-Reyes", 300 + len("Aiko, ")), ("Priyanka Halvorsen-Tan", 300 + len("Priyanka, "))])
+check("LinkedIn first: a person is measured only in the first sequence that lists them", lambda: [
+    n["persona"] for n in gates.linkedin_first_notes((lambda d: (linkedin_first(250)(d), d["outreach"]["sequences"][1]["for_contacts"].append(
+        "Aiko Tanaka-Reyes"), d["outreach"]["sequences"][1]["steps"].__setitem__(0, {"day": 1, "channel": "linkedin", "body": "A short note."}), d)[-1])(
+        copy.deepcopy(SAMPLE))) if n["name"] == "Aiko Tanaka-Reyes"] == ["Head of Customer Service"])
 
 
 # tests/test_digest.py and tests/test_pages.py, when they are there, are part of this one command. Each run() returns (passed, total).

@@ -47,13 +47,19 @@ The roster is the list of channels the pack will cover. Max 12 rows.
 - Use the roster `id` as `channel_id` everywhere in your file.
 - Count channels one way, in every sentence: "N service channels, plus the <fixed row's name>". N leaves out the rows with `exclude_from_index: true`. With both fixed rows, name both after the count.
 
+| Say the scope | Detail |
+|---|---|
+| What the total leaves out | `total_annual_contacts` counts assisted contacts only: voice, chat, messaging, email and social. List the sized rows it leaves out in `leaves_out`, such as assistant-only conversations and in-person visits |
+| A monthly figure beside a yearly total | Twelve months of a disclosed monthly number must sit inside your yearly range for the same scope. If it counts more than the total does, say what in `scope_note` |
+| What you did not research | Name each brand or market you only listed, in `gaps`: "not researched: <brand or market>". Say so in that row's volume `method` too |
+
 ## Extra block
 `roster`: [{id, name, type, market, owner: "C1"|"C2"|"C3"|"C4", exclude_from_index: true|false}]
 `channels`: [{channel_id, channel, market, entry_point, hours, languages[], login_required, serves, stated_response_time, live: true|false, finding_ids[]}]
 `disclosed_volumes`: [{metric, value, year, finding_id}]
 `volume_estimates`: [{channel_id, low, base, high, method, inputs[{name, value, basis, finding_id}], confidence}] (contacts a year. `low`, `base`, `high` and `method` are the dossier's field names)
 `agents_fte`: {low, base, high, method, basis}
-`total_annual_contacts`: {low, base, high}
+`total_annual_contacts`: {low, base, high, counts[] (roster ids in the total), leaves_out[] (roster ids sized but not counted, each with why), scope_note}
 
 ## Return
 In your structured summary, return the roster too: `roster: [{id, name, type, market, owner}]`. Same ids, types and owners as in your file. The summary accepts only the seven `type` words and the four owner codes above.

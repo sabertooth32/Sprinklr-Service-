@@ -232,6 +232,91 @@ def v6_never_restores_the_first_wording():
     })
 
 
+def corrected_on(row_more, **finding_more):
+    """One finding with a quote, corrected by V1. Returns the digest run and the record."""
+    r = digest({
+        "research/R1-company.json": research(finding("R1-50", "A partner says the bank runs 5 service hubs.", **{
+            "quote": "The partner said five hubs were live.", "evidence_type": "disclosed", **finding_more})),
+        "validation/V1-factcheck.json": checks(verdicts=[row("R1-50", "corrected", corrected_claim="The bank runs 4 service hubs.", **row_more)]),
+    })
+    return r, r.recs["R1-50"]
+
+
+@test("corrected: the record takes the validator's source and date, and the first quote goes")
+def corrected_record_takes_the_validators_source():
+    r, rec = corrected_on({"evidence_url": "https://example.org/hubs", "evidence_date": "2026-10-05"})
+    _, worded = corrected_on({"evidence_url": "https://example.org/hubs", "evidence_date": "2026-10-05",
+                              "evidence_quote": " Four hubs are live. "})
+    _, undated = corrected_on({"evidence_url": "https://example.org/hubs"})
+    expect({
+        "the claim is the validator's": rec["claim"] == "The bank runs 4 service hubs.",
+        "the source is the page the validator checked against": rec["source_url"] == "https://example.org/hubs",
+        "the date is that page's date": rec["source_date"] == "2026-10-05",
+        "the first title is gone: it names the first page": rec["source_title"] == "",
+        "the first quote is gone: it backed the first wording": rec["quote"] == "",
+        "the first source, quote and claim stay as notes": rec["notes"]["original_source"] == "https://example.com/r1-50"
+        and rec["notes"]["original_quote"] == "The partner said five hubs were live."
+        and rec["notes"]["original_claim"] == "A partner says the bank runs 5 service hubs.",
+        "the first quote and source are in no index": "five hubs" not in r.index and "example.com/r1-50" not in r.index,
+        "a page or summary check names no second source": "check_url" not in rec,
+        "a source on another website is third_party, not disclosed": rec["evidence_type"] == "third_party" and "type" in rec["notes"],
+        "the validator's own quote replaces the first one": worded["quote"] == "Four hubs are live.",
+        "no date for the new source: the record is undated, and not safe": undated["source_date"] == "undated"
+        and undated["prospect_safe"] is False,
+    }, r.text)
+
+
+@test("corrected: the same page, or no page, keeps the source. The first quote still goes")
+def corrected_record_on_the_same_source():
+    _, same = corrected_on({"evidence_url": "https://example.com/r1-50/", "evidence_date": "2026-10-05"})
+    _, none = corrected_on({})
+    _, same_site = corrected_on({"evidence_url": "https://example.com/hubs", "evidence_date": "2026-10-05"}, via="page", evidence_type="first_hand")
+    kept = digest({"research/R1-company.json": research(finding("R1-51", "The bank runs 4 service hubs.", quote="Four hubs are live.")),
+                   "validation/V1-factcheck.json": checks(verdicts=[row("R1-51", evidence_url="https://example.org/x")])}).recs["R1-51"]
+    expect({
+        "same page: source, title and date stay": same["source_url"] == "https://example.com/r1-50" and same["source_date"] == "2026-09-01"
+        and same["source_title"] == "FICTIONAL source R1-50" and "original_source" not in same["notes"],
+        "same page: the first quote goes": same["quote"] == "" and same["notes"]["original_quote"],
+        "no evidence_url: the source stays, the quote goes": none["source_url"] == "https://example.com/r1-50" and none["quote"] == "",
+        "another page on the same website keeps the evidence type": same_site["source_url"] == "https://example.com/hubs"
+        and same_site["evidence_type"] == "first_hand",
+        "a confirmed record keeps its own source and quote": kept["source_url"] == "https://example.com/r1-51"
+        and kept["quote"] == "Four hubs are live.",
+    })
+
+
+@test("corrected: a two-source record still names two different websites")
+def corrected_two_sources_keeps_two_websites():
+    # the usual shape: the validator could not open the first page, and checked against the second source
+    _, usual = corrected_on({"how_checked": "two_sources", "second_source_url": "https://example.org/hubs",
+                             "evidence_url": "https://example.org/hubs", "evidence_date": "2026-10-05"})
+    _, third = corrected_on({"how_checked": "two_sources", "second_source_url": "https://example.org/hubs",
+                             "evidence_url": "https://example.net/hubs", "evidence_date": "2026-10-05"})
+    expect({
+        "the source is the page checked against": usual["source_url"] == "https://example.org/hubs",
+        "the first page becomes the second source": usual["how_checked"] == "two_sources" and usual["check_url"] == "https://example.com/r1-50",
+        "it stays safe": usual["prospect_safe"] is True,
+        "a third website: the second source given stays": third["source_url"] == "https://example.net/hubs"
+        and third["check_url"] == "https://example.org/hubs",
+    })
+
+
+@test("corrected: after V6 agrees, the source is still the first validator's page")
+def corrected_source_survives_v6():
+    files = {
+        "research/R1-company.json": research(finding("R1-50", "A partner says the bank runs 5 service hubs.", quote="Five hubs.", via="search_summary")),
+        "validation/V1-factcheck.json": checks(verdicts=[row("R1-50", "corrected", "summary", corrected_claim="The bank runs 4 service hubs.",
+                                                             evidence_url="https://example.org/hubs", evidence_date="2026-10-05")]),
+        "validation/V6-catchup.json": checks(verdicts=[row("R1-50", evidence_url="https://example.org/hubs", evidence_date="2026-10-05")]),
+    }
+    rec = digest(files).recs["R1-50"]
+    expect({
+        "V6's page read counts": rec["how_checked"] == "page" and rec["verdict"] == "corrected" and rec["prospect_safe"] is True,
+        "the source is the page the wording came from": rec["source_url"] == "https://example.org/hubs" and rec["source_date"] == "2026-10-05",
+        "the first quote is gone": rec["quote"] == "",
+    })
+
+
 @test("catch-up: a V6 refute still drops the finding, corrected or not")
 def v6_refute_drops():
     r = after_v6(verdict="refuted", how_checked="summary", note="The page gives no reply time.")

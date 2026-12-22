@@ -24,6 +24,10 @@ How a verdict is joined
   - Several rows for one finding: the strongest check wins (page or two sources beat a summary).
     Between equal checks the more cautious verdict wins. A disagreement is noted on the record.
   - A row marked corrected with no corrected_claim is read as unverified.
+  - A corrected record prints the validator's claim, so it takes the validator's source too: evidence_url becomes
+    source_url, evidence_date becomes source_date, and the first title goes. The first quote backed the first
+    wording: it is dropped, or replaced by the row's evidence_quote. The first source, quote and claim stay in notes.
+    A first_hand or disclosed record whose source moved to another website becomes third_party.
   - The catch-up checker (V6) runs last. It reads the record as the earlier validators left it.
     Its file is known by its agent id, however the file name is spelled: V6-catchup, v6-catchup, V6_catchup.
       - V6 refutes: the finding is dropped, whatever an earlier validator said.
@@ -303,7 +307,11 @@ def judge(agent, row, source_url, late=False):
         verdict, gap = "unverified", NO_CLAIM
     if verdict != "corrected":
         fix = ""
-    return {"agent": agent, "row": row, "said": said, "verdict": verdict, "how": how, "second": second, "fix": fix,
+    # what the corrected wording rests on: the page this validator checked against, its date and, when given, its words
+    words = row.get("evidence_quote")
+    basis = {"url": http(row.get("evidence_url")), "date": row.get("evidence_date"),
+             "quote": words.strip() if isinstance(words, str) else ""} if fix else None
+    return {"agent": agent, "row": row, "said": said, "verdict": verdict, "how": how, "second": second, "fix": fix, "basis": basis,
             "oddity": oddity, "gap": gap, "strength": 2 if how in ("page", "two_sources") else 1, "late": late}
 
 
@@ -338,6 +346,8 @@ def decide(cands, source_url):
         best["how"] = "page"
     best["second"] = next((j["second"] for j in agree if j["second"]), best["second"])
     best["fix"] = best["fix"] or (kept if best["verdict"] != "refuted" else "")
+    # the row that wrote the wording we print, not a later row that only agreed with it
+    best["basis"] = next((j["basis"] for j in judged if j["basis"] and j["fix"] == best["fix"]), None) if best["fix"] else None
     wordings = {j["fix"] for j in judged if j["fix"] and not j.get("upheld")}
     if len({j["verdict"] for j in judged}) > 1 or len(wordings) > 1:
         best["conflict"] = "; ".join(f"{j['agent']} {j['said']} ({j['how']})" for j in judged)
@@ -670,6 +680,12 @@ def main(argv=None):
                 counts["refuted"] += is_research
                 dropped.append({"id": fid, "claim": f.get("claim"), "why": row.get("note", "")})
                 continue
+            # A corrected claim rests on what the validator checked against, not on the researcher's page.
+            # The record takes that source and its date. The first quote backed the first wording, so it goes.
+            basis = win.get("basis") if win else None
+            first_url, moved = source_url, False
+            if basis and basis["url"] and basis["url"].rstrip("/") != source_url.strip().rstrip("/"):
+                source_url, moved = basis["url"], True
 
             # category first: it sets the freshness window and tells us which findings are about a person
             own_cat = (word(f, "category", name, where, "Category set from the id") or "").strip().lower()
@@ -708,6 +724,10 @@ def main(argv=None):
             if etype == "first_hand" and via != "page":
                 etype = "third_party" if via.startswith("connector:") else "disclosed"
                 notes["type"] = f"first_hand needs via page. Seen via '{via or 'unknown'}', so it is {etype}"
+            if moved and etype in ("first_hand", "disclosed") and is_second_source(first_url, source_url):
+                # the corrected wording rests on another website. Nobody showed that it is the account's own
+                notes["type"] = f"{etype} was the first source. The corrected claim rests on another website, so it is third_party"
+                etype = "third_party"
             if etype == "inferred" and cat == "channel":
                 cat = "volume"
             about_tool = str(f.get("about") or "").strip().lower() == "tool" or str(f.get("kind") or "").strip().lower() in TOOL_KINDS
@@ -715,6 +735,9 @@ def main(argv=None):
             # how strong the check was. Only a validator's own look counts: via says how the researcher saw it.
             # A live test is never set here: the SDR adds those records to dossier.json and the merge carries them.
             check_url = win["second"] if win else ""
+            if moved:  # the second source must sit on a different website from the source the record now names
+                others = (check_url, http(first_url)) if how == "two_sources" else (check_url,)  # the first page is the other of the two
+                check_url = next((u for u in others if u and is_second_source(source_url, u)), "")
 
             conf = word(f, "confidence", name, where, "Read as low")
             conf = conf if conf in CONF_RANK else "low"
@@ -722,7 +745,7 @@ def main(argv=None):
                 conf = "medium"
                 notes["confidence"] = "capped at medium: seen as a search summary only"
 
-            sdate, date_note = clean_date(f.get("source_date"), run)
+            sdate, date_note = clean_date(basis["date"] if moved else f.get("source_date"), run)
             if date_note:
                 notes["date"] = date_note
                 future_dates += "after the run date" in date_note
@@ -741,8 +764,15 @@ def main(argv=None):
             # choose the claim BEFORE relabelling a stale record, so a corrected claim is never lost
             fixed = win["fix"] if win else ""
             claim = fixed or str(f.get("claim") or "")
+            title, quote = str(f.get("source_title") or ""), str(f.get("quote") or "")[:300]
             if fixed:
                 notes["original_claim"] = str(f.get("claim") or "")[:200]
+                if quote:
+                    notes["original_quote"] = quote[:200]
+                quote = basis["quote"][:300] if basis else ""
+                if moved:
+                    notes["original_source"] = first_url[:200]
+                    title = ""  # the first title names the first page
             if win and win["gap"]:
                 notes["fact_check_gap"] = win["gap"]
             if stale and verdict in ("confirmed", "corrected"):
@@ -762,7 +792,7 @@ def main(argv=None):
 
             rec = {
                 "id": fid, "claim": claim, "evidence_type": etype, "source_url": source_url,
-                "source_title": str(f.get("source_title") or ""), "source_date": sdate, "quote": str(f.get("quote") or "")[:300],
+                "source_title": title, "source_date": sdate, "quote": quote,
                 "confidence": conf, "verdict": verdict, "how_checked": how, "via": via, "stale": stale, "category": cat,
                 "prospect_safe": ok,
             }
@@ -829,7 +859,7 @@ def main(argv=None):
         pre = prefix(r["id"])
         # the prefix becomes a file name. An odd id must never choose where a file is written
         by_prefix.setdefault(pre if re.fullmatch(r"[A-Za-z0-9]{1,12}", pre) else "other", []).append(r)
-    hidden = ("safe_for_prospect", "original_claim")
+    hidden = ("safe_for_prospect", "original_claim", "original_quote", "original_source")
     for pre, rows in by_prefix.items():
         lines = [f"# Evidence index {pre} — id | verdict | how checked | prospect | type | confidence | date | claim | notes",
                  "SAFE = may go to a prospect. PENDING = one real check away from safe (V6 tries it). internal = never.",
