@@ -96,7 +96,7 @@ td.n, th.n { text-align: right; padding-right: 0; }
 .st.breaks { background: var(--crit-bg); color: var(--crit-ink); } .st.breaks svg { fill: var(--crit); }
 .st.unknown { background: var(--soft); color: var(--muted); } .st.unknown svg { fill: var(--muted); }
 .st.sev1 { background: var(--warn-bg); color: var(--warn-ink); } .st.sev2 { background: var(--serious-bg); color: var(--serious-ink); } .st.sev3 { background: var(--crit-bg); color: var(--crit-ink); }
-.basis { font-size: 8.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 1px 5px; border-radius: 3px; background: var(--soft); color: var(--ink-2); white-space: nowrap; }
+.basis { font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 1px 5px; border-radius: 3px; background: var(--soft); color: var(--ink-2); white-space: nowrap; }
 .basis.estimate, .basis.inferred, .basis.assumption { background: repeating-linear-gradient(135deg, #eef0f4 0 3px, #fff 3px 6px); border: 1px dashed #b9bec8; }
 
 /* bars */
@@ -114,6 +114,9 @@ td.n, th.n { text-align: right; padding-right: 0; }
 .c.inf::after { content: ""; position: absolute; inset: 2px; border: 1.5px dashed rgba(255,255,255,.85); border-radius: 3px; }
 .c.l0.inf::after, .c.l1.inf::after, .c.l2.inf::after, .c.l3.inf::after { border-color: rgba(6,40,61,.6); }
 .c.idx { background: #fff; border: 1.5px solid var(--ink); color: var(--ink); }
+.c.idx.off { border: 1.5px dashed #9aa1ad; color: var(--ink2); }
+.c.idx .part { font-size: 8.5px; font-weight: 700; letter-spacing: .02em; }
+.c.idx sup { font-size: 8px; margin-left: 1px; }
 .legend { display: flex; gap: 12px; align-items: center; font-size: 9.5px; color: var(--ink-2); flex-wrap: wrap; }
 .legend .sw { width: 18px; height: 12px; border-radius: 3px; display: inline-block; vertical-align: -2px; margin-right: 4px; position: relative; }
 
@@ -170,6 +173,87 @@ td.n, th.n { text-align: right; padding-right: 0; }
 .copy { display: none; }
 @media screen { .copy { display: inline-block; border: 1px solid var(--line); background: #fff; border-radius: 6px; font: inherit; font-size: 9.5px; font-weight: 600; padding: 2px 8px; cursor: pointer; color: var(--brand-dark); } .copy:hover { background: var(--brand-tint); } }
 
+/* stamp: a short rule printed on internal pages */
+.stamp { display: inline-block; margin-top: 6px; padding: 3px 9px; border-radius: 5px; background: var(--ink); color: #fff; font-size: 9.5px; font-weight: 700; letter-spacing: .03em; line-height: 1.35; text-align: right; max-width: 380px; }
+.refs { font-size: 9px; color: var(--muted); white-space: nowrap; }
+.unk { color: var(--muted); font-style: italic; }
+
+/* incumbent scorecard. A mark is a symbol in a box: + ahead, = level, – behind, ? not known. Never colour alone. */
+table.score td { padding-top: 4px; padding-bottom: 4px; line-height: 1.32; }
+table.score td .tiny { line-height: 1.3; }
+.marks, .mkhead { display: flex; gap: 3px; }
+.mkhead { margin-top: 3px; }
+.mkhead span { width: 19px; text-align: center; letter-spacing: 0; color: var(--ink-2); }
+.mk { width: 19px; height: 19px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; line-height: 1; flex: none; }
+.mk.ahead { background: var(--s4); color: #fff; }
+.mk.level { background: var(--s1); color: #06224a; }
+.mk.behind { background: var(--serious-bg); color: var(--serious-ink); box-shadow: inset 0 0 0 1.5px var(--serious); }
+.mk.unk { background: repeating-linear-gradient(135deg, #f1efef 0 4px, #fff 4px 8px); color: var(--muted); box-shadow: inset 0 0 0 1px #c9cdd6; font-size: 11px; font-weight: 700; }
+.mk.sm { width: 15px; height: 15px; font-size: 11px; border-radius: 3px; vertical-align: middle; }
+.grade { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 3px; font-size: 9.5px; font-weight: 800; line-height: 1; vertical-align: middle; letter-spacing: 0; border: 1.5px solid var(--ink); color: var(--ink); background: #fff; }
+.grade.gA { background: var(--ink); color: #fff; }
+.grade.gB { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+.grade.gD { border-style: dashed; color: var(--ink-2); border-color: var(--ink-2); }
+.pill.play { background: var(--brand-dark); color: #fff; border-color: var(--brand-dark); }
+.pill.play.sit_beside { background: var(--brand-tint); color: var(--brand-dark); border-color: var(--brand-dark); }
+.pill.play.nurture { background: #fff; color: var(--ink-2); border-color: var(--ink-2); }
+.pill.play.leave_alone { background: #fff; color: var(--muted); border-style: dashed; border-color: #b9bec8; }
+.keyline { font-size: 9.5px; color: var(--ink-2); line-height: 1.7; }
+.keyline b { color: var(--ink); }
+.keyline .k { white-space: nowrap; margin-right: 9px; }
+.tl { display: grid; column-gap: 0; row-gap: 3px; align-items: center; font-size: 9.5px; }
+.tl .tlh { font-size: 9px; font-weight: 700; color: var(--muted); text-align: center; border-left: 1px solid var(--line); line-height: 1.3; }
+.tl .tly { font-size: 9px; font-weight: 700; color: var(--ink-2); padding-left: 4px; border-left: 1px solid #b9bec8; line-height: 1.3; }
+.tl .tlh.now { color: var(--ink); background: var(--soft); }
+.tl .tll { padding-right: 10px; line-height: 1.3; }
+.tl .tlbar { height: 13px; border-radius: 3px; background: var(--s4); }
+.tl .tlbar.low { background: repeating-linear-gradient(135deg, var(--s3) 0 5px, var(--s2) 5px 10px); }
+.tl .tlbar.medium { background: var(--s3); }
+.tl .tlbar.clipped { border-radius: 3px 0 0 3px; }
+.dcard { display: flex; flex-direction: column; gap: 8px; font-size: 10.6px; line-height: 1.38; min-width: 0; }
+.dcard h3 { font-size: 16px; line-height: 1.15; letter-spacing: -.01em; }
+.vsrow { display: flex; gap: 7px; align-items: flex-start; margin-top: 4px; }
+.vsrow .mk { margin-top: 0; }
+
+/* channel cards */
+.ccard { border: 1px solid var(--line); border-radius: 10px; padding: 10px 13px 9px; display: flex; flex-direction: column; gap: 7px; min-width: 0; font-size: 9.7px; line-height: 1.32; }
+.ccard.wide { padding: 13px 16px; gap: 10px; }
+.ccard.roomy { font-size: 11px; line-height: 1.42; gap: 13px; }
+.ccard.roomy .ccol { gap: 14px; }
+.ccard.roomy table.qtab td { padding-top: 4px; padding-bottom: 4px; }
+.ccard.roomy table.qtab td.ql { width: 100px; }
+.ccard.roomy table.qtab td.qb { width: 70px; }
+.ccard.roomy .cellrow { margin-bottom: 5px; }
+.ccols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; align-items: start; }
+.ccol { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.chead { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: 2px solid; border-image: var(--grad) 1; padding-bottom: 5px; }
+.cname { font-size: 14px; font-weight: 800; letter-spacing: -.01em; line-height: 1.15; }
+.cstats { text-align: right; color: var(--ink-2); white-space: nowrap; flex: none; }
+table.qtab { font-size: inherit; margin-top: 2px; }
+table.qtab td { padding: 2.2px 7px 2.2px 0; border-bottom: 1px solid var(--line); }
+table.qtab td.ql { font-weight: 700; white-space: nowrap; width: 84px; color: var(--ink); }
+table.qtab td.qb { width: 62px; padding-right: 0; text-align: right; }
+.playcell { display: flex; gap: 9px; align-items: flex-start; }
+.playcell .pl { width: 104px; flex: none; }
+.playcell .pl .tiny { margin-top: 2px; line-height: 1.25; }
+.aibox { background: var(--brand-tint); border-radius: 7px; padding: 6px 9px; margin-top: 3px; box-shadow: inset 3px 0 0 var(--brand); }
+.aibox > div { margin-top: 1.5px; }
+.aibox .ainame { font-size: 11.5px; font-weight: 800; }
+.cells { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; margin-top: 3px; }
+.cellrow { display: flex; gap: 6px; align-items: flex-start; margin-bottom: 3px; }
+.cellrow .c { width: 24px; height: 15px; min-height: 0; border-radius: 3px; font-size: 9.5px; font-weight: 800; flex: none; display: flex; align-items: center; justify-content: center; position: relative; }
+.cellrow .c.inf::after { inset: 1px; border-width: 1px; }
+
+/* paper paths */
+.path { display: grid; grid-template-columns: 178px 1fr; gap: 14px; padding: 9px 0 10px; border-bottom: 1px solid var(--line); align-items: stretch; }
+.path:last-of-type { border-bottom: 0; }
+.psteps { display: grid; gap: 6px; }
+.pstep { background: var(--soft); border-radius: 8px; padding: 7px 9px 7px; font-size: 9.8px; line-height: 1.34; min-width: 0; }
+.pstep .pn { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 9.5px; font-weight: 700; color: var(--ink); }
+.pstep .pn i { width: 17px; height: 17px; border-radius: 50%; background: var(--brand); color: #fff; font-style: normal; font-weight: 800; font-size: 10px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.pstep.end { background: repeating-linear-gradient(135deg, #f1efef 0 5px, #fff 5px 10px); border: 1px dashed #b9bec8; }
+.pstep.end .pn i { background: var(--ink-2); }
+
 /* screen navigation for the SDR cockpit view */
 .nav { display: none; }
 @media screen {
@@ -209,7 +293,7 @@ a { color: inherit; }
     <div class="row" style="flex:none;align-items:stretch">
       <div class="card soft grow" style="padding:10px 14px">
         <div class="label">How to read this</div>
-        <div class="small" style="margin-top:3px">We looked at your public service channels the way a customer sees them. This is a first view to test with you. Scores are outside-in estimates, not facts about your operation.</div>
+        <div class="small" style="margin-top:3px">We looked at your public service channels the way a customer sees them. This is a first view to test with you. It is an outside-in estimate, not a fact about your operation.</div>
       </div>
       <div class="card" style="padding:10px 14px;width:520px;flex:none;background:var(--good-bg);border-color:transparent">
         <div class="label" style="color:var(--good-ink)">What already works well</div>
@@ -254,36 +338,11 @@ a { color: inherit; }
 
     <div class="row" style="flex:none;align-items:stretch;gap:18px">
       <div class="card" style="flex:1;padding:10px 14px">
-        <div class="gauge">
-  <svg width="96" height="57.599999999999994" viewBox="0 0 120 72" role="img" aria-label="Experience maturity · outside-in estimate 60 out of 100">
-    <path d="M14 62 A46 46 0 0 1 106 62" fill="none" stroke="#e3e5ea" stroke-width="11" stroke-linecap="round"/>
-    <path d="M14 62 A46 46 0 0 1 106 62" fill="none" stroke="var(--brand)" stroke-width="11" stroke-linecap="round" stroke-dasharray="86.7 144.5"/>
-    <text x="60" y="58" text-anchor="middle" font-size="26" font-weight="800" fill="#0b0f1a" letter-spacing="-1">60</text>
-    <text x="60" y="70" text-anchor="middle" font-size="8" font-weight="600" fill="#7a808c">out of 100</text>
-  </svg>
-  <div>
-    <div class="label">Experience maturity · outside-in estimate</div>
-    <div class="b" style="font-size:15px;line-height:1.15;margin-top:2px">Level 3 of 5 · Connected</div>
-  </div>
-</div>
-        <div class="ladder"><span class="">1 Fragmented</span><span class="">2 Functional</span><span class="on">3 Connected</span><span class="">4 Orchestrated</span><span class="">5 Predictive</span></div>
-        <div class="tiny muted" style="margin-top:5px">Based on 27 of 35 signals visible from outside.</div>
-      </div>
-      <div class="card" style="flex:1;padding:10px 14px">
-        <div class="gauge">
-  <svg width="96" height="57.599999999999994" viewBox="0 0 120 72" role="img" aria-label="AI in service maturity · outside-in estimate 41 out of 100">
-    <path d="M14 62 A46 46 0 0 1 106 62" fill="none" stroke="#e3e5ea" stroke-width="11" stroke-linecap="round"/>
-    <path d="M14 62 A46 46 0 0 1 106 62" fill="none" stroke="var(--brand)" stroke-width="11" stroke-linecap="round" stroke-dasharray="59.3 144.5"/>
-    <text x="60" y="58" text-anchor="middle" font-size="26" font-weight="800" fill="#0b0f1a" letter-spacing="-1">41</text>
-    <text x="60" y="70" text-anchor="middle" font-size="8" font-weight="600" fill="#7a808c">out of 100</text>
-  </svg>
-  <div>
-    <div class="label">AI in service maturity · outside-in estimate</div>
-    <div class="b" style="font-size:15px;line-height:1.15;margin-top:2px">Level 2 of 5 · Assisted</div>
-  </div>
-</div>
-        <div class="ladder"><span class="">0 No AI</span><span class="">1 Rule-based</span><span class="on">2 Assisted</span><span class="">3 Generative</span><span class="">4 Agentic</span><span class="">5 Autonomous</span></div>
-        <div class="tiny muted" style="margin-top:5px">Based on 17 of 35 signals visible from outside.</div>
+        <div class="row" style="gap:18px">
+          <div class="grow"><div class="label">Experience maturity · the scale we use</div><div class="ladder"><span class="">1 Fragmented</span><span class="">2 Functional</span><span class="">3 Connected</span><span class="">4 Orchestrated</span><span class="">5 Predictive</span></div></div>
+          <div class="grow"><div class="label">AI in service maturity · the scale we use</div><div class="ladder"><span class="">0 No AI</span><span class="">1 Rule-based</span><span class="">2 Assisted</span><span class="">3 Generative</span><span class="">4 Agentic</span><span class="">5 Autonomous</span></div></div>
+        </div>
+        <div class="small ink2" style="margin-top:7px">We have not placed you on these scales. Most of what decides it is not public, and we would rather ask than guess.</div>
       </div>
       <div style="width:250px;flex:none;align-self:center" class="tiny muted">We look at each public support channel on five experience and five AI dimensions. Most of how service runs is not visible from outside. Your own data will sharpen this view.</div>
     </div>
@@ -295,8 +354,8 @@ a { color: inherit; }
   <div class="head">
     <div>
       <div class="kicker">From observation to opportunity</div>
-      <h1 class="hero">Three ideas to test together</h1>
-      <div class="sub">Each one builds on what you already have.</div>
+      <h1 class="hero">Three ideas that build on what works</h1>
+      <div class="sub">Each one keeps Navi and your app. None replaces them.</div>
     </div>
     <div class="tagright"><div class="wordmark"><span class="dots"><i style="background:var(--a1)"></i><i style="background:var(--a2)"></i><i style="background:var(--a3)"></i><i style="background:var(--a4)"></i></span>Sprinklr <small>Service</small></div></div>
   </div>
@@ -331,7 +390,7 @@ a { color: inherit; }
     <div class="row" style="flex:none;align-items:stretch">
       <div class="card tint" style="width:330px;flex:none;display:flex;flex-direction:column;justify-content:center">
         <div class="label">Value at stake · illustrative</div>
-        <div class="num" style="margin:6px 0 5px;font-size:30px;white-space:nowrap">US$4.6M – US$9.6M</div>
+        <div class="num" style="margin:6px 0 5px;font-size:30px;white-space:nowrap">US$2.2M – US$4.5M</div>
         <div class="tiny ink2">Per year, across five levers. Built on public estimates of your contact volume and independent cost benchmarks. Conservative by design. We would like to test it with your numbers.</div>
       </div>
       <div class="card grow">

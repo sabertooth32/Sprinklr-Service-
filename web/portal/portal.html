@@ -109,7 +109,7 @@ input.big{font-size:19px;padding:15px 16px;font-weight:600}
 
   <form class="card hero" id="form" novalidate>
     <label for="acct">Company name</label>
-    <input class="big" id="acct" type="text" placeholder="For example: Qantas" autocomplete="off" maxlength="80">
+    <input class="big" id="acct" type="text" placeholder="For example: Northstar Pacific Bank" autocomplete="off" maxlength="80">
     <div class="row">
       <div><label for="mkt">Main market <span class="hint">(optional)</span></label>
         <select id="mkt"><option value="">Let the research decide</option><option>Singapore</option><option>India</option><option>Australia / New Zealand</option><option>Japan</option><option>Southeast Asia</option><option>Hong Kong / Taiwan</option><option>Korea</option></select></div>
@@ -226,7 +226,8 @@ input.big{font-size:19px;padding:15px 16px;font-weight:600}
     ta.value = r.live_notes || "";
     right.appendChild(el("label", { for: "notes-" + r.id, style: "margin-top:14px", text: "My live-test notes" }));
     right.appendChild(ta);
-    var st = r.live_notes_status === "pending" ? "Notes saved. Your pack will be updated at the next pickup." : r.live_notes_status === "applied" ? "Your notes are in the latest pack." : "";
+    var NOTE_STATUS = { pending: "Notes saved. Your pack will be updated at the next pickup.", applying: "Your notes are being added to the pack now.", applied: "Your notes are in the latest pack.", failed: "Your notes could not be added. " + (typeof r.live_notes_note === "string" ? r.live_notes_note.slice(0, 200) : "Your pack is unchanged. Ask the owner.") };
+    var st = Object.prototype.hasOwnProperty.call(NOTE_STATUS, r.live_notes_status) ? NOTE_STATUS[r.live_notes_status] : "";
     right.appendChild(el("div", { class: "actions" }, [el("button", { class: "btn small", type: "button", text: "Update my pack with these notes", onclick: function () { saveNotes(r.id, ta.value); } }), st ? el("span", { class: "meta", text: st }) : null]));
     a.appendChild(el("div", { class: "detail" }, [el("div", { class: "cols" }, [left, right])]));
     return a;

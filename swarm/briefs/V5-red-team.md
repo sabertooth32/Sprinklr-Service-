@@ -18,6 +18,20 @@
 | Privacy | Anything personal about a named person |
 | Confidentiality | Anything that looks leaked or non-public |
 | Competitive misstep | Attacking an incumbent the reader chose |
+| Timing leak | Wording about a contract ending, a renewal or end of support in anything an SDR might say |
+| Guess shown as fact | A vendor named from a job advert as if the brand had announced it |
+
+## Read the scorecard say rules
+Open `R3j-incumbent-scorecard.json`. For every `scorecard` row, read `say_rule`, `ask_line` and `pitch_when` as Reader A would hear them.
+
+| Check | Fail when |
+|---|---|
+| `may_name` | The use is not public from the brand or the vendor, or the grade is C or D |
+| `ask_line` | It names a tool on an `ask_only` row, hints at contract timing, or sounds like we know their systems |
+| `pitch_when` | It leans on an incident, a job cut or a penalty |
+| Review signal | It is worded as if the account itself had complained about the tool |
+
+You may tighten a say rule: `may_name` → `ask_only` → `never_raise`. You may never loosen one.
 
 ## Output
 For each issue: where it is, why it is a risk, and the fix (rewrite, downgrade to internal-only, or delete).
@@ -25,6 +39,7 @@ Then list the 5 claims you consider safest and strongest for prospect-facing con
 
 ## Extra block
 `issues`: [{finding_ref_or_field, risk_type, why, fix, severity: "block"|"fix"|"note"}]
+`say_rule_review`: [{layer, business_unit, say_rule_proposed, say_rule_yours: "may_name"|"ask_only"|"never_raise", ask_line_ok: true|false, ask_line_fix, why}]
 `safe_for_prospect`: [{finding_ref, why}]
 `internal_only`: [{finding_ref, why}]
 `tone_guidance`: 3 bullets for how to talk to this specific account.

@@ -93,7 +93,7 @@ section[hidden]{display:none}
       <button role="tab" aria-selected="false" data-tab="packs">My packs <span id="count"></span></button>
       <button role="tab" aria-selected="false" data-tab="help">How it works</button>
     </nav>
-    <span class="who">Signed in as Priya (SDR)</span>
+    <span class="who">Signed in as a sample SDR</span>
   </div>
 </header>
 <div class="proto">Prototype for review. Sample data only. Nothing here starts a real run yet.</div>
@@ -107,9 +107,9 @@ section[hidden]{display:none}
 
   <form class="card hero" id="form">
     <label for="acct">Company name</label>
-    <input class="big" id="acct" type="text" placeholder="For example: Qantas" autocomplete="off" required>
+    <input class="big" id="acct" type="text" placeholder="For example: Northstar Pacific Bank" autocomplete="off" required>
     <div class="suggest" aria-label="Examples">
-      <button type="button" class="chip">Qantas</button><button type="button" class="chip">Bharti Airtel</button><button type="button" class="chip">Singtel</button><button type="button" class="chip">Tata Motors</button>
+      <button type="button" class="chip">Northstar Pacific Bank</button><button type="button" class="chip">Example Telco</button><button type="button" class="chip">Example Airline</button><button type="button" class="chip">Example Retailer</button>
     </div>
     <div class="row">
       <div><label for="mkt">Main market <span class="hint">(optional)</span></label>
@@ -158,14 +158,14 @@ section[hidden]{display:none}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-// Sample data. Northstar Pacific Bank is fictional.
+// Sample data. Every company here is fictional.
 var STAGES = ["Queued", "Researching", "Checking facts", "Writing", "Ready"];
 var packs = [
   {name:"Northstar Pacific Bank", by:"You", when:"Today, 09:10", stage:4, tier:"A", icp:92, exp:"60 · Connected", ai:"41 · Assisted",
    ways:["Let the web assistant hand over to a person","Carry context from app to phone","Answer faster in public"],
    contacts:5, open:3},
-  {name:"Qantas", by:"You", when:"Today, 11:42", stage:2},
-  {name:"Kestrel Mobile", by:"You", when:"Yesterday", stage:-1, why:"Weak fit (tier C, 48 of 100). Fewer than 100 service agents. No pack was built."}
+  {name:"Example Airline", by:"You", when:"Today, 11:42", stage:2},
+  {name:"Example Telco", by:"You", when:"Yesterday", stage:-1, why:"Weak fit (tier C, 48 of 100). Fewer than 100 service agents. No pack was built."}
 ];
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function card(p,i){

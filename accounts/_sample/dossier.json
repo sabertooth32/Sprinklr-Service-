@@ -6,8 +6,8 @@
   "region": "APJI. Fictional markets: Port Meridian (HQ), Selanta and the Orivu Islands",
   "focus": "FICTIONAL SAMPLE for engine testing. Retail banking service. No real company, person or source.",
   "validation": {
-   "facts_checked": 42,
-   "confirmed": 30,
+   "facts_checked": 67,
+   "confirmed": 55,
    "corrected": 3,
    "dropped": 6,
    "people_checked": 11,
@@ -17,7 +17,7 @@
      "gate": "G1 Facts",
      "by": "V1 and V2 fact-check agents",
      "status": "pass_with_notes",
-     "note": "42 facts checked. 3 corrected, 6 dropped, 2 unverified and 1 stale kept internal."
+     "note": "67 facts checked. 3 corrected, 6 dropped, 2 unverified and 1 stale kept internal. 5 not checked, kept internal."
     },
     {
      "gate": "G2 People",
@@ -37,8 +37,69 @@
      "status": "pass_with_notes",
      "note": "Outage, regulator and vendor findings set to internal only. No blocks open."
     }
+   ],
+   "limits": [
+    "No board paper was uploaded. Board figures come from public pages.",
+    "The review-site connector did not answer. Two tool reviews are search summaries.",
+    "Reviews in the Orivu Islands market were not searched."
    ]
-  }
+  },
+  "models": {
+   "R1-company": "opus / high",
+   "R2-buying-centres": "sonnet / medium",
+   "R3a-stack-voice": "sonnet / medium",
+   "R3b-stack-crm-ai": "sonnet / medium",
+   "R3c-stack-social-feedback": "sonnet / medium",
+   "R3j-incumbent-scorecard": "inherit / high",
+   "R4-channels-volume": "sonnet / medium",
+   "R5-voice-of-customer": "opus / medium",
+   "R6-journey-walk": "sonnet / medium",
+   "R7-ai-footprint": "opus / high",
+   "R8-why-now": "sonnet / medium",
+   "R9-people-hooks": "sonnet / medium",
+   "C1-channel-voice": "opus / medium",
+   "C2-channel-assistant-messaging": "opus / medium",
+   "C3-channel-social-complaints": "opus / medium",
+   "C4-channel-help-forms-email": "opus / medium",
+   "V1-factcheck-company-channels": "sonnet / medium",
+   "V2-factcheck-tech-ai": "opus / high",
+   "V3-people-check": "opus / high",
+   "V4-icp-judge": "sonnet / medium",
+   "V5-red-team": "inherit / high",
+   "V6-catchup": "sonnet / medium",
+   "D1-digest": "haiku / low",
+   "S1a-account-people": "opus / high",
+   "S1b-experience": "inherit / high",
+   "S1c-commercial-content": "inherit / high",
+   "B1-build": "sonnet / low",
+   "Q1-completeness": "sonnet / medium",
+   "Q2-plain-english": "sonnet / low",
+   "Q3-prospect-lens": "inherit / high",
+   "F1-fix": "opus / medium"
+  },
+  "connectors": [
+   {
+    "name": "Web search",
+    "reachable": true
+   },
+   {
+    "name": "Web page fetch",
+    "reachable": true
+   },
+   {
+    "name": "Contact data connector",
+    "reachable": true
+   },
+   {
+    "name": "Technographic connector",
+    "reachable": true
+   },
+   {
+    "name": "Review-site connector",
+    "reachable": false
+   }
+  ],
+  "reverify_by": "2026-12-22"
  },
  "snapshot": {
   "one_liner": "FICTIONAL SAMPLE. Northstar Pacific Bank is an invented Port Meridian retail bank. It serves about 6 million customers in three APJI markets.",
@@ -160,7 +221,7 @@
     "line": "Fragmentation",
     "max": 10,
     "points": 5,
-    "reason": "Four separate tools seen, but only two are confirmed. Half marks."
+    "reason": "Eight layers seen, but only three tools are confirmed. Half marks."
    },
    {
     "line": "AI ambition vs. reality",
@@ -244,7 +305,8 @@
    "urgency": "soon",
    "evidence": [
     "R8-03"
-   ]
+   ],
+   "board_row": 3
   },
   {
    "date": "2026-05",
@@ -254,7 +316,8 @@
    "urgency": "soon",
    "evidence": [
     "R1-02"
-   ]
+   ],
+   "board_row": 1
   },
   {
    "date": "2026-06",
@@ -264,18 +327,136 @@
    "urgency": "soon",
    "evidence": [
     "R7-03"
-   ]
+   ],
+   "board_row": 2
   },
   {
    "date": "2027",
    "type": "Possible tender (unverified)",
    "what": "Trade press and a forum post point to a platform tender and a contract renewal in 2027.",
-   "so_what": "Unverified. Test it in discovery. Never state it to the prospect.",
+   "so_what": "Unverified. The vendor's stated term runs to March 2028. Test it in discovery. Never state it.",
    "urgency": "background",
    "evidence": [
     "R8-04",
     "R3-04"
    ]
+  },
+  {
+   "date": "2028-12",
+   "type": "Vendor end of support",
+   "what": "VoxCore CX ends support for its on-premise platform in December 2028.",
+   "so_what": "Internal only. A telephony decision is likely in 2027 or 2028. Ask about plans. Never state the date.",
+   "urgency": "background",
+   "evidence": [
+    "R3a-01"
+   ]
+  }
+ ],
+ "board_agenda": [
+  {
+   "board_problem": "Cut the cost-to-income ratio to 45% by FY2028",
+   "board_metric": {
+    "name": "Cost-to-income ratio",
+    "value": "51.2%",
+    "period": "First half of FY2026"
+   },
+   "service_link": "Service cost sits inside the ratio. Fewer repeat contacts and shorter calls lower it.",
+   "linked": [
+    "phone",
+    "App callers identify themselves again on the hotline."
+   ],
+   "link_strength": "plausible",
+   "sdr_use": "ask",
+   "owner": "Chief Operating Officer",
+   "sprinklr_angle": "One desk for voice and digital. Context follows the customer, so calls get shorter.",
+   "read": "page",
+   "evidence": [
+    "R1-02",
+    "R1-05"
+   ]
+  },
+  {
+   "board_problem": "Move 80% of service contacts to digital channels by 2028",
+   "board_metric": {
+    "name": "Service contacts that start on digital",
+    "value": "62%",
+    "period": "First half of FY2026"
+   },
+   "service_link": "Digital channels must finish requests. Today the assistant and WhatsApp send customers back to the phone.",
+   "linked": [
+    "web-bot",
+    "whatsapp",
+    "The web assistant cannot hand a customer to a person."
+   ],
+   "link_strength": "direct",
+   "sdr_use": "say",
+   "owner": "Chief Digital Officer",
+   "sprinklr_angle": "Let the assistant finish tasks. Hand over to a person with the conversation attached.",
+   "read": "page",
+   "evidence": [
+    "R1-02",
+    "R1-06"
+   ]
+  },
+  {
+   "board_problem": "Handle complaints faster before times become public in 2027",
+   "board_metric": {
+    "name": "Complaints to the ombudsman",
+    "value": "1,120, up 18%",
+    "period": "2025"
+   },
+   "service_link": "Slow written replies and redirected social posts lengthen complaints. Executive bonus includes a complaints measure.",
+   "linked": [
+    "secure-msg",
+    "social",
+    "Secure messages wait days, and follow-ups start again."
+   ],
+   "link_strength": "plausible",
+   "sdr_use": "ask",
+   "owner": "Chief Customer Officer",
+   "sprinklr_angle": "One record per complaint across channels. Progress updates the customer does not have to chase.",
+   "read": "summary",
+   "evidence": [
+    "R8-03",
+    "R1-03",
+    "R1-04",
+    "R5-06"
+   ]
+  },
+  {
+   "board_problem": "Grow small-business lending in Selanta",
+   "board_metric": {
+    "name": "Small-business loan growth, Selanta",
+    "value": "9%",
+    "period": "First half of FY2026, year on year"
+   },
+   "service_link": "No public link to customer service found. Know it. Do not build a pitch on it.",
+   "linked": [],
+   "link_strength": "none_found",
+   "sdr_use": "know_only",
+   "owner": "Head of Business Banking",
+   "sprinklr_angle": "None today. Business customers use the same hotline, so ask how they are served.",
+   "read": "summary",
+   "evidence": [
+    "R1-07"
+   ]
+  }
+ ],
+ "upcoming_dates": [
+  {
+   "date": "2027-01",
+   "event": "Banks must start publishing complaint-handling times.",
+   "use": "Ask how they will measure follow-up. Do not open with the rule."
+  },
+  {
+   "date": "2027-03",
+   "event": "Annual report and full-year results for FY2026.",
+   "use": "Refresh the board agenda. Check the digital share and the cost ratio."
+  },
+  {
+   "date": "2028-12",
+   "event": "Vendor support ends for the on-premise telephony platform.",
+   "use": "Internal only. Ask about telephony plans. Never state the date."
   }
  ],
  "entry_points": [
@@ -295,7 +476,8 @@
     "R6-02",
     "R7-02",
     "R4-19"
-   ]
+   ],
+   "board_row": 2
   },
   {
    "rank": 2,
@@ -313,7 +495,8 @@
     "R6-05",
     "R4-03",
     "R4-13"
-   ]
+   ],
+   "board_row": 1
   },
   {
    "rank": 3,
@@ -329,7 +512,8 @@
    "evidence": [
     "R5-05",
     "R8-03"
-   ]
+   ],
+   "board_row": 3
   }
  ],
  "buying_centres": [
@@ -393,6 +577,11 @@
    ],
    "evidence": [
     "R9-01"
+   ],
+   "lusha_id": "sample-0001",
+   "career": [
+    "Group Head of Customer Service, Northstar Pacific Bank, from July 2026",
+    "Head of Service Operations, Northstar Pacific Bank, 2022 to 2026"
    ]
   },
   {
@@ -418,6 +607,11 @@
    "evidence": [
     "R9-03",
     "R7-03"
+   ],
+   "lusha_id": "sample-0002",
+   "career": [
+    "Head of Conversational AI, Northstar Pacific Bank, from 2024",
+    "Product lead for Navi, Northstar Pacific Bank, 2022 to 2024"
    ]
   },
   {
@@ -492,6 +686,9 @@
    ],
    "evidence": [
     "R9-03"
+   ],
+   "career": [
+    "Head of Contact Centre Technology, Northstar Pacific Bank, from 2023"
    ]
   },
   {
@@ -692,7 +889,116 @@
       "R6-05"
      ]
     }
-   }
+   },
+   "languages": [
+    "English",
+    "Mandarin",
+    "Malay"
+   ],
+   "questions": [
+    {
+     "id": "get_in",
+     "answer": "Numbers on the contact page and a 'Call us' button in the app. Open 24/7.",
+     "basis": "observed",
+     "evidence": [
+      "R4-01"
+     ]
+    },
+    {
+     "id": "first_contact",
+     "answer": "A recorded welcome, then a five-option keypad menu.",
+     "basis": "observed",
+     "evidence": [
+      "R6-05"
+     ]
+    },
+    {
+     "id": "identity_step",
+     "answer": "Before an agent helps. Every caller gives card number and ID, even from the app.",
+     "basis": "observed",
+     "evidence": [
+      "R6-05"
+     ]
+    },
+    {
+     "id": "time_to_answer",
+     "answer": "The bank states an average peak wait of 5 min 40 s. A callback is offered after ten minutes.",
+     "basis": "disclosed",
+     "evidence": [
+      "R4-03",
+      "C1-01"
+     ]
+    },
+    {
+     "id": "finishes_here",
+     "answer": "Most requests. The bank states that 71% of calls are resolved first time.",
+     "basis": "disclosed",
+     "evidence": [
+      "R4-03"
+     ]
+    },
+    {
+     "id": "sent_elsewhere",
+     "answer": "Card dispute outcomes follow by letter. Address changes go to the app or a branch.",
+     "basis": "observed",
+     "evidence": [
+      "R6-10",
+      "R6-11"
+     ]
+    },
+    {
+     "id": "reach_person",
+     "answer": "Press 0 at any point in the menu.",
+     "basis": "observed",
+     "evidence": [
+      "R6-05"
+     ]
+    },
+    {
+     "id": "context_carries",
+     "answer": "No. A verified app session does not carry over to the call.",
+     "basis": "observed",
+     "evidence": [
+      "R6-05"
+     ]
+    },
+    {
+     "id": "afterwards",
+     "answer": null,
+     "basis": "unknown",
+     "evidence": [],
+     "how_to_see": "Ask: what does a caller receive after the call ends?"
+    },
+    {
+     "id": "public_failures",
+     "answer": "Long holds at peak. Callers are passed between app, chat and phone.",
+     "basis": "customer_reported",
+     "evidence": [
+      "R5-02",
+      "R5-08"
+     ]
+    }
+   ],
+   "top_complaints": [
+    {
+     "theme": "Long holds at peak",
+     "evidence": [
+      "R5-02"
+     ]
+    },
+    {
+     "theme": "Passed between app, chat and phone",
+     "evidence": [
+      "R5-08"
+     ]
+    },
+    {
+     "theme": "Asked for card number and ID again",
+     "evidence": [
+      "R6-05"
+     ]
+    }
+   ]
   },
   {
    "id": "web-bot",
@@ -709,7 +1015,7 @@
     "basis": "estimate",
     "method": "About 25M help-page visits a year x 12% assistant open rate (R4-19). Not counted as assisted contacts."
    },
-   "incumbent": "in-house",
+   "incumbent": "In-house",
    "strengths": "Always on, no login, instant answers in three languages.",
    "headline_gap": "No live hand-over: asking for a person returns a phone number.",
    "experience": {
@@ -791,7 +1097,155 @@
       "R6-02"
      ]
     }
-   }
+   },
+   "languages": [
+    "English",
+    "Mandarin",
+    "Malay"
+   ],
+   "questions": [
+    {
+     "id": "get_in",
+     "answer": "A chat bubble on every help page. No login. Open 24/7.",
+     "basis": "observed",
+     "evidence": [
+      "R6-01"
+     ]
+    },
+    {
+     "id": "first_contact",
+     "answer": "Navi, a labelled virtual assistant. The customer types a question.",
+     "basis": "observed",
+     "evidence": [
+      "R6-01"
+     ]
+    },
+    {
+     "id": "identity_step",
+     "answer": "None. Navi works without a login, so it cannot see accounts.",
+     "basis": "observed",
+     "evidence": [
+      "R6-01"
+     ]
+    },
+    {
+     "id": "time_to_answer",
+     "answer": "Instant, the help page says. A live test got a first answer in 15 seconds.",
+     "basis": "observed",
+     "evidence": [
+      "R6-01",
+      "LT-1"
+     ]
+    },
+    {
+     "id": "finishes_here",
+     "answer": "Questions answered from help content. The bank says Navi resolves 58% of web chats alone.",
+     "basis": "disclosed",
+     "evidence": [
+      "R7-02"
+     ]
+    },
+    {
+     "id": "sent_elsewhere",
+     "answer": "Card disputes, and any request for a person, go to the hotline or a callback form.",
+     "basis": "observed",
+     "evidence": [
+      "R6-02",
+      "LT-1"
+     ]
+    },
+    {
+     "id": "reach_person",
+     "answer": "Not possible in the chat. Navi gives the hotline number and a callback form.",
+     "basis": "observed",
+     "evidence": [
+      "R6-02",
+      "LT-1"
+     ]
+    },
+    {
+     "id": "context_carries",
+     "answer": "No. The customer starts again on the phone.",
+     "basis": "observed",
+     "evidence": [
+      "R6-02"
+     ]
+    },
+    {
+     "id": "afterwards",
+     "answer": null,
+     "basis": "unknown",
+     "evidence": [],
+     "how_to_see": "Live test: LT-4. Note whether Navi offers a transcript or a survey at the end."
+    },
+    {
+     "id": "public_failures",
+     "answer": "Reviews say the assistant loops and cannot reach a person.",
+     "basis": "customer_reported",
+     "evidence": [
+      "C2-02"
+     ]
+    }
+   ],
+   "ai_inventory": [
+    {
+     "name": "Navi",
+     "kind": "customer_facing",
+     "built_or_bought": "built",
+     "platform": "In-house",
+     "launched": "2023",
+     "where_it_appears": "Chat bubble on every help page. No login.",
+     "says_it_completes": [
+      "Answers common questions from help content",
+      "Shares guides, such as the card dispute guide"
+     ],
+     "hands_off_when": "It cannot connect to a person. It gives the hotline number and a callback form.",
+     "disclosed_metrics": [
+      {
+       "name": "Web chats resolved without a person",
+       "value": "58%",
+       "date": "FY2025",
+       "definition": "The bank's own figure. The report does not define 'resolved'."
+      }
+     ],
+     "customer_reaction": {
+      "for": "Fast and always on. 22 of 80 reviews praise its speed.",
+      "against": "31 of 80 reviews say it loops or cannot reach a person.",
+      "sample_note": "80 public reviews that mention the assistant, read in November 2026."
+     },
+     "unknowns": [
+      {
+       "question": "How does the bank define 'resolved'?",
+       "how_to_see": "Ask: how do you define 'resolved' for Navi?"
+      },
+      {
+       "question": "Does Navi offer a transcript or a survey at the end?",
+       "how_to_see": "Live test: LT-4. Note any transcript or survey offer."
+      }
+     ],
+     "evidence": [
+      "R6-01",
+      "R6-02",
+      "R7-02",
+      "C2-02",
+      "LT-1"
+     ]
+    }
+   ],
+   "top_complaints": [
+    {
+     "theme": "Cannot reach a person",
+     "evidence": [
+      "C2-02"
+     ]
+    },
+    {
+     "theme": "Loops on harder questions",
+     "evidence": [
+      "C2-02"
+     ]
+    }
+   ]
   },
   {
    "id": "app-chat",
@@ -888,7 +1342,178 @@
       "R7-05"
      ]
     }
-   }
+   },
+   "languages": [
+    "English",
+    "Mandarin"
+   ],
+   "questions": [
+    {
+     "id": "get_in",
+     "answer": "The Help tab inside the mobile app. Login needed. Agents work 8am to 10pm.",
+     "basis": "observed",
+     "evidence": [
+      "R4-07"
+     ]
+    },
+    {
+     "id": "first_contact",
+     "answer": "An agent queue. For 300,000 pilot customers, Navi Plus answers first.",
+     "basis": "disclosed",
+     "evidence": [
+      "R7-03"
+     ]
+    },
+    {
+     "id": "identity_step",
+     "answer": "At app login. No further check is described for the chat.",
+     "basis": "observed",
+     "evidence": [
+      "R4-07"
+     ]
+    },
+    {
+     "id": "time_to_answer",
+     "answer": "The bank states a median first reply of 1 min 50 s.",
+     "basis": "disclosed",
+     "evidence": [
+      "R4-03"
+     ]
+    },
+    {
+     "id": "finishes_here",
+     "answer": "Agents freeze cards and change limits. In the pilot, Navi Plus also updates an address.",
+     "basis": "observed",
+     "evidence": [
+      "R4-07",
+      "C2-01"
+     ]
+    },
+    {
+     "id": "sent_elsewhere",
+     "answer": null,
+     "basis": "unknown",
+     "evidence": [],
+     "how_to_see": "Ask: which chat requests still end with a request to call?"
+    },
+    {
+     "id": "reach_person",
+     "answer": null,
+     "basis": "unknown",
+     "evidence": [],
+     "how_to_see": "Live test: LT-7, real customers only. Note how the assistant passes you to an agent."
+    },
+    {
+     "id": "context_carries",
+     "answer": "Inside the app, yes. Chat history is kept for 90 days. It does not reach the hotline.",
+     "basis": "observed",
+     "evidence": [
+      "R4-07",
+      "R6-05"
+     ]
+    },
+    {
+     "id": "afterwards",
+     "answer": null,
+     "basis": "unknown",
+     "evidence": [],
+     "how_to_see": "Live test: LT-7, real customers only. Note any summary or survey after the chat."
+    },
+    {
+     "id": "public_failures",
+     "answer": "Closed overnight. Some pilot users say the assistant loops.",
+     "basis": "customer_reported",
+     "evidence": [
+      "R4-07",
+      "C2-02"
+     ]
+    }
+   ],
+   "ai_inventory": [
+    {
+     "name": "Navi Plus",
+     "kind": "customer_facing",
+     "built_or_bought": "mixed",
+     "platform": "In-house, on a licensed language model. The supplier is not named.",
+     "launched": "June 2026 (pilot)",
+     "where_it_appears": "Help tab in the app, for 300,000 pilot customers.",
+     "says_it_completes": [
+      "Freeze a card",
+      "Change a card limit",
+      "Update an address"
+     ],
+     "hands_off_when": "Not public. The release does not say how a customer reaches an agent.",
+     "disclosed_metrics": [
+      {
+       "name": "Pilot customers",
+       "value": "300,000",
+       "date": "June 2026",
+       "definition": "Customers given access. Not a usage figure."
+      }
+     ],
+     "customer_reaction": {
+      "for": "Praised for speed on simple card tasks.",
+      "against": "Some reviews say it loops before offering an agent.",
+      "sample_note": "80 public reviews that mention the assistant, read in November 2026. Web and app are mixed."
+     },
+     "unknowns": [
+      {
+       "question": "How does a pilot customer get from Navi Plus to an agent?",
+       "how_to_see": "Live test: LT-7, real customers only. Note the hand-over."
+      },
+      {
+       "question": "What share of pilot chats does it finish?",
+       "how_to_see": "Ask: what share of pilot chats does Navi Plus finish alone?"
+      },
+      {
+       "question": "Who supplies the language model?",
+       "how_to_see": "Ask: which model sits behind Navi Plus? Do not guess."
+      }
+     ],
+     "evidence": [
+      "R7-03",
+      "C2-01",
+      "R7-07",
+      "C2-02"
+     ]
+    },
+    {
+     "name": "AI reply suggestions",
+     "kind": "staff_side",
+     "built_or_bought": "unknown",
+     "platform": "Not public",
+     "launched": "June 2026 (test)",
+     "where_it_appears": "The agent screen, for 200 chat agents.",
+     "says_it_completes": [
+      "Suggests replies that an agent edits and sends"
+     ],
+     "hands_off_when": "Not applicable. The agent stays in control.",
+     "disclosed_metrics": [],
+     "unknowns": [
+      {
+       "question": "Who supplies it, and is it part of the case tool?",
+       "how_to_see": "Ask: where do the reply suggestions come from?"
+      }
+     ],
+     "evidence": [
+      "R7-03"
+     ]
+    }
+   ],
+   "top_complaints": [
+    {
+     "theme": "Closed overnight",
+     "evidence": [
+      "R4-07"
+     ]
+    },
+    {
+     "theme": "The pilot assistant loops",
+     "evidence": [
+      "C2-02"
+     ]
+    }
+   ]
   },
   {
    "id": "secure-msg",
@@ -977,7 +1602,111 @@
      "basis": "not_visible",
      "note": "Not visible from outside. Confirm in discovery."
     }
-   }
+   },
+   "languages": [
+    "English"
+   ],
+   "questions": [
+    {
+     "id": "get_in",
+     "answer": "The app inbox, or a web contact form with nine fixed topics.",
+     "basis": "observed",
+     "evidence": [
+      "R4-11"
+     ]
+    },
+    {
+     "id": "first_contact",
+     "answer": "A form. No suggested answers appear before sending.",
+     "basis": "observed",
+     "evidence": [
+      "R4-11"
+     ]
+    },
+    {
+     "id": "identity_step",
+     "answer": null,
+     "basis": "unknown",
+     "evidence": [],
+     "how_to_see": "Ask: how do you verify a customer who writes through the web form?"
+    },
+    {
+     "id": "time_to_answer",
+     "answer": "The bank aims to reply within three working days. Some reviews report longer.",
+     "basis": "disclosed",
+     "evidence": [
+      "R4-11",
+      "R5-02"
+     ]
+    },
+    {
+     "id": "finishes_here",
+     "answer": null,
+     "basis": "unknown",
+     "evidence": [],
+     "how_to_see": "Ask: which written requests close with one reply?"
+    },
+    {
+     "id": "sent_elsewhere",
+     "answer": null,
+     "basis": "unknown",
+     "evidence": [],
+     "how_to_see": "Ask: how many secure messages end with a request to call?"
+    },
+    {
+     "id": "reach_person",
+     "answer": "A person replies to every message. There is no live option here.",
+     "basis": "observed",
+     "evidence": [
+      "R4-11"
+     ]
+    },
+    {
+     "id": "context_carries",
+     "answer": "No. Replies come from a no-reply address. A follow-up starts a new message.",
+     "basis": "observed",
+     "evidence": [
+      "R4-11"
+     ]
+    },
+    {
+     "id": "afterwards",
+     "answer": "Complaints are acknowledged within two working days. Nothing else is stated.",
+     "basis": "observed",
+     "evidence": [
+      "C3-01"
+     ]
+    },
+    {
+     "id": "public_failures",
+     "answer": "Slow replies. 14 of 120 reviews mention them.",
+     "basis": "customer_reported",
+     "evidence": [
+      "R5-02",
+      "R5-10"
+     ]
+    }
+   ],
+   "top_complaints": [
+    {
+     "theme": "Slow replies",
+     "evidence": [
+      "R5-02"
+     ]
+    },
+    {
+     "theme": "Follow-ups start again",
+     "evidence": [
+      "R4-11"
+     ]
+    },
+    {
+     "theme": "One unchecked report of a two-week wait",
+     "evidence": [
+      "R5-10"
+     ]
+    }
+   ]
   },
   {
    "id": "whatsapp",
@@ -994,7 +1723,7 @@
     "basis": "disclosed",
     "method": "Disclosed first-year total (R4-12). High case assumes launch in the third market."
    },
-   "incumbent": "Pingline Messaging (likely)",
+   "incumbent": "Pingline Messaging",
    "strengths": "Popular new channel: 1.5 million conversations in its first year.",
    "headline_gap": "Cannot handle account questions; customers go to the app or hotline.",
    "experience": {
@@ -1072,7 +1801,101 @@
       "R4-13"
      ]
     }
-   }
+   },
+   "languages": [
+    "English",
+    "Malay"
+   ],
+   "questions": [
+    {
+     "id": "get_in",
+     "answer": "A verified number on the contact page. Live in two of three markets.",
+     "basis": "observed",
+     "evidence": [
+      "R4-13",
+      "R4-12"
+     ]
+    },
+    {
+     "id": "first_contact",
+     "answer": "A six-option menu.",
+     "basis": "observed",
+     "evidence": [
+      "R4-13"
+     ]
+    },
+    {
+     "id": "identity_step",
+     "answer": "None. The channel cannot verify a customer.",
+     "basis": "observed",
+     "evidence": [
+      "R4-13"
+     ]
+    },
+    {
+     "id": "time_to_answer",
+     "answer": "Menu replies are instant. Agents usually reply within 10 minutes, 8am to 8pm.",
+     "basis": "disclosed",
+     "evidence": [
+      "R4-13"
+     ]
+    },
+    {
+     "id": "finishes_here",
+     "answer": "General questions only.",
+     "basis": "observed",
+     "evidence": [
+      "R4-13"
+     ]
+    },
+    {
+     "id": "sent_elsewhere",
+     "answer": "Any account question goes to the app or the hotline.",
+     "basis": "observed",
+     "evidence": [
+      "R4-13",
+      "C2-03"
+     ]
+    },
+    {
+     "id": "reach_person",
+     "answer": "Type AGENT at any time.",
+     "basis": "observed",
+     "evidence": [
+      "R4-13"
+     ]
+    },
+    {
+     "id": "context_carries",
+     "answer": null,
+     "basis": "unknown",
+     "evidence": [],
+     "how_to_see": "Live test: LT-3. Note whether the agent can see an earlier contact."
+    },
+    {
+     "id": "afterwards",
+     "answer": null,
+     "basis": "unknown",
+     "evidence": [],
+     "how_to_see": "Live test: LT-3. Note any closing message or survey."
+    },
+    {
+     "id": "public_failures",
+     "answer": "Forum posts say agents ask customers to call for anything about an account.",
+     "basis": "customer_reported",
+     "evidence": [
+      "C2-03"
+     ]
+    }
+   ],
+   "top_complaints": [
+    {
+     "theme": "Told to call for account questions",
+     "evidence": [
+      "C2-03"
+     ]
+    }
+   ]
   },
   {
    "id": "social",
@@ -1089,7 +1912,7 @@
     "basis": "estimate",
     "method": "About 960 public service posts counted in one October week x 52 x 7 private messages per public post (assumption)."
    },
-   "incumbent": "Chorus Social (possible)",
+   "incumbent": "Possibly Chorus Social",
    "strengths": "Staffed 12 hours a day; replies are signed by a person.",
    "headline_gap": "Median first reply over four hours; most replies redirect the customer.",
    "experience": {
@@ -1161,7 +1984,102 @@
      "basis": "not_visible",
      "note": "Not visible from outside. Confirm in discovery."
     }
-   }
+   },
+   "languages": [
+    "English"
+   ],
+   "questions": [
+    {
+     "id": "get_in",
+     "answer": "Brand pages listed on the contact page. Public posts or private messages.",
+     "basis": "observed",
+     "evidence": [
+      "R4-01"
+     ]
+    },
+    {
+     "id": "first_contact",
+     "answer": "A person on the social team, 9am to 9pm. Replies are signed with initials.",
+     "basis": "observed",
+     "evidence": [
+      "R5-05"
+     ]
+    },
+    {
+     "id": "identity_step",
+     "answer": null,
+     "basis": "unknown",
+     "evidence": [],
+     "how_to_see": "Ask: how do you verify a customer who writes on a social page?"
+    },
+    {
+     "id": "time_to_answer",
+     "answer": "The median first public reply took 4 h 10 min in a sample of 60 posts.",
+     "basis": "observed",
+     "evidence": [
+      "R5-05"
+     ]
+    },
+    {
+     "id": "finishes_here",
+     "answer": null,
+     "basis": "unknown",
+     "evidence": [],
+     "how_to_see": "Ask: which service questions can the social team close themselves?"
+    },
+    {
+     "id": "sent_elsewhere",
+     "answer": "44 of 60 public replies sent the customer to a private message or the hotline.",
+     "basis": "observed",
+     "evidence": [
+      "R5-05"
+     ]
+    },
+    {
+     "id": "reach_person",
+     "answer": "Every reply comes from a person.",
+     "basis": "observed",
+     "evidence": [
+      "R5-05"
+     ]
+    },
+    {
+     "id": "context_carries",
+     "answer": null,
+     "basis": "unknown",
+     "evidence": [],
+     "how_to_see": "Ask: does the hotline see the social conversation when the customer calls?"
+    },
+    {
+     "id": "afterwards",
+     "answer": null,
+     "basis": "unknown",
+     "evidence": [],
+     "how_to_see": "Live test: LT-6. Read ten public threads. Note any follow-up after the first reply."
+    },
+    {
+     "id": "public_failures",
+     "answer": "Slow first replies and template answers, in public view.",
+     "basis": "observed",
+     "evidence": [
+      "R5-05"
+     ]
+    }
+   ],
+   "top_complaints": [
+    {
+     "theme": "Slow first replies",
+     "evidence": [
+      "R5-05"
+     ]
+    },
+    {
+     "theme": "Template answers that redirect",
+     "evidence": [
+      "R5-05"
+     ]
+    }
+   ]
   },
   {
    "id": "branches",
@@ -1236,77 +2154,907 @@
      "basis": "not_visible",
      "note": "Not visible from outside. Confirm in discovery."
     }
-   }
+   },
+   "languages": [
+    "English",
+    "Mandarin",
+    "Malay"
+   ],
+   "questions": [
+    {
+     "id": "get_in",
+     "answer": "84 branches. The locator shows live queue times and takes appointments.",
+     "basis": "observed",
+     "evidence": [
+      "R4-15"
+     ]
+    },
+    {
+     "id": "first_contact",
+     "answer": null,
+     "basis": "unknown",
+     "evidence": [],
+     "how_to_see": "Ask: who greets a customer in a branch, and what do they see?"
+    },
+    {
+     "id": "identity_step",
+     "answer": "Photo ID is needed for an address change in a branch.",
+     "basis": "observed",
+     "evidence": [
+      "R6-11"
+     ]
+    },
+    {
+     "id": "time_to_answer",
+     "answer": "A live queue time is shown for each branch. No average is published.",
+     "basis": "observed",
+     "evidence": [
+      "R4-15"
+     ]
+    },
+    {
+     "id": "finishes_here",
+     "answer": "Address changes, with photo ID. Other tasks are not listed.",
+     "basis": "observed",
+     "evidence": [
+      "R6-11"
+     ]
+    },
+    {
+     "id": "sent_elsewhere",
+     "answer": null,
+     "basis": "unknown",
+     "evidence": [],
+     "how_to_see": "Ask: which requests do branches send to the hotline?"
+    },
+    {
+     "id": "reach_person",
+     "answer": "Branches are staffed by people, in business hours.",
+     "basis": "observed",
+     "evidence": [
+      "R4-15"
+     ]
+    },
+    {
+     "id": "context_carries",
+     "answer": null,
+     "basis": "unknown",
+     "evidence": [],
+     "how_to_see": "Ask: can branch staff see a customer's earlier chats and calls?"
+    },
+    {
+     "id": "afterwards",
+     "answer": null,
+     "basis": "unknown",
+     "evidence": [],
+     "how_to_see": "Ask: what does a customer receive after a branch visit?"
+    },
+    {
+     "id": "public_failures",
+     "answer": null,
+     "basis": "unknown",
+     "evidence": [],
+     "how_to_see": "Ask: what do branch customers complain about most? Map reviews were not searched."
+    }
+   ]
+  },
+  {
+   "id": "help-centre",
+   "name": "Help centre and search",
+   "type": "self_service",
+   "market": "All three markets",
+   "entry_point": "Help link on every page and in the app",
+   "hours": "24/7",
+   "login_required": false,
+   "languages": [
+    "English",
+    "Mandarin",
+    "Malay"
+   ],
+   "exclude_from_index": true,
+   "volume": null,
+   "strengths": "About 420 articles with search, open to everyone.",
+   "headline_gap": "Guides explain the steps, then end with a phone number.",
+   "experience": {
+    "access": {
+     "score": 4,
+     "basis": "observed",
+     "note": "A Help link on every page. About 420 articles with search.",
+     "evidence": [
+      "C4-01"
+     ]
+    },
+    "speed": {
+     "score": 4,
+     "basis": "observed",
+     "note": "A dispute search returns the right guide first.",
+     "evidence": [
+      "C4-02"
+     ]
+    },
+    "resolution": {
+     "score": 2,
+     "basis": "observed",
+     "note": "Guides explain steps. They do not complete them.",
+     "evidence": [
+      "C4-02"
+     ]
+    },
+    "continuity": {
+     "score": null,
+     "basis": "not_visible",
+     "note": "Not visible from outside. Confirm in discovery."
+    },
+    "personal": {
+     "score": null,
+     "basis": "not_visible",
+     "note": "Not visible from outside. Confirm in discovery."
+    }
+   },
+   "ai": {
+    "self_service_ai": {
+     "score": 1,
+     "basis": "observed",
+     "note": "Keyword search and topic tiles. No suggested answers.",
+     "evidence": [
+      "C4-01"
+     ]
+    },
+    "agent_assist": {
+     "score": null,
+     "basis": "not_visible",
+     "note": "No human agents on this channel."
+    },
+    "smart_routing": {
+     "score": null,
+     "basis": "not_visible",
+     "note": "Not visible from outside. Confirm in discovery."
+    },
+    "insight_quality": {
+     "score": null,
+     "basis": "not_visible",
+     "note": "Not visible from outside. Confirm in discovery."
+    },
+    "trust_control": {
+     "score": null,
+     "basis": "not_visible",
+     "note": "Not visible from outside. Confirm in discovery."
+    }
+   },
+   "questions": [
+    {
+     "id": "get_in",
+     "answer": "A Help link on every page and in the app. No login.",
+     "basis": "observed",
+     "evidence": [
+      "C4-01"
+     ]
+    },
+    {
+     "id": "first_contact",
+     "answer": "A search box and topic tiles. Navi's chat bubble sits on each page.",
+     "basis": "observed",
+     "evidence": [
+      "C4-01",
+      "R6-01"
+     ]
+    },
+    {
+     "id": "identity_step",
+     "answer": "None.",
+     "basis": "observed",
+     "evidence": [
+      "C4-01"
+     ]
+    },
+    {
+     "id": "time_to_answer",
+     "answer": "A search for a card dispute returns the right guide first.",
+     "basis": "observed",
+     "evidence": [
+      "C4-02"
+     ]
+    },
+    {
+     "id": "finishes_here",
+     "answer": "Reading only. Guides explain the steps but do not complete them.",
+     "basis": "observed",
+     "evidence": [
+      "C4-02"
+     ]
+    },
+    {
+     "id": "sent_elsewhere",
+     "answer": "The dispute guide ends with the hotline number. The address guide points to the app or a branch.",
+     "basis": "observed",
+     "evidence": [
+      "C4-02",
+      "R6-11"
+     ]
+    },
+    {
+     "id": "reach_person",
+     "answer": "Through the contact page, which lists 11 options.",
+     "basis": "observed",
+     "evidence": [
+      "R4-01"
+     ]
+    },
+    {
+     "id": "context_carries",
+     "answer": null,
+     "basis": "unknown",
+     "evidence": [],
+     "how_to_see": "Ask: do agents see which help articles a customer read first?"
+    },
+    {
+     "id": "afterwards",
+     "answer": null,
+     "basis": "unknown",
+     "evidence": [],
+     "how_to_see": "Ask: do you ask readers whether an article solved the problem?"
+    },
+    {
+     "id": "public_failures",
+     "answer": "Review posts say articles end by telling the customer to call. Not checked.",
+     "basis": "customer_reported",
+     "evidence": [
+      "C4-03"
+     ]
+    }
+   ],
+   "top_complaints": [
+    {
+     "theme": "Articles end with 'call us'",
+     "evidence": [
+      "C4-03"
+     ]
+    }
+   ]
   }
  ],
  "incumbents": [
   {
    "layer": "Telephony and contact centre",
+   "business_unit": "Group contact centres, both hubs",
    "vendor": "VoxCore CX",
-   "product": "On-premise contact centre platform",
+   "product": "VoxCore CX On-Premise",
    "status": "likely",
    "confidence": "medium",
-   "so_what": "Voice sits apart from digital. Do not attack it. Start with digital and context.",
+   "evidence_grade": "B",
+   "since": {
+    "date": "2024-06",
+    "kind": "signed",
+    "evidence": [
+     "R3-02"
+    ]
+   },
+   "last_seen": "2026-07",
+   "decision_window": {
+    "from": "2027-Q4",
+    "to": "2028-Q4",
+    "basis": "vendor_end_of_support",
+    "confidence": "medium",
+    "arithmetic": "Vendor support ends on 2028-12-31, in 2028-Q4. Review likely from 2027-Q4.",
+    "evidence": [
+     "R3a-01"
+    ]
+   },
+   "vs_sprinklr": [
+    {
+     "criterion": "one_desk",
+     "verdict": "sprinklr_ahead",
+     "note": "Voice runs apart from chat and social. App callers identify themselves again.",
+     "source": "R6-05"
+    },
+    {
+     "criterion": "ai_self_service",
+     "verdict": "sprinklr_ahead",
+     "note": "A five-option keypad menu runs the hotline. See R6-05.",
+     "source": "voice-ai-agents"
+    },
+    {
+     "criterion": "agent_assist",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "quality_analytics",
+     "verdict": "sprinklr_ahead",
+     "note": "Reviewers cite separate reporting. Quality checks look manual.",
+     "source": "R3a-02"
+    },
+    {
+     "criterion": "social_messaging",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "ai_governance",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "speed_to_change",
+     "verdict": "sprinklr_ahead",
+     "note": "Reviewers say changes are slow.",
+     "source": "R3a-02"
+    }
+   ],
+   "review_signal": {
+    "site": "Public software review site",
+    "rating": 3.6,
+    "review_count": 412,
+    "as_of": "2026-10",
+    "complaints": [
+     "Changes are slow",
+     "Reporting sits in a separate tool"
+    ],
+    "evidence": [
+     "R3a-02"
+    ]
+   },
+   "play": "displace",
+   "pitch_when": "When they raise the on-premise platform or peak waits.",
+   "pitch_what": [
+    "sprinklr-voice",
+    "voice-ai-agents",
+    "omnichannel-routing"
+   ],
+   "say_rule": "ask_only",
+   "ask_line": "How do your voice and digital teams share one view of the customer today?",
+   "so_what": "Voice sits apart from digital. Vendor support stops in 2028. Ask about plans. Do not attack it.",
    "evidence": [
     "R3-01",
-    "R3-02"
+    "R3-02",
+    "R3a-01"
    ]
   },
   {
    "layer": "CRM and case management",
+   "business_unit": "Retail service, all markets",
    "vendor": "Helix CRM",
    "product": "Helix Service Desk",
    "status": "confirmed",
-   "confidence": "medium",
-   "so_what": "Runs cases and in-app chat. Position alongside it. Renewal timing is unverified.",
+   "confidence": "high",
+   "evidence_grade": "A",
+   "since": {
+    "date": "2025-03",
+    "kind": "signed",
+    "evidence": [
+     "R3b-01"
+    ]
+   },
+   "last_seen": "2025-09",
+   "decision_window": {
+    "from": "2027-Q1",
+    "to": "2028-Q1",
+    "basis": "stated_term",
+    "confidence": "high",
+    "arithmetic": "Extended 2025-03. Three-year term stated, to March 2028. Ends about 2028-Q1. Review likely from 2027-Q1.",
+    "evidence": [
+     "R3b-01"
+    ]
+   },
+   "vs_sprinklr": [
+    {
+     "criterion": "one_desk",
+     "verdict": "sprinklr_ahead",
+     "note": "Reviewers cite weak social and messaging channels in the agent desk.",
+     "source": "R3b-02"
+    },
+    {
+     "criterion": "ai_self_service",
+     "verdict": "level",
+     "note": "An analyst review rates it as strong for chat self-service. See R3b-03.",
+     "source": "analyst: Quillmark Research, 2026-04-09"
+    },
+    {
+     "criterion": "agent_assist",
+     "verdict": "unknown",
+     "note": "AI reply suggestions are in test. The supplier is not public."
+    },
+    {
+     "criterion": "quality_analytics",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "social_messaging",
+     "verdict": "sprinklr_ahead",
+     "note": "Public replies take four hours. Reviewers cite weak social channels.",
+     "source": "R3b-02"
+    },
+    {
+     "criterion": "ai_governance",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "speed_to_change",
+     "verdict": "incumbent_ahead",
+     "note": "Reviewers praise its no-code case forms. It is already their system of record.",
+     "source": "R3b-02"
+    }
+   ],
+   "review_signal": {
+    "site": "Public software review site",
+    "rating": 4.1,
+    "review_count": 1930,
+    "as_of": "2026-10",
+    "complaints": [
+     "Weak social and messaging channels",
+     "Add-ons raise the cost"
+    ],
+    "evidence": [
+     "R3b-02"
+    ]
+   },
+   "play": "sit_beside",
+   "pitch_when": "When agents switch tools to see chat, social and call history.",
+   "pitch_what": [
+    "unified-agent-desktop",
+    "omnichannel-routing",
+    "social-customer-service"
+   ],
+   "say_rule": "may_name",
+   "ask_line": "How many screens does an agent open to close one case?",
+   "so_what": "Runs cases and in-app chat. It stays the system of record. Position alongside it.",
    "evidence": [
     "R3-03",
-    "R3-04"
+    "R3b-01",
+    "R3b-02",
+    "R3b-03"
    ]
   },
   {
    "layer": "Web and app assistant",
-   "vendor": "in-house",
+   "business_unit": "Digital channels",
+   "vendor": "In-house",
    "product": "Navi and Navi Plus",
    "status": "in-house",
    "confidence": "high",
+   "evidence_grade": "A",
+   "since": {
+    "date": "2023",
+    "kind": "went_live",
+    "evidence": [
+     "R7-02"
+    ]
+   },
+   "last_seen": "2026-11",
+   "decision_window": {
+    "from": null,
+    "to": null,
+    "basis": "unknown",
+    "confidence": "low",
+    "arithmetic": "In use since at least 2023. Built in-house, so no contract. End date unknown. Ask.",
+    "evidence": []
+   },
+   "vs_sprinklr": [
+    {
+     "criterion": "one_desk",
+     "verdict": "sprinklr_ahead",
+     "note": "Navi has no agent desk. It cannot pass a chat to a person.",
+     "source": "R6-02"
+    },
+    {
+     "criterion": "ai_self_service",
+     "verdict": "level",
+     "note": "Navi resolves 58% of web chats. Navi Plus completes three card and address tasks.",
+     "source": "R7-02"
+    },
+    {
+     "criterion": "agent_assist",
+     "verdict": "unknown",
+     "note": "Reply suggestions are in test with 200 agents. No results are public."
+    },
+    {
+     "criterion": "quality_analytics",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "social_messaging",
+     "verdict": "sprinklr_ahead",
+     "note": "Navi runs on the web and in the app. WhatsApp uses a fixed menu.",
+     "source": "R4-13"
+    },
+    {
+     "criterion": "ai_governance",
+     "verdict": "level",
+     "note": "They publish a Responsible AI statement. A person reviews each answer type before release.",
+     "source": "R7-05"
+    },
+    {
+     "criterion": "speed_to_change",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    }
+   ],
+   "play": "sit_beside",
+   "pitch_when": "When the Navi Plus pilot meets requests it cannot finish.",
+   "pitch_what": [
+    "live-chat",
+    "omnichannel-routing",
+    "autonomous-evaluation"
+   ],
+   "say_rule": "may_name",
+   "ask_line": "When Navi cannot finish a request, what happens next for the customer?",
    "so_what": "Built by their own engineers and a source of pride. Offer hand-over and testing, not a replacement.",
    "evidence": [
     "R7-02",
-    "R7-03"
+    "R7-03",
+    "R7-07"
    ]
   },
   {
    "layer": "WhatsApp messaging provider",
+   "business_unit": "Digital channels, two markets",
    "vendor": "Pingline Messaging",
-   "product": "Business messaging gateway",
-   "status": "likely",
-   "confidence": "medium",
+   "status": "confirmed",
+   "confidence": "high",
+   "evidence_grade": "A",
+   "since": {
+    "date": "2025-11",
+    "kind": "went_live",
+    "evidence": [
+     "R4-12"
+    ]
+   },
+   "last_seen": "2026-11",
+   "decision_window": {
+    "from": null,
+    "to": null,
+    "basis": "unknown",
+    "confidence": "low",
+    "arithmetic": "In use since at least 2025. End date unknown. Ask.",
+    "evidence": []
+   },
+   "vs_sprinklr": [
+    {
+     "criterion": "one_desk",
+     "verdict": "sprinklr_ahead",
+     "note": "A separate tool for one channel. Account questions leave the channel.",
+     "source": "R4-13"
+    },
+    {
+     "criterion": "ai_self_service",
+     "verdict": "sprinklr_ahead",
+     "note": "A six-option menu. No task is completed in the channel.",
+     "source": "R4-13"
+    },
+    {
+     "criterion": "agent_assist",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "quality_analytics",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "social_messaging",
+     "verdict": "sprinklr_ahead",
+     "note": "The channel cannot verify a customer. See R4-13.",
+     "source": "messaging-channels"
+    },
+    {
+     "criterion": "ai_governance",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "speed_to_change",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    }
+   ],
+   "play": "sit_beside",
+   "pitch_when": "When they want WhatsApp to handle account questions.",
+   "pitch_what": [
+    "messaging-channels",
+    "guided-workflows",
+    "ai-agents"
+   ],
+   "say_rule": "may_name",
+   "ask_line": "What would you most like WhatsApp to do that it cannot do today?",
    "so_what": "A separate tool for one channel. Identity checks are missing, so account questions bounce.",
    "evidence": [
-    "R4-12"
+    "R4-12",
+    "R4-13"
    ]
   },
   {
    "layer": "Social care",
-   "vendor": "Chorus Social",
-   "product": "Marketing publishing tool",
+   "business_unit": "Brand and marketing",
+   "vendor": "Not public",
+   "candidate_vendor": "Possibly Chorus Social",
    "status": "possible",
    "confidence": "low",
-   "so_what": "Inferred from one job advert. Ask in discovery who owns social service cases.",
+   "evidence_grade": "C",
+   "since": {
+    "date": "2026-08",
+    "kind": "first_seen",
+    "evidence": [
+     "R3-05"
+    ]
+   },
+   "last_seen": "2026-08",
+   "decision_window": {
+    "from": null,
+    "to": null,
+    "basis": "unknown",
+    "confidence": "low",
+    "arithmetic": "In use since at least 2026. End date unknown. Ask.",
+    "evidence": []
+   },
+   "vs_sprinklr": [
+    {
+     "criterion": "one_desk",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "ai_self_service",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "agent_assist",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "quality_analytics",
+     "verdict": "sprinklr_ahead",
+     "note": "The advert describes a weekly spreadsheet export of mentions.",
+     "source": "R3-05"
+    },
+    {
+     "criterion": "social_messaging",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "ai_governance",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "speed_to_change",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    }
+   ],
+   "play": "nurture",
+   "pitch_when": "When they say social questions sit with marketing.",
+   "pitch_what": [
+    "social-customer-service",
+    "omnichannel-routing"
+   ],
+   "say_rule": "ask_only",
+   "ask_line": "Who owns a service question that arrives on a social page?",
+   "so_what": "A guess from one job advert. Ask who owns social service cases. Do not name the tool.",
    "evidence": [
     "R3-05"
    ]
   },
   {
    "layer": "Quality management",
-   "vendor": "in-house",
-   "product": "Manual sampling on spreadsheets",
-   "status": "in-house",
+   "business_unit": "Group contact centres, both hubs",
+   "vendor": "Not public",
+   "status": "possible",
    "confidence": "low",
-   "so_what": "Inferred from a job advert. About 1% of calls appear to be checked.",
+   "evidence_grade": "C",
+   "since": {
+    "date": "2026-09",
+    "kind": "first_seen",
+    "evidence": [
+     "R7-06"
+    ]
+   },
+   "last_seen": "2026-09",
+   "decision_window": {
+    "from": null,
+    "to": null,
+    "basis": "unknown",
+    "confidence": "low",
+    "arithmetic": "In use since at least 2026. No tool is named. End date unknown. Ask.",
+    "evidence": []
+   },
+   "vs_sprinklr": [
+    {
+     "criterion": "one_desk",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "ai_self_service",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "agent_assist",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "quality_analytics",
+     "verdict": "sprinklr_ahead",
+     "note": "About 1% of calls appear checked by hand. See R7-06.",
+     "source": "quality-management"
+    },
+    {
+     "criterion": "social_messaging",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "ai_governance",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "speed_to_change",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    }
+   ],
+   "play": "nurture",
+   "pitch_when": "When they describe how they sample calls for quality.",
+   "pitch_what": [
+    "quality-management",
+    "conversational-analytics"
+   ],
+   "say_rule": "ask_only",
+   "ask_line": "How do you check quality across calls, chats and messages?",
+   "so_what": "Inferred from one job advert. About 1% of calls appear to be checked by hand.",
    "evidence": [
     "R7-06"
+   ]
+  },
+  {
+   "layer": "Workforce scheduling",
+   "business_unit": "Group contact centres, both hubs",
+   "vendor": "Not public",
+   "candidate_vendor": "Possibly Rostera",
+   "status": "possible",
+   "confidence": "low",
+   "evidence_grade": "D",
+   "since": {
+    "date": "2024-03",
+    "kind": "first_seen",
+    "evidence": [
+     "R3a-03"
+    ]
+   },
+   "last_seen": "2024-03",
+   "decision_window": {
+    "from": null,
+    "to": null,
+    "basis": "unknown",
+    "confidence": "low",
+    "arithmetic": "In use since at least 2024. End date unknown. Ask.",
+    "evidence": []
+   },
+   "vs_sprinklr": [
+    {
+     "criterion": "one_desk",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "ai_self_service",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "agent_assist",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "quality_analytics",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "social_messaging",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "ai_governance",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "speed_to_change",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    }
+   ],
+   "play": "nurture",
+   "pitch_when": "When they talk about staffing peaks across voice and chat.",
+   "pitch_what": [
+    "workforce-management"
+   ],
+   "say_rule": "ask_only",
+   "ask_line": "How do you plan staffing across calls and chats today?",
+   "so_what": "One old database entry, not checked. Treat as unknown. Ask.",
+   "evidence": [
+    "R3a-03"
+   ]
+  },
+  {
+   "layer": "Outsourced overflow calls",
+   "business_unit": "Group contact centres",
+   "vendor": "Harbourline Assist",
+   "status": "likely",
+   "confidence": "medium",
+   "evidence_grade": "B",
+   "since": {
+    "date": "2026-09",
+    "kind": "first_seen",
+    "evidence": [
+     "R3c-01"
+    ]
+   },
+   "last_seen": "2026-09",
+   "decision_window": {
+    "from": null,
+    "to": null,
+    "basis": "unknown",
+    "confidence": "low",
+    "arithmetic": "In use since at least 2026. End date unknown. Ask.",
+    "evidence": []
+   },
+   "vs_sprinklr": [
+    {
+     "criterion": "one_desk",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "ai_self_service",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "agent_assist",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "quality_analytics",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "social_messaging",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "ai_governance",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    },
+    {
+     "criterion": "speed_to_change",
+     "verdict": "unknown",
+     "note": "Not visible from outside."
+    }
+   ],
+   "play": "leave_alone",
+   "pitch_when": "Never. It is tied to the September outage.",
+   "pitch_what": [],
+   "say_rule": "never_raise",
+   "so_what": "An outsourcing partner, named in outage coverage. Not our layer. Do not raise it.",
+   "evidence": [
+    "R3c-01"
    ]
   }
  ],
@@ -1569,6 +3317,262 @@
      }
     ]
    }
+  ],
+  "paths": [
+   {
+    "scenario": "Urgent: I see a card payment I do not recognise.",
+    "steps": [
+     {
+      "n": 1,
+      "channel_id": "help-centre",
+      "what_customer_does": "Searches the help centre for 'dispute a payment'.",
+      "what_brand_asks": "Nothing. The dispute guide comes first.",
+      "basis": "help_page",
+      "evidence": [
+       "C4-02"
+      ]
+     },
+     {
+      "n": 2,
+      "channel_id": "web-bot",
+      "what_customer_does": "Asks Navi what to do.",
+      "what_brand_asks": "Nothing. Navi shares the guide, the hotline number and a callback form.",
+      "basis": "live_test",
+      "evidence": [
+       "LT-1",
+       "R6-02"
+      ]
+     },
+     {
+      "n": 3,
+      "channel_id": "phone",
+      "what_customer_does": "Calls the hotline and picks a menu option.",
+      "what_brand_asks": "Card number and ID, even when the call starts in the app.",
+      "basis": "help_page",
+      "evidence": [
+       "R6-05"
+      ]
+     },
+     {
+      "n": 4,
+      "channel_id": "phone",
+      "what_customer_does": "Waits for the outcome.",
+      "what_brand_asks": "Nothing more. The outcome comes by letter within 30 days.",
+      "basis": "help_page",
+      "evidence": [
+       "R6-10"
+      ]
+     }
+    ],
+    "leaves_public_view_at": "After the ID check on the call. What the agent sees and does is not public."
+   },
+   {
+    "scenario": "Routine: I want to change my address.",
+    "steps": [
+     {
+      "n": 1,
+      "channel_id": "help-centre",
+      "what_customer_does": "Reads the 'Change your address' guide.",
+      "what_brand_asks": "Nothing. The guide points to the app or a branch.",
+      "basis": "help_page",
+      "evidence": [
+       "R6-11"
+      ]
+     },
+     {
+      "n": 2,
+      "channel_id": "whatsapp",
+      "what_customer_does": "Some customers try WhatsApp first.",
+      "what_brand_asks": "Nothing. Account questions are sent to the app or the hotline.",
+      "basis": "help_page",
+      "evidence": [
+       "R4-13"
+      ]
+     },
+     {
+      "n": 3,
+      "channel_id": "app-chat",
+      "what_customer_does": "Opens the app. Pilot customers can ask Navi Plus.",
+      "what_brand_asks": "The app login.",
+      "basis": "help_page",
+      "evidence": [
+       "C2-01"
+      ]
+     },
+     {
+      "n": 4,
+      "channel_id": "branches",
+      "what_customer_does": "Customers without the app visit a branch.",
+      "what_brand_asks": "Photo ID.",
+      "basis": "help_page",
+      "evidence": [
+       "R6-11"
+      ]
+     }
+    ],
+    "leaves_public_view_at": "Inside the app, after login. The address form and its confirmation are not public."
+   }
+  ]
+ },
+ "voice_of_customer": {
+  "themes": [
+   {
+    "theme": "Long hotline holds at peak",
+    "channel_id": "phone",
+    "stage": 3,
+    "frequency": "common",
+    "severity": 3,
+    "paraphrase": "Customers describe waits of half an hour or more to unblock a card.",
+    "source_count": 41,
+    "date_range": "2026-09 to 2026-11",
+    "evidence": [
+     "R5-02"
+    ]
+   },
+   {
+    "theme": "Passed between channels for one request",
+    "channel_id": "phone",
+    "stage": 4,
+    "frequency": "recurring",
+    "severity": 3,
+    "paraphrase": "Customers start in the app or chat, then repeat everything on the phone.",
+    "source_count": 19,
+    "date_range": "2026-09 to 2026-11",
+    "evidence": [
+     "R5-08"
+    ]
+   },
+   {
+    "theme": "The assistant cannot reach a person",
+    "channel_id": "web-bot",
+    "stage": 3,
+    "frequency": "common",
+    "severity": 2,
+    "paraphrase": "Customers say the assistant goes in circles and only offers a phone number.",
+    "source_count": 31,
+    "date_range": "2026-08 to 2026-11",
+    "evidence": [
+     "C2-02"
+    ]
+   },
+   {
+    "theme": "Slow written replies",
+    "channel_id": "secure-msg",
+    "stage": 6,
+    "frequency": "recurring",
+    "severity": 2,
+    "paraphrase": "Customers wait days for a reply and must write again to follow up.",
+    "source_count": 14,
+    "date_range": "2026-08 to 2026-11",
+    "evidence": [
+     "R5-02",
+     "R5-10"
+    ]
+   },
+   {
+    "theme": "Public replies that redirect",
+    "channel_id": "social",
+    "stage": 7,
+    "frequency": "recurring",
+    "severity": 2,
+    "paraphrase": "Customers who post in public are asked to send a private message or call.",
+    "source_count": 44,
+    "date_range": "2026-10",
+    "evidence": [
+     "R5-05"
+    ]
+   },
+   {
+    "theme": "WhatsApp cannot help with accounts",
+    "channel_id": "whatsapp",
+    "stage": 5,
+    "frequency": "occasional",
+    "severity": 1,
+    "paraphrase": "Customers choose WhatsApp, then are told to use the app or call.",
+    "source_count": 6,
+    "date_range": "2026-10",
+    "evidence": [
+     "C2-03"
+    ]
+   }
+  ],
+  "ratings": [
+   {
+    "platform": "Main app store",
+    "market": "All three markets",
+    "rating": 4.6,
+    "review_count": 212000,
+    "as_of": "2026-11-12",
+    "evidence": [
+     "R5-01"
+    ]
+   },
+   {
+    "platform": "Second app store",
+    "market": "All three markets",
+    "rating": 4.4,
+    "review_count": 148000,
+    "as_of": "2026-11-12",
+    "evidence": [
+     "R5-03"
+    ]
+   },
+   {
+    "platform": "Public review site",
+    "market": "Port Meridian",
+    "rating": 2.1,
+    "review_count": 1840,
+    "as_of": "2026-11-12",
+    "evidence": [
+     "R5-04"
+    ]
+   }
+  ],
+  "signals": [
+   {
+    "date": "2026-04",
+    "what": "The ombudsman recorded 1,120 complaints about Northstar in 2025, up 18%.",
+    "source_kind": "ombudsman",
+    "evidence": [
+     "R5-06"
+    ]
+   },
+   {
+    "date": "2026-09-14",
+    "what": "A six-hour app outage led to long hotline queues.",
+    "source_kind": "news",
+    "evidence": [
+     "R8-02"
+    ]
+   },
+   {
+    "date": "2026-11",
+    "what": "The status page logged four incidents between July and November 2026.",
+    "source_kind": "status_page",
+    "evidence": [
+     "R5-07"
+    ]
+   }
+  ],
+  "strengths": [
+   {
+    "text": "27 of 120 reviews praise in-app chat agents for speed or helpfulness.",
+    "evidence": [
+     "R5-09"
+    ]
+   },
+   {
+    "text": "The app holds 4.6 out of 5 from 212,000 ratings.",
+    "evidence": [
+     "R5-01"
+    ]
+   }
+  ],
+  "not_searched": [
+   "Branch reviews on map listings",
+   "Reviews in the Orivu Islands market",
+   "Closed social groups and private communities",
+   "Video walkthroughs"
   ]
  },
  "maturity": {
@@ -1596,7 +3600,8 @@
    "priority": 1,
    "evidence": [
     "R6-02"
-   ]
+   ],
+   "board_row": 2
   },
   {
    "gap": "App callers identify themselves again on the hotline.",
@@ -1611,7 +3616,8 @@
    "priority": 1,
    "evidence": [
     "R6-05"
-   ]
+   ],
+   "board_row": 1
   },
   {
    "gap": "A keypad menu routes hotline calls by button, not by need.",
@@ -1643,7 +3649,8 @@
    "priority": 2,
    "evidence": [
     "R4-13"
-   ]
+   ],
+   "board_row": 2
   },
   {
    "gap": "Public social replies are slow and redirect the customer.",
@@ -1658,7 +3665,8 @@
    "priority": 2,
    "evidence": [
     "R5-05"
-   ]
+   ],
+   "board_row": 3
   },
   {
    "gap": "Secure messages wait days, and follow-ups start again.",
@@ -1674,7 +3682,8 @@
    "evidence": [
     "R4-11",
     "R5-02"
-   ]
+   ],
+   "board_row": 3
   },
   {
    "gap": "Quality checks appear to cover about 1% of calls.",
@@ -1746,7 +3755,7 @@
   ],
   "assumptions": [
    "Volumes are estimates built from disclosed figures. Each channel shows its method.",
-   "Cost per contact uses global benchmarks, not local labour costs.",
+   "Cost per contact is a US benchmark, scaled down by local agent cost.",
    "Port Meridian is fictional, so the default agent cost applies.",
    "About 30% of contacts are repeats, per the industry benchmark.",
    "Half of the handle time saved converts to cost.",
@@ -1861,52 +3870,140 @@
  },
  "mystery_shop": [
   {
-   "id": "MS-01",
+   "id": "LT-1",
    "channel": "Web assistant Navi, daytime",
+   "channel_id": "web-bot",
+   "who_can_run": "anyone_anywhere",
    "opening_question": "What should someone do about a card payment they do not recognise?",
    "time_this": "Time to the first answer, then time to any offer of a person.",
    "look_for": "Does Navi offer a live chat, or only a phone number?",
-   "break_point_looks_like": "A guide, the hotline number or a callback form. Do not fill in the form."
+   "break_point_looks_like": "A guide, the hotline number or a callback form. Do not fill in the form.",
+   "feeds": [
+    {
+     "channel_id": "web-bot",
+     "question_id": "time_to_answer"
+    },
+    {
+     "channel_id": "web-bot",
+     "question_id": "reach_person"
+    }
+   ]
   },
   {
-   "id": "MS-02",
+   "id": "LT-2",
    "channel": "Phone hotline, weekday at 12.30pm",
+   "channel_id": "phone",
+   "who_can_run": "in_country",
    "opening_question": "How can a customer raise a daily transfer limit?",
    "time_this": "Seconds from the first ring to a person.",
    "look_for": "Is the wait announced? Is a general question answered without an ID check?",
-   "break_point_looks_like": "A wait over five minutes, or an ID request first. End politely before any ID step."
+   "break_point_looks_like": "A wait over five minutes, or an ID request first. End politely before any ID step.",
+   "feeds": [
+    {
+     "channel_id": "phone",
+     "question_id": "first_contact"
+    },
+    {
+     "channel_id": "phone",
+     "question_id": "time_to_answer"
+    }
+   ]
   },
   {
-   "id": "MS-03",
+   "id": "LT-3",
    "channel": "WhatsApp service",
+   "channel_id": "whatsapp",
+   "who_can_run": "in_country",
    "opening_question": "Why might a card be declined when travelling?",
    "time_this": "Time to the first reply after typing AGENT.",
    "look_for": "Does the agent answer, or point to another channel?",
-   "break_point_looks_like": "You are told to log in to the app or call."
+   "break_point_looks_like": "You are told to log in to the app or call.",
+   "feeds": [
+    {
+     "channel_id": "whatsapp",
+     "question_id": "context_carries"
+    },
+    {
+     "channel_id": "whatsapp",
+     "question_id": "afterwards"
+    }
+   ]
   },
   {
-   "id": "MS-04",
+   "id": "LT-4",
    "channel": "Web assistant Navi, after 10pm",
+   "channel_id": "web-bot",
+   "who_can_run": "anyone_anywhere",
    "opening_question": "Is there a person I can chat with now?",
    "time_this": "Time to learn what is offered at night.",
    "look_for": "Is any live option offered after hours?",
-   "break_point_looks_like": "Only the hotline number or a callback form."
+   "break_point_looks_like": "Only the hotline number or a callback form.",
+   "feeds": [
+    {
+     "channel_id": "web-bot",
+     "question_id": "afterwards"
+    },
+    {
+     "channel_id": "web-bot",
+     "question_id": "reach_person"
+    }
+   ]
   },
   {
-   "id": "MS-05",
+   "id": "LT-5",
    "channel": "Web assistant Navi",
+   "channel_id": "web-bot",
+   "who_can_run": "anyone_anywhere",
    "opening_question": "How do I follow up on a secure message?",
    "time_this": "Time to a clear answer.",
    "look_for": "Is there a way to track a message or reply to it?",
-   "break_point_looks_like": "You are told to send a new message."
+   "break_point_looks_like": "You are told to send a new message.",
+   "feeds": [
+    {
+     "channel_id": "secure-msg",
+     "question_id": "context_carries"
+    }
+   ]
   },
   {
-   "id": "MS-06",
+   "id": "LT-6",
    "channel": "Social pages. Read only, do not post",
+   "channel_id": "social",
+   "who_can_run": "anyone_anywhere",
    "opening_question": "None. Read the ten latest public replies.",
    "time_this": "Time between each customer post and the first reply.",
    "look_for": "Is the question answered in public?",
-   "break_point_looks_like": "A template reply asking for a private message."
+   "break_point_looks_like": "A template reply asking for a private message.",
+   "feeds": [
+    {
+     "channel_id": "social",
+     "question_id": "afterwards"
+    },
+    {
+     "channel_id": "social",
+     "question_id": "time_to_answer"
+    }
+   ]
+  },
+  {
+   "id": "LT-7",
+   "channel": "In-app chat. Real customers only",
+   "channel_id": "app-chat",
+   "who_can_run": "real_customer",
+   "opening_question": "How can a customer change a card limit?",
+   "time_this": "Time to the first reply, then time to reach an agent.",
+   "look_for": "How does the assistant pass you to an agent? Is there a summary or survey after?",
+   "break_point_looks_like": "The assistant loops, or the agent asks you to start again.",
+   "feeds": [
+    {
+     "channel_id": "app-chat",
+     "question_id": "reach_person"
+    },
+    {
+     "channel_id": "app-chat",
+     "question_id": "afterwards"
+    }
+   ]
   }
  ],
  "discovery_questions": [
@@ -1927,7 +4024,7 @@
   },
   {
    "question": "How many tools does an agent use to close one case?",
-   "why_ask": "Tests fragmentation. We could confirm only two tools.",
+   "why_ask": "Tests fragmentation. We could confirm only three tools.",
    "for": "Technology"
   },
   {
@@ -1983,10 +4080,10 @@
   "Do not say Sprinklr cuts contact-centre costs by 30%. That claim is unverified.",
   "Do not name a reference bank in APJI for Sprinklr Service. None is published with results.",
   "Do not present the Forrester 210% ROI study as new. Its date is unclear.",
-  "Do not name VoxCore CX, Helix CRM, Pingline Messaging or Chorus Social to the prospect.",
+  "Do not name VoxCore CX, Chorus Social or Harbourline Assist to the prospect. Ask instead.",
   "Do not quote the 1% quality sampling estimate as fact. It comes from one job advert.",
   "Do not open with the September outage or the complaints rule. Let them raise it.",
-  "Do not mention a 2027 tender or contract renewal. Both are unverified.",
+  "Do not mention a tender, a contract term or a vendor support date. Ask about plans.",
   "Do not say Navi is weak. It handles 58% of web chats alone.",
   "Do not quote a value number in outreach. Offer to walk through the model.",
   "Never say we tested, audited or mystery-shopped their contact centre.",
@@ -1995,7 +4092,7 @@
  "prospect_view": {
   "title": "Northstar Pacific Bank: your service journey, seen from outside",
   "subtitle": "Fictional sample. An outside-in first view, built only from public sources.",
-  "framing": "We looked at your public service channels the way a customer sees them. This is a first view to test with you. Scores are outside-in estimates, not facts about your operation.",
+  "framing": "We looked at your public service channels the way a customer sees them. This is a first view to test with you. It is an outside-in estimate, not a fact about your operation.",
   "strengths": [
    {
     "text": "In-app chat replies in under two minutes, and agents complete card tasks in the chat.",
@@ -2082,7 +4179,11 @@
    }
   ],
   "cta": "Spend 30 minutes with us to test this view against your own data.",
-  "show_value_band": true
+  "show_value_band": true,
+  "opportunities_title": "Three ideas that build on what works",
+  "opportunities_subtitle": "Each one keeps Navi and your app. None replaces them.",
+  "show_experience_score": false,
+  "show_ai_score": false
  },
  "evidence": [
   {
@@ -2095,7 +4196,10 @@
    "quote": "We serve 6.1 million customers across Port Meridian, Selanta and the Orivu Islands.",
    "confidence": "high",
    "verdict": "confirmed",
+   "how_checked": "two_sources",
+   "check_url": "https://example.org/exchange/filings/northstar-annual-report-fy2025",
    "via": "page",
+   "retrieved_on": "2026-11-10",
    "prospect_safe": true,
    "category": "strategy"
   },
@@ -2109,34 +4213,120 @@
    "quote": "By 2028, four in five service contacts will start and finish on a digital channel.",
    "confidence": "high",
    "verdict": "confirmed",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-10",
    "prospect_safe": true,
    "category": "strategy"
   },
   {
+   "id": "R1-03",
+   "claim": "The annual report lists conduct and complaint handling as a principal risk.",
+   "evidence_type": "disclosed",
+   "source_url": "https://example.com/northstar/investors/annual-report-fy2025#principal-risks",
+   "source_title": "FICTIONAL - Northstar Pacific Bank Annual Report FY2025, principal risks",
+   "source_date": "2026-03",
+   "quote": "Conduct risk includes the fair and timely handling of customer complaints.",
+   "confidence": "high",
+   "verdict": "confirmed",
+   "how_checked": "page",
+   "via": "page",
+   "retrieved_on": "2026-11-10",
+   "prospect_safe": true,
+   "category": "strategy"
+  },
+  {
+   "id": "R1-04",
+   "claim": "The FY2025 remuneration report ties 15% of executive bonus to complaints per 1,000 customers and customer advocacy.",
+   "evidence_type": "disclosed",
+   "source_url": "https://example.com/northstar/investors/annual-report-fy2025#remuneration",
+   "source_title": "FICTIONAL - Northstar Pacific Bank Annual Report FY2025, remuneration report",
+   "source_date": "2026-03",
+   "confidence": "medium",
+   "verdict": "confirmed",
+   "how_checked": "summary",
+   "via": "search_summary",
+   "retrieved_on": "2026-11-10",
+   "prospect_safe": false,
+   "category": "strategy"
+  },
+  {
+   "id": "R1-05",
+   "claim": "The cost-to-income ratio was 51.2% in the first half of FY2026, against a 45% target for FY2028.",
+   "evidence_type": "disclosed",
+   "source_url": "https://example.com/northstar/investors/half-year-results-fy2026",
+   "source_title": "FICTIONAL - Half-year results FY2026",
+   "source_date": "2026-08-12",
+   "quote": "Cost-to-income ratio 51.2% (H1 FY2025: 52.6%).",
+   "confidence": "high",
+   "verdict": "confirmed",
+   "how_checked": "two_sources",
+   "check_url": "https://example.org/exchange/filings/northstar-half-year-results-fy2026",
+   "via": "page",
+   "retrieved_on": "2026-11-10",
+   "prospect_safe": true,
+   "category": "strategy"
+  },
+  {
+   "id": "R1-06",
+   "claim": "In the first half of FY2026, 62% of service contacts started on a digital channel.",
+   "evidence_type": "disclosed",
+   "source_url": "https://example.com/northstar/investors/half-year-results-fy2026#service",
+   "source_title": "FICTIONAL - Half-year results FY2026, service update",
+   "source_date": "2026-08-12",
+   "quote": "62% of service contacts now start on a digital channel, up from 57%.",
+   "confidence": "high",
+   "verdict": "confirmed",
+   "how_checked": "page",
+   "via": "page",
+   "retrieved_on": "2026-11-10",
+   "prospect_safe": true,
+   "category": "strategy"
+  },
+  {
+   "id": "R1-07",
+   "claim": "Small-business lending in Selanta grew 9% year on year in the first half of FY2026.",
+   "evidence_type": "disclosed",
+   "source_url": "https://example.com/northstar/investors/half-year-results-fy2026#business-banking",
+   "source_title": "FICTIONAL - Half-year results FY2026, business banking",
+   "source_date": "2026-08-12",
+   "confidence": "medium",
+   "verdict": "not_checked",
+   "how_checked": "not_checked",
+   "via": "search_summary",
+   "retrieved_on": "2026-11-10",
+   "prospect_safe": false,
+   "category": "strategy"
+  },
+  {
    "id": "R3-01",
-   "claim": "A July 2026 job advert seeks a telephony engineer for an on-premise VoxCore CX platform.",
+   "claim": "A July 2026 job advert seeks a telephony engineer for the VoxCore CX On-Premise platform.",
    "evidence_type": "third_party",
    "source_url": "https://example.com/northstar/careers/telephony-engineer-voxcore",
    "source_title": "FICTIONAL - Job advert: Telephony Engineer, Contact Centre Platforms",
    "source_date": "2026-07-08",
-   "quote": "Maintain and upgrade our on-premise VoxCore CX contact centre platform.",
+   "quote": "Maintain and upgrade VoxCore CX On-Premise, our contact centre platform.",
    "confidence": "medium",
    "verdict": "confirmed",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-11",
    "prospect_safe": false,
    "category": "technology"
   },
   {
    "id": "R3-02",
-   "claim": "A 2024 tender notice named VoxCore CX as contact-centre telephony supplier on a five-year term.",
+   "claim": "A June 2024 notice on the public tender portal named VoxCore CX as contact-centre telephony supplier.",
    "evidence_type": "third_party",
    "source_url": "https://example.com/northstar/press/tender-notice-2024-telephony",
    "source_title": "FICTIONAL - Tender award notice: contact centre telephony",
    "source_date": "2024-06-12",
+   "quote": "Contract awarded to VoxCore CX for contact centre telephony.",
    "confidence": "low",
    "verdict": "stale",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-11",
    "stale": true,
    "prospect_safe": false,
    "category": "technology"
@@ -2151,7 +4341,10 @@
    "quote": "Northstar runs service cases and in-app chat on Helix Service Desk.",
    "confidence": "medium",
    "verdict": "confirmed",
+   "how_checked": "two_sources",
+   "check_url": "https://example.net/helix-crm/customers/northstar-pacific-bank",
    "via": "page",
+   "retrieved_on": "2026-11-11",
    "prospect_safe": false,
    "category": "technology"
   },
@@ -2164,7 +4357,9 @@
    "source_date": "2026-06-03",
    "confidence": "low",
    "verdict": "unverified",
+   "how_checked": "summary",
    "via": "search_summary",
+   "retrieved_on": "2026-11-11",
    "prospect_safe": false,
    "category": "technology"
   },
@@ -2178,7 +4373,123 @@
    "method": "Job advert asks for Chorus Social skills and a weekly export of mentions to spreadsheets. One advert, no second source.",
    "confidence": "low",
    "verdict": "confirmed",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-11",
+   "prospect_safe": false,
+   "category": "technology"
+  },
+  {
+   "id": "R3a-01",
+   "claim": "VoxCore CX will end standard support for its on-premise contact centre platform on 31 December 2028.",
+   "evidence_type": "third_party",
+   "source_url": "https://example.com/northstar/vendors/voxcore-cx-lifecycle-notice",
+   "source_title": "FICTIONAL - VoxCore CX product lifecycle notice",
+   "source_date": "2026-02-10",
+   "quote": "Standard support for VoxCore CX On-Premise ends on 31 December 2028.",
+   "confidence": "high",
+   "verdict": "confirmed",
+   "how_checked": "page",
+   "via": "page",
+   "retrieved_on": "2026-11-11",
+   "prospect_safe": false,
+   "category": "technology",
+   "about": "tool"
+  },
+  {
+   "id": "R3a-02",
+   "claim": "On a public software review site, VoxCore CX On-Premise holds 3.6 out of 5 from 412 reviews. Reviewers cite slow changes and separate reporting.",
+   "evidence_type": "third_party",
+   "source_url": "https://example.com/northstar/reviews/software-review-site-voxcore-cx",
+   "source_title": "FICTIONAL - Software review site: VoxCore CX On-Premise",
+   "source_date": "2026-10",
+   "confidence": "medium",
+   "verdict": "confirmed",
+   "how_checked": "summary",
+   "via": "search_summary",
+   "retrieved_on": "2026-11-11",
+   "prospect_safe": false,
+   "category": "technology",
+   "about": "tool"
+  },
+  {
+   "id": "R3a-03",
+   "claim": "A technographic database lists the Rostera workforce scheduling tool at Northstar. The entry was last updated in March 2024.",
+   "evidence_type": "third_party",
+   "source_url": "https://example.com/northstar/research/technographic-entry-workforce-scheduling",
+   "source_title": "FICTIONAL - Technographic database entry: Northstar Pacific Bank",
+   "source_date": "2024-03",
+   "confidence": "low",
+   "verdict": "not_checked",
+   "how_checked": "not_checked",
+   "via": "connector:technographic",
+   "retrieved_on": "2026-11-11",
+   "stale": true,
+   "prospect_safe": false,
+   "category": "technology"
+  },
+  {
+   "id": "R3b-01",
+   "claim": "A Helix CRM release says Northstar extended its Helix Service Desk agreement for three years, to March 2028.",
+   "evidence_type": "third_party",
+   "source_url": "https://example.com/northstar/vendors/helix-crm-press-release-2025-03",
+   "source_title": "FICTIONAL - Helix CRM press release: Northstar extends agreement",
+   "source_date": "2025-03-18",
+   "quote": "Northstar Pacific Bank has extended its Helix Service Desk agreement for a further three years, to March 2028.",
+   "confidence": "high",
+   "verdict": "confirmed",
+   "how_checked": "two_sources",
+   "check_url": "https://example.org/exchange/announcements/helix-crm-northstar-extension",
+   "via": "page",
+   "retrieved_on": "2026-11-11",
+   "prospect_safe": false,
+   "category": "technology"
+  },
+  {
+   "id": "R3b-02",
+   "claim": "On a public software review site, Helix Service Desk holds 4.1 out of 5 from 1,930 reviews. Reviewers praise no-code case forms and cite weak social and messaging channels.",
+   "evidence_type": "third_party",
+   "source_url": "https://example.com/northstar/reviews/software-review-site-helix-service-desk",
+   "source_title": "FICTIONAL - Software review site: Helix Service Desk",
+   "source_date": "2026-10",
+   "confidence": "medium",
+   "verdict": "confirmed",
+   "how_checked": "page",
+   "via": "page",
+   "retrieved_on": "2026-11-11",
+   "prospect_safe": false,
+   "category": "technology",
+   "about": "tool"
+  },
+  {
+   "id": "R3b-03",
+   "claim": "An April 2026 review by the analyst firm Quillmark Research rates Helix Service Desk as strong for chat self-service.",
+   "evidence_type": "third_party",
+   "source_url": "https://example.com/northstar/analysts/quillmark-research-cx-platforms-review-2026",
+   "source_title": "FICTIONAL - Quillmark Research: CX Platforms Review 2026",
+   "source_date": "2026-04-09",
+   "confidence": "medium",
+   "verdict": "confirmed",
+   "how_checked": "summary",
+   "via": "search_summary",
+   "retrieved_on": "2026-11-11",
+   "prospect_safe": false,
+   "category": "technology",
+   "about": "tool"
+  },
+  {
+   "id": "R3c-01",
+   "claim": "A news report on the September 2026 outage says overflow calls went to an outsourced partner, Harbourline Assist.",
+   "evidence_type": "third_party",
+   "source_url": "https://example.com/northstar/news/meridian-ledger-app-outage#overflow",
+   "source_title": "FICTIONAL - The Meridian Ledger: Northstar app down for six hours, overflow calls",
+   "source_date": "2026-09-15",
+   "quote": "Overflow calls were answered by the bank's outsourcing partner, Harbourline Assist.",
+   "confidence": "medium",
+   "verdict": "confirmed",
+   "how_checked": "page",
+   "via": "page",
+   "retrieved_on": "2026-11-11",
    "prospect_safe": false,
    "category": "technology"
   },
@@ -2192,7 +4503,9 @@
    "quote": "Call us any time, day or night, in three languages.",
    "confidence": "high",
    "verdict": "confirmed",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-10",
    "prospect_safe": true,
    "category": "channel"
   },
@@ -2206,7 +4519,9 @@
    "quote": "Our 1,000-plus service colleagues answered over 4 million calls.",
    "confidence": "medium",
    "verdict": "confirmed",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-10",
    "prospect_safe": true,
    "category": "volume"
   },
@@ -2220,7 +4535,9 @@
    "quote": "Average peak wait 5 min 40 s. First-call resolution 71%. Median first chat reply 1 min 50 s.",
    "confidence": "high",
    "verdict": "corrected",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-10",
    "prospect_safe": true,
    "category": "channel"
   },
@@ -2234,7 +4551,9 @@
    "quote": "Because you are logged in, our team can see your accounts. Chat history is kept for 90 days.",
    "confidence": "high",
    "verdict": "confirmed",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-10",
    "prospect_safe": true,
    "category": "channel"
   },
@@ -2248,7 +4567,9 @@
    "quote": "We aim to reply within three working days. To follow up, please send a new message.",
    "confidence": "high",
    "verdict": "confirmed",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-10",
    "prospect_safe": true,
    "category": "channel"
   },
@@ -2262,7 +4583,10 @@
    "quote": "Customers in Port Meridian and Selanta started 1.5 million conversations, delivered with our partner Pingline Messaging.",
    "confidence": "high",
    "verdict": "confirmed",
+   "how_checked": "two_sources",
+   "check_url": "https://example.net/pingline-messaging/news/northstar-first-year",
    "via": "page",
+   "retrieved_on": "2026-11-10",
    "prospect_safe": true,
    "category": "volume"
   },
@@ -2276,7 +4600,9 @@
    "quote": "Type AGENT any time. Agents reply 8am to 8pm, usually within 10 minutes. For account questions, log in to the app or call us.",
    "confidence": "high",
    "verdict": "confirmed",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-10",
    "prospect_safe": true,
    "category": "channel"
   },
@@ -2289,7 +4615,9 @@
    "source_date": "2026-11-10",
    "confidence": "medium",
    "verdict": "confirmed",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-10",
    "prospect_safe": true,
    "category": "channel"
   },
@@ -2303,7 +4631,9 @@
    "method": "6.1M customers x 55% active app users (assumption) x 0.7 chats per user a year (assumption) = 2.35M. Range plus or minus 25%.",
    "confidence": "medium",
    "verdict": "confirmed",
+   "how_checked": "summary",
    "via": "page",
+   "retrieved_on": "2026-11-14",
    "prospect_safe": false,
    "category": "volume"
   },
@@ -2316,8 +4646,10 @@
    "source_date": "2026-11-14",
    "method": "6.1M customers x 0.21 written requests per customer a year (assumption) = 1.28M. Range plus or minus 30%.",
    "confidence": "low",
-   "verdict": "confirmed",
+   "verdict": "not_checked",
+   "how_checked": "not_checked",
    "via": "page",
+   "retrieved_on": "2026-11-14",
    "prospect_safe": false,
    "category": "volume"
   },
@@ -2331,9 +4663,134 @@
    "method": "About 25M help-page visits a year (traffic estimate) x 12% assistant open rate (assumption) = 3.0M. Range plus or minus 25%.",
    "confidence": "medium",
    "verdict": "confirmed",
+   "how_checked": "summary",
    "via": "page",
+   "retrieved_on": "2026-11-14",
    "prospect_safe": false,
    "category": "volume"
+  },
+  {
+   "id": "C1-01",
+   "claim": "The 'Calling us' page says callers are offered a callback when the wait passes ten minutes.",
+   "evidence_type": "first_hand",
+   "source_url": "https://example.com/northstar/help/calling-us#callback",
+   "source_title": "FICTIONAL - Help article: Calling us, callback",
+   "source_date": "2026-11-12",
+   "quote": "If the wait is over ten minutes, we will offer to call you back.",
+   "confidence": "high",
+   "verdict": "confirmed",
+   "how_checked": "page",
+   "via": "page",
+   "retrieved_on": "2026-11-12",
+   "prospect_safe": true,
+   "category": "channel"
+  },
+  {
+   "id": "C2-01",
+   "claim": "The pilot release says Navi Plus can freeze a card, change a card limit and update an address in the app.",
+   "evidence_type": "disclosed",
+   "source_url": "https://example.com/northstar/press/navi-plus-pilot#what-it-does",
+   "source_title": "FICTIONAL - Press release: Navi Plus pilot begins, what it does",
+   "source_date": "2026-06-24",
+   "quote": "Navi Plus can freeze a card, change a card limit and update an address, start to finish.",
+   "confidence": "high",
+   "verdict": "confirmed",
+   "how_checked": "page",
+   "via": "page",
+   "retrieved_on": "2026-11-12",
+   "prospect_safe": true,
+   "category": "ai"
+  },
+  {
+   "id": "C2-02",
+   "claim": "Of 80 recent reviews that mention the assistant, 22 praise its speed. 31 say it loops or cannot reach a person.",
+   "evidence_type": "first_hand",
+   "source_url": "https://example.com/northstar/reviews/assistant-review-sample-nov-2026",
+   "source_title": "FICTIONAL - Review sample, 80 reviews that mention the assistant",
+   "source_date": "2026-11-12",
+   "confidence": "medium",
+   "verdict": "confirmed",
+   "how_checked": "page",
+   "via": "page",
+   "retrieved_on": "2026-11-12",
+   "prospect_safe": true,
+   "category": "customer_voice"
+  },
+  {
+   "id": "C2-03",
+   "claim": "Forum posts say WhatsApp agents ask customers to call for anything about an account.",
+   "evidence_type": "third_party",
+   "source_url": "https://example.com/northstar/forums/money-forum-whatsapp-thread",
+   "source_title": "FICTIONAL - Consumer money forum: WhatsApp banking thread",
+   "source_date": "2026-10-20",
+   "confidence": "medium",
+   "verdict": "confirmed",
+   "how_checked": "summary",
+   "via": "search_summary",
+   "retrieved_on": "2026-11-12",
+   "prospect_safe": false,
+   "category": "customer_voice"
+  },
+  {
+   "id": "C3-01",
+   "claim": "The complaints page offers a web form, the hotline or a letter. It promises an acknowledgement within two working days.",
+   "evidence_type": "first_hand",
+   "source_url": "https://example.com/northstar/help/make-a-complaint",
+   "source_title": "FICTIONAL - Help article: Make a complaint",
+   "source_date": "2026-11-12",
+   "quote": "We will acknowledge your complaint within two working days.",
+   "confidence": "high",
+   "verdict": "confirmed",
+   "how_checked": "page",
+   "via": "page",
+   "retrieved_on": "2026-11-12",
+   "prospect_safe": true,
+   "category": "channel"
+  },
+  {
+   "id": "C4-01",
+   "claim": "The help centre has about 420 articles, a keyword search box and topic tiles. It needs no login.",
+   "evidence_type": "first_hand",
+   "source_url": "https://example.com/northstar/help",
+   "source_title": "FICTIONAL - Help centre home",
+   "source_date": "2026-11-12",
+   "confidence": "high",
+   "verdict": "confirmed",
+   "how_checked": "page",
+   "via": "page",
+   "retrieved_on": "2026-11-12",
+   "prospect_safe": true,
+   "category": "channel"
+  },
+  {
+   "id": "C4-02",
+   "claim": "A help search for 'dispute a payment' returns the dispute guide first. The guide ends with the hotline number.",
+   "evidence_type": "first_hand",
+   "source_url": "https://example.com/northstar/help/search?q=dispute+a+payment",
+   "source_title": "FICTIONAL - Help centre search results",
+   "source_date": "2026-11-12",
+   "confidence": "high",
+   "verdict": "confirmed",
+   "how_checked": "page",
+   "via": "page",
+   "retrieved_on": "2026-11-12",
+   "prospect_safe": true,
+   "category": "channel"
+  },
+  {
+   "id": "C4-03",
+   "claim": "Review-site posts say help articles often end by telling the customer to call.",
+   "evidence_type": "third_party",
+   "source_url": "https://example.com/northstar/reviews/review-site-help-articles",
+   "source_title": "FICTIONAL - Review site: posts about help articles",
+   "source_date": "2026-10",
+   "confidence": "low",
+   "verdict": "not_checked",
+   "how_checked": "not_checked",
+   "via": "search_summary",
+   "retrieved_on": "2026-11-12",
+   "prospect_safe": false,
+   "category": "customer_voice"
   },
   {
    "id": "R5-01",
@@ -2344,7 +4801,9 @@
    "source_date": "2026-11-12",
    "confidence": "high",
    "verdict": "corrected",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-12",
    "prospect_safe": true,
    "category": "customer_voice"
   },
@@ -2358,8 +4817,40 @@
    "quote": "Forty minutes on hold to unblock a card.",
    "confidence": "medium",
    "verdict": "confirmed",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-12",
    "prospect_safe": true,
+   "category": "customer_voice"
+  },
+  {
+   "id": "R5-03",
+   "claim": "The second app store listing shows 4.4 out of 5 from 148,000 ratings.",
+   "evidence_type": "third_party",
+   "source_url": "https://example.com/northstar/reviews/second-app-store-listing",
+   "source_title": "FICTIONAL - Second app store listing: Northstar Mobile",
+   "source_date": "2026-11-12",
+   "confidence": "high",
+   "verdict": "confirmed",
+   "how_checked": "page",
+   "via": "page",
+   "retrieved_on": "2026-11-12",
+   "prospect_safe": true,
+   "category": "customer_voice"
+  },
+  {
+   "id": "R5-04",
+   "claim": "A public review site shows 2.1 out of 5 for Northstar from 1,840 reviews.",
+   "evidence_type": "third_party",
+   "source_url": "https://example.com/northstar/reviews/review-site-profile",
+   "source_title": "FICTIONAL - Review site profile: Northstar Pacific Bank",
+   "source_date": "2026-11-12",
+   "confidence": "medium",
+   "verdict": "confirmed",
+   "how_checked": "page",
+   "via": "page",
+   "retrieved_on": "2026-11-12",
+   "prospect_safe": false,
    "category": "customer_voice"
   },
   {
@@ -2372,8 +4863,85 @@
    "quote": "Hi, please send us a private message or call our hotline.",
    "confidence": "medium",
    "verdict": "confirmed",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-12",
    "prospect_safe": true,
+   "category": "customer_voice"
+  },
+  {
+   "id": "R5-06",
+   "claim": "The banking ombudsman recorded 1,120 complaints about Northstar in 2025, up 18%. Service delays led the reasons.",
+   "evidence_type": "third_party",
+   "source_url": "https://example.com/northstar/regulator/ombudsman-annual-report-2025",
+   "source_title": "FICTIONAL - Port Meridian Banking Ombudsman, annual report 2025",
+   "source_date": "2026-04",
+   "confidence": "high",
+   "verdict": "confirmed",
+   "how_checked": "page",
+   "via": "page",
+   "retrieved_on": "2026-11-12",
+   "prospect_safe": false,
+   "category": "customer_voice"
+  },
+  {
+   "id": "R5-07",
+   "claim": "The bank's status page logged four incidents between July and November 2026.",
+   "evidence_type": "first_hand",
+   "source_url": "https://example.com/northstar/status/history",
+   "source_title": "FICTIONAL - Service status: incident history",
+   "source_date": "2026-11-12",
+   "confidence": "medium",
+   "verdict": "confirmed",
+   "how_checked": "page",
+   "via": "page",
+   "retrieved_on": "2026-11-12",
+   "prospect_safe": false,
+   "category": "customer_voice"
+  },
+  {
+   "id": "R5-08",
+   "claim": "Of 120 recent public reviews, 19 describe being passed between app, chat and phone for one request.",
+   "evidence_type": "first_hand",
+   "source_url": "https://example.com/northstar/reviews/review-site-sample-nov-2026#handoffs",
+   "source_title": "FICTIONAL - Review site sample, 120 reviews read: hand-offs",
+   "source_date": "2026-11-12",
+   "confidence": "medium",
+   "verdict": "confirmed",
+   "how_checked": "page",
+   "via": "page",
+   "retrieved_on": "2026-11-12",
+   "prospect_safe": true,
+   "category": "customer_voice"
+  },
+  {
+   "id": "R5-09",
+   "claim": "Of 120 recent public reviews, 27 praise in-app chat agents for speed or helpfulness.",
+   "evidence_type": "first_hand",
+   "source_url": "https://example.com/northstar/reviews/review-site-sample-nov-2026#praise",
+   "source_title": "FICTIONAL - Review site sample, 120 reviews read: praise",
+   "source_date": "2026-11-12",
+   "confidence": "medium",
+   "verdict": "confirmed",
+   "how_checked": "page",
+   "via": "page",
+   "retrieved_on": "2026-11-12",
+   "prospect_safe": true,
+   "category": "customer_voice"
+  },
+  {
+   "id": "R5-10",
+   "claim": "A consumer forum thread claims secure message replies took over two weeks in August 2026.",
+   "evidence_type": "third_party",
+   "source_url": "https://example.com/northstar/forums/money-forum-secure-message-thread",
+   "source_title": "FICTIONAL - Consumer money forum: secure message thread",
+   "source_date": "2026-08-27",
+   "confidence": "low",
+   "verdict": "not_checked",
+   "how_checked": "not_checked",
+   "via": "search_summary",
+   "retrieved_on": "2026-11-12",
+   "prospect_safe": false,
    "category": "customer_voice"
   },
   {
@@ -2386,7 +4954,9 @@
    "quote": "I'm Navi, Northstar's virtual assistant. Instant answers on every help page, any time. No login needed.",
    "confidence": "high",
    "verdict": "confirmed",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-12",
    "prospect_safe": true,
    "category": "channel"
   },
@@ -2400,7 +4970,9 @@
    "quote": "Navi can't connect you to a colleague yet. Please call our hotline or request a callback. For card disputes, Navi shares our dispute guide and hotline number.",
    "confidence": "high",
    "verdict": "confirmed",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-12",
    "prospect_safe": true,
    "category": "channel"
   },
@@ -2414,7 +4986,9 @@
    "quote": "Have your card number and ID ready, even if you call from the app. Press 0 at any time to speak to us.",
    "confidence": "high",
    "verdict": "confirmed",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-12",
    "prospect_safe": true,
    "category": "channel"
   },
@@ -2428,7 +5002,25 @@
    "quote": "We will write to you with the outcome within 30 days.",
    "confidence": "medium",
    "verdict": "confirmed",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-12",
+   "prospect_safe": true,
+   "category": "channel"
+  },
+  {
+   "id": "R6-11",
+   "claim": "The 'Change your address' page says address changes are made in the app, or at a branch with photo ID.",
+   "evidence_type": "first_hand",
+   "source_url": "https://example.com/northstar/help/change-your-address",
+   "source_title": "FICTIONAL - Help article: Change your address",
+   "source_date": "2026-11-12",
+   "quote": "Update your address in the app, or visit any branch with photo ID.",
+   "confidence": "high",
+   "verdict": "confirmed",
+   "how_checked": "page",
+   "via": "page",
+   "retrieved_on": "2026-11-12",
    "prospect_safe": true,
    "category": "channel"
   },
@@ -2439,10 +5031,12 @@
    "source_url": "https://example.com/northstar/investors/annual-report-fy2025#digital",
    "source_title": "FICTIONAL - Northstar Pacific Bank Annual Report FY2025, digital section",
    "source_date": "2026-03",
-   "quote": "Navi, built by our own engineers, resolved 58% of web chats without a colleague.",
+   "quote": "Navi, built by our own engineers and live since 2023, resolved 58% of web chats without a colleague.",
    "confidence": "high",
    "verdict": "confirmed",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-13",
    "prospect_safe": true,
    "category": "ai"
   },
@@ -2455,7 +5049,10 @@
    "source_date": "2026-06-24",
    "confidence": "high",
    "verdict": "corrected",
+   "how_checked": "two_sources",
+   "check_url": "https://example.org/apji-service-tech-weekly/navi-plus-pilot",
    "via": "page",
+   "retrieved_on": "2026-11-13",
    "prospect_safe": true,
    "category": "ai"
   },
@@ -2469,7 +5066,9 @@
    "quote": "We always tell you when you are talking to AI. Every AI answer type is reviewed by a person before release.",
    "confidence": "high",
    "verdict": "confirmed",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-13",
    "prospect_safe": true,
    "category": "ai"
   },
@@ -2483,8 +5082,26 @@
    "method": "Advert asks analysts to score five calls per agent a month. Five calls / about 480 calls per agent a month = about 1%.",
    "confidence": "low",
    "verdict": "confirmed",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-13",
    "prospect_safe": false,
+   "category": "ai"
+  },
+  {
+   "id": "R7-07",
+   "claim": "An engineering blog post says Navi Plus runs on a licensed large language model behind an in-house answer checker.",
+   "evidence_type": "disclosed",
+   "source_url": "https://example.com/northstar/newsroom/engineering-blog-building-navi-plus",
+   "source_title": "FICTIONAL - Engineering blog: Building Navi Plus",
+   "source_date": "2026-06-30",
+   "quote": "Our team builds Navi and Navi Plus in-house. Navi Plus uses a licensed large language model. Our own checker reviews each answer.",
+   "confidence": "medium",
+   "verdict": "confirmed",
+   "how_checked": "page",
+   "via": "page",
+   "retrieved_on": "2026-11-13",
+   "prospect_safe": true,
    "category": "ai"
   },
   {
@@ -2496,7 +5113,10 @@
    "source_date": "2026-09-15",
    "confidence": "medium",
    "verdict": "confirmed",
+   "how_checked": "two_sources",
+   "check_url": "https://example.net/port-meridian-times/northstar-app-outage",
    "via": "page",
+   "retrieved_on": "2026-11-13",
    "prospect_safe": false,
    "category": "trigger"
   },
@@ -2509,7 +5129,9 @@
    "source_date": "2026-08-18",
    "confidence": "high",
    "verdict": "confirmed",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-13",
    "prospect_safe": false,
    "category": "trigger"
   },
@@ -2522,7 +5144,9 @@
    "source_date": "2026-10-09",
    "confidence": "low",
    "verdict": "unverified",
+   "how_checked": "summary",
    "via": "search_summary",
+   "retrieved_on": "2026-11-13",
    "prospect_safe": false,
    "category": "trigger"
   },
@@ -2535,7 +5159,10 @@
    "source_date": "2026-06-17",
    "confidence": "high",
    "verdict": "confirmed",
+   "how_checked": "two_sources",
+   "check_url": "https://example.org/meridian-ledger/northstar-names-service-head",
    "via": "page",
+   "retrieved_on": "2026-11-12",
    "prospect_safe": false,
    "category": "person"
   },
@@ -2548,7 +5175,9 @@
    "source_date": "2026-11-12",
    "confidence": "high",
    "verdict": "confirmed",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-12",
    "prospect_safe": false,
    "category": "person"
   },
@@ -2561,7 +5190,9 @@
    "source_date": "2026-09-23",
    "confidence": "medium",
    "verdict": "confirmed",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-12",
    "prospect_safe": false,
    "category": "person"
   },
@@ -2574,9 +5205,27 @@
    "source_date": "2026-10-06",
    "confidence": "medium",
    "verdict": "confirmed",
+   "how_checked": "page",
    "via": "page",
+   "retrieved_on": "2026-11-12",
    "prospect_safe": false,
    "category": "person"
+  },
+  {
+   "id": "LT-1",
+   "claim": "In a live test on 18 November 2026, Navi answered a card dispute question in 15 seconds. It gave the guide, the hotline number and a callback form. No live chat was offered.",
+   "evidence_type": "first_hand",
+   "source_url": "https://example.com/northstar/help/meet-navi",
+   "source_title": "FICTIONAL - SDR live-test note LT-1: web assistant Navi, daytime",
+   "source_date": "2026-11-18",
+   "method": "Live test LT-1, run by the SDR as an ordinary member of the public. A general question. No personal case, no form filled in.",
+   "confidence": "high",
+   "verdict": "confirmed",
+   "how_checked": "live_test",
+   "via": "sdr_live_test",
+   "retrieved_on": "2026-11-18",
+   "prospect_safe": true,
+   "category": "channel"
   }
  ],
  "open_questions": [
@@ -2597,6 +5246,14 @@
   {
    "term": "Simply Service 2028",
    "meaning": "Northstar's cost and digital plan"
+  },
+  {
+   "term": "Decision window",
+   "meaning": "our estimate of when a tool may be reviewed. Never a contract date"
+  },
+  {
+   "term": "Paper path",
+   "meaning": "the steps a customer takes, read from public pages"
   }
  ]
 }

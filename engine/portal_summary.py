@@ -2,6 +2,9 @@
 """Print the short summary the SDR portal shows for a finished pack.
 
 Usage: python3 engine/portal_summary.py accounts/<slug>/dossier.json
+
+It refuses (exit code 1) unless out/build_report.json says the pack was built from this exact
+dossier, and that validation and the layout gate both passed. If it refuses, rebuild first.
 """
 import json
 import sys
@@ -12,19 +15,45 @@ import build  # noqa: E402
 import validate as gates  # noqa: E402
 
 
+def check_build(path):
+    """Return a reason to refuse, or None when the build on disk matches the dossier."""
+    report_path = path.parent / "out" / "build_report.json"
+    if not report_path.is_file():
+        return f"no build report at {report_path}. Run engine/build.py first."
+    try:
+        report = json.loads(report_path.read_text())
+    except json.JSONDecodeError:
+        return "the build report is not valid JSON. Run engine/build.py again."
+    if report.get("dossier_sha256") != build.dossier_sha256(path):
+        return "the dossier changed after the last build. Run engine/build.py again."
+    if report.get("validation_passed") is not True:
+        return "the last build did not pass validation."
+    if report.get("layout_passed") is not True:
+        return "the last build did not pass the layout gate."
+    missing = [name for name in ("sdr-brief.pdf", "prospect-infographic.pdf", "outreach-kit.md") if not (path.parent / "out" / name).is_file()]
+    if missing:
+        return f"the build is missing {', '.join(missing)}. Run engine/build.py again."
+    return None
+
+
 def main():
-    d = json.loads(Path(sys.argv[1]).read_text())
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    path = Path(sys.argv[1]).resolve()
+    problem = check_build(path)
+    if problem:
+        print(f"Refused: {problem}", file=sys.stderr)
+        sys.exit(1)
+    d = json.loads(path.read_text())
     idx = gates.indexes(d)
-    n = len(d["channels"])
-    seen = lambda block, dims: sum(1 for ch in d["channels"] for k, _ in dims if (ch[block].get(k) or {}).get("score") is not None)
-    exp_ok = seen("experience", build.EXP) / (n * 5) >= build.MIN_COVERAGE
-    ai_ok = seen("ai", build.AI) / (n * 5) >= build.MIN_COVERAGE
-    e, a = idx["experience"] or 0, idx["ai"] or 0
+    cov = build.coverage(d)
+    early = any(ch.get("questions") for ch in d["channels"]) and gates.depth(d)["early_read"]
+    e, a = idx["experience"], idx["ai"]
     p1 = [c for c in d["contacts"] if c["priority"] == 1]
     print(json.dumps({
         "fit": f"Tier {d['icp']['tier']} · {round(d['icp']['total'])}",
-        "experience": f"{e} · {gates.exp_level(e)[1]}" if exp_ok else "Early read",
-        "ai": f"{a} · {gates.ai_level(a)[1]}" if ai_ok else "Early read",
+        "experience": f"{e} · {gates.exp_level(e)[1]}" if e is not None and cov["exp_ok"] and not early else "Early read",
+        "ai": f"{a} · {gates.ai_level(a)[1]}" if a is not None and cov["ai_ok"] and not early else "Early read",
         "contacts": f"{len(p1)} people",
         "ways": [ep["title"] for ep in d["entry_points"]][:3],
         "why_now": d["snapshot"]["why_now_headline"],

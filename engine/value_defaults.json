@@ -13,6 +13,7 @@
   "contacts_per_agent_per_year": {"value": 9000, "basis": "planning assumption", "source": "About 40 contacts a day, 225 working days"},
   "agents_per_qa_analyst": {"value": 30, "basis": "planning assumption", "source": "Typical span for manual quality sampling"},
   "handle_time_realisation": {"value": 0.50, "basis": "planning assumption", "source": "Half of time saved converts to cost. Gartner: only 20% of leaders report AI-driven headcount cuts, so model capacity release"},
+  "us_reference_loaded_cost_per_agent_usd": {"value": 55000, "basis": "planning assumption", "source": "Yearly cost of one US service agent, salary plus overheads. The cost-per-contact benchmarks above are US figures. The model scales them by local agent cost over this number, and never above 1"},
   "loaded_cost_per_agent_usd": {
     "_basis": "planning assumption",
     "default": 25000, "SG": 42000, "AU": 60000, "NZ": 52000, "JP": 45000, "HK": 40000, "KR": 38000,

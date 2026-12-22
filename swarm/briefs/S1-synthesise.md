@@ -2,90 +2,186 @@
 
 **Mission:** turn validated research into `<work folder>/dossier.json`. The engine builds every SDR page and the prospect infographic from it. A junior SDR will act on every word.
 
-Three agents each write one part. Code joins them:
+Three agents each write one part. Code joins them.
 
 | Agent | Writes | Sections |
 |---|---|---|
-| S1a Account and people | `<work folder>/parts/a.json` | `meta`, `snapshot`, `icp`, `why_now`, `buying_centres`, `contacts` |
-| S1b Experience audit | `<work folder>/parts/b.json` | `channels`, `incumbents`, `journey`, `maturity`, `gap_map`, `mystery_shop` |
-| S1c Commercial and content | `<work folder>/parts/c.json` | `entry_points`, `business_case`, `outreach`, `discovery_questions`, `objections`, `do_not_say`, `prospect_view`, and the gates in `meta.validation` |
+| S1a Account and people | `<work folder>/parts/a.json` | `meta`, `snapshot`, `icp`, `why_now`, `board_agenda`, `buying_centres`, `contacts` |
+| S1b Experience audit | `<work folder>/parts/b.json` | `channels`, `incumbents`, `journey`, `voice_of_customer`, `maturity`, `gap_map`, `mystery_shop` |
+| S1c Commercial and content | `<work folder>/parts/c.json` | `entry_points`, `upcoming_dates`, `business_case`, `outreach`, `discovery_questions`, `objections`, `do_not_say`, `prospect_view`, `open_questions`, `glossary`, and inside `meta`: `validation`, `models`, `connectors`, `reverify_by` |
+
+- S1a and S1b run at the same time. Neither can read the other's part.
+- S1c runs after both. It reads both parts and builds on them.
+- You do not search the web. You write from the digest.
 
 ## How evidence works (read this twice)
-1. Run `python3 engine/digest.py <work folder>` once. It joins every finding with the validators' verdicts.
-2. Read `<work folder>/digest/index-*.md` for your areas. One line per finding: id, verdict, SAFE or internal, type, confidence, date, claim, validator notes.
-3. Read `<work folder>/digest/blocks/*.json` for the structured blocks (channels, stack, journey, people, scorecard, red-team issues).
-4. In your part, **reference evidence by id only** (`"evidence": ["R4-25", "R7-04"]`). Do not write an `evidence` section. `engine/merge_parts.py` copies the records, so nobody can change a verdict or a prospect-safe flag by hand.
-5. Need an estimate of your own, such as a channel volume? Add it under `extra_evidence` in your part: `{"id": "S-01", "claim": "...", "evidence_type": "inferred", "method": "how you worked it out", "source_date": "<run date>", "confidence": "low", "category": "volume"}`.
-6. To hold a SAFE record back from the prospect, list its id under `not_prospect_safe`. You may restrict. You may never widen.
-7. Records marked `internal` can support internal sections. They can never support `prospect_view`.
-8. If every record is `via: search_summary`, no page was opened. Paraphrase facts. Never present a quote as verbatim in prospect content.
+The digest is already built. The digest agent (D1) ran it before you started. **Do not run the digest yourself.** Two writers share this folder.
+
+| Step | What you do |
+|---|---|
+| 1 | Read `<work folder>/digest/index-<PREFIX>.md` for your areas. PREFIX is the agent id before the hyphen: `R1`, `R3a`, `C2`. One line per finding, nine columns: id, verdict, how checked, prospect (`SAFE`, `PENDING` or `internal`), type, confidence, date, claim, notes |
+| 2 | Read `<work folder>/digest/blocks/<agent id>.json` for the structured blocks. Each is one agent's file without its findings list: channel cards, scorecard, board agenda, people, red-team issues |
+| 3 | Need more on one record? `<work folder>/digest/evidence.jsonl` holds every record in full, with `how_checked` |
+| 4 | **Reference evidence by id only**: `"evidence": ["R4-25", "C2-07"]`. Do not write an `evidence` section. `engine/merge_parts.py` copies the records. Nobody can change a verdict or a prospect-safe flag by hand |
+| 5 | Need an estimate of your own, such as a channel volume? Add it under `extra_evidence` in your part: `{"id": "S-01", "claim": "...", "evidence_type": "inferred", "method": "how you worked it out", "source_date": "<run date>", "confidence": "low", "category": "volume"}`. Code stamps it `not_checked` and caps its confidence at medium. It is internal only |
+| 6 | To hold a SAFE record back from the prospect, list its id under `not_prospect_safe`. You may restrict. You may never widen |
+
+The prospect column of the index:
+
+| Word | Meaning |
+|---|---|
+| `SAFE` | May go to a prospect |
+| `PENDING` | One real check away from SAFE. See "Pending records" below |
+| `internal` | Never goes to a prospect |
+
+A finding you cannot find in any index was refuted, or is about a person the people check removed. Do not cite it. The merge stops on an id the digest does not hold: "UNKNOWN evidence ids".
+
+### What "SAFE" means now
+A record is SAFE only when it was checked in one of three ways. A validator opened the page. Or a validator found a second source on another site. Or the SDR saw it in a live test. A search summary alone is never SAFE.
+
+| `how_checked` | Meaning | Where you may cite it |
+|---|---|---|
+| `page` | A validator opened the source page | Anywhere, when the index says SAFE |
+| `two_sources` | A validator found a second source on a different site | Anywhere, when the index says SAFE |
+| `live_test` | The SDR saw it in a live test. Ids start `LT-`. You never write one | Anywhere, when the index says SAFE |
+| `summary` | Only a search summary was seen again | Internal sections |
+| `not_checked` | No validator looked at it | Internal sections |
+
+### Pending records: one check away from SAFE
+A record is **pending** when its only shortfall is `how_checked` of `summary` or `not_checked`. Everything else must hold: not inferred, medium or high confidence, dated to the month, fresh, no red-team note. The index prints `PENDING` for exactly these records. Trust the word, do not work it out yourself.
+
+| Rule | Detail |
+|---|---|
+| You may cite a pending record in `prospect_view`, `contacts` and `outreach` | The catch-up checker (V6) runs after S1c. It tries to open each one |
+| V6 removes what it cannot confirm | So build the minimum on SAFE ids first: 2 strengths and 3 observations |
+| No check can save the rest | Never cite an inferred, low-confidence, undated, year-only, stale or red-team-blocked record in those three sections |
 
 ## Read first
-1. `framework/01-icp.md`, `03-maturity-models.md`, `04-value-model.md`, `05-validation-gates.md`, `08-live-test-rules.md`.
-2. `framework/data/sprinklr-service-facts.json` — the only Sprinklr capabilities, proof points and analyst facts you may use. Use capability `id`s exactly. Its `unverified` list is banned.
-3. `engine/schema/dossier.schema.json` — the contract. `accounts/_sample/dossier.json` is a complete, passing example.
+1. `framework/01-icp.md`, `02-evidence-standard.md`, `03-maturity-models.md`, `04-value-model.md`, `05-validation-gates.md`, `08-live-test-rules.md`.
+2. `framework/data/sprinklr-service-facts.json`. It holds the only Sprinklr capabilities, proof points and analyst facts you may use. Use capability `id`s exactly. Its `unverified` list is banned.
+3. `engine/schema/dossier.schema.json`. It is the contract. `accounts/_sample/dossier.json` is a complete, passing example.
 
 ## Apply the validators before you write anything
+The digest already applies fact-check verdicts and red-team blocks to each finding. You apply the validators' reviews to the structured blocks.
+
 | Validator said | You do |
 |---|---|
-| `refuted` | Delete the finding. Do not use it anywhere |
-| `corrected` | Use the corrected claim |
-| `unverified`, `stale` | Internal sections only. `prospect_safe: false` |
-| V3 `moved` / `unknown` / in `remove_from_outreach` | Leave the person out of `contacts` |
+| `refuted` | The digest dropped the finding. Do not use the id. Remove any row or answer that rested only on it |
+| `corrected` | Use the corrected claim. The digest already holds it. A `corrected` row with no corrected claim shows as `unverified` |
+| `unverified`, `stale`, or a record `not_checked` | Internal sections only |
+| V1 `board_review` with `metric_ok: false` | Use V1's value and period, or drop the board row |
+| V1 `card_review` | Change the answer's `basis` to `basis_should_be`. Fix the answer, or set it to `null` |
+| V1 `volume_review` | Use V1's range where it disagrees with R4 |
+| V2 `scorecard_review` | Use `grade_yours`, `status_yours`, `since_yours`, `window_yours`, `vs_fixes` and `say_rule_yours`. If `name_in_quote` is false, the row may not name the tool |
+| V2 `ai_score_review` | Take the lower score |
+| V2 `theme_review` with `fair: false` | Drop the theme, or reword it as the note says |
+| V3 `moved`, `unknown`, or in `remove_from_outreach` | Leave the person out of `contacts`. Findings about a removed person are not in the digest. Do not cite them anywhere |
+| V6 (runs after you) | It may remove an unsafe evidence id, or a whole item, from `prospect_view`, `contacts` or `outreach` in a part file. It adds one line per removal to `open_questions` in `parts/c.json`. It only removes |
 | V4 `irrelevant_findings` | Drop |
-| V5 `block` | Fix or delete. V5 `internal_only` → `prospect_safe: false` |
-| V2 score review | Take the lower score |
-The digest already applies fact-check verdicts and red-team blocks to each finding. You apply them to the structured blocks: people, vendors, scores, themes. The counts in `meta.validation` are filled by code. S1c lists the gates G1 to G4 with status and a one-line note, and writes `meta.validation.limits`: 2 to 4 plain sentences on what this run could not do (for example: no page was opened, so every quote needs a live check).
+| V5 `issues` with severity `block` | Fix or delete. V5 `internal_only` never reaches the prospect |
+| V5 `say_rule_review` | Use `say_rule_yours` and `ask_line_fix`. A say rule may only get tighter |
+
+## Four rules that hold in every part
+| # | Rule | Detail |
+|---|---|---|
+| 1 | Never a bare "Not public" when a candidate exists | If any cited evidence names a tool, the row carries `candidate_vendor: "Possibly X"`, grade C or D, and `say_rule: "ask_only"`. Ask, do not tell |
+| 2 | Every customer-facing AI gets an inventory entry | Each AI a customer meets, named anywhere in the dossier, sits in one channel's `ai_inventory` |
+| 3 | Timing and tool names stay inside | A decision window never appears in `prospect_view` or `outreach`. A vendor or product name never appears in `prospect_view`. Outreach may name a tool only when its incumbent row has `say_rule: "may_name"` |
+| 4 | Nearest proof first, with its distance stated | Pick the proof point by country, then industry, then use. Say how near it is at the end of `proof` |
+
+### Rule 4 in detail: choosing `proof`
+Use proof points from the facts file only. Take the first row of this table that has a match.
+
+| Order | Match | End `proof` with |
+|---|---|---|
+| 1 | Same country and same industry | "Near: same country and industry." |
+| 2 | Same country, another industry | "Near: same country." |
+| 3 | Same industry, another country. Prefer APJI | "Fairly near: same industry, other country." |
+| 4 | Same use only (the same capability) | "Far: other country and industry. Same use." |
+
+Nothing in rows 1 to 3? S1c adds one line to `open_questions`: "Ask the account executive for a private reference in <country> <industry>."
 
 ## Section guide
+### Part a (S1a)
 | Section | What goes in | Limits |
 |---|---|---|
-| `snapshot` | One-liner, 4–6 headline facts, 2–4 strategic priorities with a "so what for service" | One-liner max 25 words. Fact labels max 32 characters, values max 20, e.g. "18.4M", "SGD 22.9B" |
-| `icp` | V4's scorecard. Nine lines, in framework order | Verdict max 25 words |
-| `why_now` | 3–7 dated triggers, most urgent first | `so_what` max 18 words |
-| `entry_points` | Exactly 3. Pain + buying centre + why now + Sprinklr capability + one proof point from the facts file | Title max 8 words |
+| `meta` | `account`, `slug` (the work folder name), `run_date`, `region`, `focus` | S1c and code fill the rest of `meta` |
+| `snapshot` | `one_liner`, `industry`, `hq`, 4–6 `facts`, 2–6 `strategic_priorities` each with a `so_what` for service, `sprinklr_relationship`, `why_now_headline` | One-liner max 25 words. Fact `label` max 32 characters, `value` max 20, e.g. "6.1M". `why_now_headline` max 20 words |
+| `icp` | V4's scorecard: nine lines in framework order, `total`, `tier`, `verdict`. `hard_stops` lists all five stops, each with `triggered` and a `note` | The nine `max` values add up to 100. `verdict` max 25 words. `reason` max 14 words |
+| `why_now` | 3–7 dated triggers, most urgent first. Add `board_row` when a trigger supports a board row | `so_what` max 18 words |
+| `board_agenda` | 0–5 rows: the board's problem, its metric, how service moves it, what the SDR does with it | `board_problem` max 12 words. `service_link` max 25. `sprinklr_angle` max 20. Internal only |
 | `buying_centres` | 3–7 centres present at this account | |
-| `contacts` | Validated people only. Priority 1 = contact this week (5–8 people), 2 = second wave, 3 = map only | Hook max 20 words. Opener max 25 words |
-| `channels` | 4–9 channels that carry real volume. `type` drives the value model. Scores per the maturity rubric, each with evidence. `null` when not visible | Channel `name` max 30 characters. `headline_gap` and `strengths` max 14 words |
-| `incumbents` | One row per stack layer found. Honest status | |
-| `journey` | Exactly 7 stages. Verdict per stage. Break points with channel, severity, capability, evidence. Bright spots too | `what_breaks` max 16 words |
-| `maturity` | Two headlines, 2–4 genuine strengths, one confidence note | |
-| `gap_map` | 4–8 gaps → Sprinklr capability → outcome → proof. Priority 1 = lead with this | |
-| `business_case` | Country code for agent cost, agent estimate, 4–7 KPIs (today → target), assumptions, upside not counted | Never put value numbers in text. The engine computes them |
-| `outreach` | 2–4 sequences by persona. 4–5 steps each over about 10 working days: email, LinkedIn, call | Email max 90 words, 4 short paragraphs. LinkedIn max 45 words. Call opener max 70 words |
-| `mystery_shop` | 5–8 live tests from R6 the SDR runs as an ordinary member of the public. Follow `framework/08-live-test-rules.md`: general questions only, no claimed account, card, transaction or complaint, never the word Sprinklr | |
+| `contacts` | Validated people only, at least 5. Priority 1 = contact this week (5–8 people), 2 = second wave, 3 = map only | `hook` max 20 words. `opener` max 25. `care_about` max 3. `career` max 4 lines |
+
+### Part b (S1b)
+| Section | What goes in | Limits |
+|---|---|---|
+| `channels` | One row per roster channel, 4–12. Scores, the ten `questions`, `ai_inventory`, `top_complaints`, `languages` | `name` max 30 characters. `headline_gap` and `strengths` max 14 words. `questions` exactly 10, in order. `answer` max 40 words. `top_complaints` max 3 |
+| `incumbents` | The scorecard: one row per stack layer and business unit | Max 12 rows. `vs_sprinklr` exactly 7. `pitch_when` max 14 words. `ask_line` max 22. `so_what` max 18. `review_signal.complaints` max 3 |
+| `journey` | `scenarios`, exactly 7 `stages` with break points and bright spots, and `paths`: one paper path per scenario, so four | `what_breaks` max 16 words. Max 5 steps per path |
+| `voice_of_customer` | `themes`, `ratings`, `signals`, `strengths`, `not_searched` | `themes` max 8. `paraphrase` max 25 words, never a verbatim quote. Internal only |
+| `maturity` | `experience_headline`, `ai_headline`, 2–4 genuine `strengths`, one `confidence_note` | |
+| `gap_map` | 4–8 gaps → Sprinklr capability → outcome → `proof`. Priority 1 = lead with this | `proof` follows rule 4 |
+| `mystery_shop` | 5–8 live tests the SDR runs as an ordinary member of the public | Ids `LT-1` to `LT-8`. Follow `framework/08-live-test-rules.md` |
+
+### Part c (S1c)
+| Section | What goes in | Limits |
+|---|---|---|
+| `entry_points` | Exactly 3. Pain + buying centre + why now + capability ids + one `proof`. Add `board_row` when it supports a board row | `title` max 8 words |
+| `upcoming_dates` | Dated events still ahead: `date`, `event`, `use` | `use` is one line on what the SDR does |
+| `business_case` | `agent_cost_country`, `agents_fte`, 4–7 `kpis` (today → target), `assumptions`, `upside_not_counted`, `narrative` | Never put a value number in text. The engine computes them |
+| `outreach` | `positioning`, and 2–4 `sequences` by persona. 4–5 steps each over about 10 working days | `positioning` max 45 words. Email max 90 words, 4 short paragraphs. LinkedIn max 45. Call opener max 70 |
 | `discovery_questions` | 6–10 open questions that test our hypotheses | |
-| `objections` | 4–6 likely objections with a two-sentence response | Include "we build AI in-house" if true |
-| `do_not_say` | Claims that would embarrass us. Always include banned Sprinklr claims that apply, plus: never say we tested or audited their contact centre; never share test screenshots or name their staff | |
-| `prospect_view` | Outside-in infographic content | See below |
+| `objections` | 4–6 likely objections, each with a two-sentence response | Include "we build AI in-house" if true |
+| `do_not_say` | Claims that would embarrass us. 3 to 12 lines | Lines about the account first, then lines about Sprinklr. See S1c's brief |
+| `prospect_view` | The outside-in infographic content | See the rules below |
+| `open_questions` | Points only a person can settle before sending | Max 12. One short sentence each, starting with a verb |
+| `glossary` | Account-specific words a new SDR will not know: `term`, `meaning` | Max 8. `meaning` max 8 words |
+| `meta.validation` | `gates` G1 to G4 with `status` and a one-line `note`. `limits`: what this run could not do | `limits` 2–4 plain sentences. Code fills the counts |
+| `meta.models`, `meta.connectors`, `meta.reverify_by` | The models used, the connectors reached, the re-check date | See S1c's brief |
 
 ## Scoring rules
-- Score every channel on the 5 experience and 5 AI dimensions using the rubric. Half points allowed.
-- `basis`: `observed`, `disclosed`, `inferred`, or `not_visible` with `score: null`.
+- Score every sized channel on the 5 experience and 5 AI dimensions, using the rubric in `framework/03-maturity-models.md`. Half points allowed.
+- **Only disclosed or observed facts score.** A cell with no such fact is `score: null`, `basis: "not_visible"`.
+- A customer report or an inference never creates a score. It goes in the cell's `note`, in `top_complaints`, or in a question to ask.
+- `basis: "observed"` needs evidence with `via: page` or a live test. A fact seen only in a search summary is `disclosed`.
 - When torn, take the lower score. Never score without an evidence id.
 - Be fair. If the account is strong somewhere, score it high and say so. A credible pack names strengths.
 
 ## Outreach writing rules
-- Lead with what we observed about their customers' experience, not with Sprinklr.
+- Lead with what a customer sees, not with Sprinklr.
 - One idea per message. One clear, small ask.
-- No flattery. No "I hope this finds you well". No hype words: revolutionary, game-changing, leverage, synergy, cutting-edge, seamless.
+- **Never open with congratulations or praise.** No "I hope this finds you well". No hype words: revolutionary, game-changing, leverage, synergy, cutting-edge, seamless.
 - Mention the outside-in view as the reason to talk: "we looked at your service journey the way a customer sees it". Never write "we tested", "we audited" or "we mystery-shopped".
-- Never quote a value number in outreach. Offer to walk through the model.
+- Never write a value number in a message: not in an email, a LinkedIn note or a call opener. Offer to walk through the model. The infographic may carry the low-to-base range, marked illustrative. It is the only place a prospect sees it.
+- Never quote a rating, a review score, a maturity score or the ICP score.
+- Never use these words in outreach or the prospect view: "contract end", "renewal", "end of support", "end of life", "expires". Code fails the pack on them.
+- Code catches those exact words only. Other forms are banned too: "renew", "renewing", "expiry", "expiring", "term ends", "up for review". No hint of contract timing in any form.
+- Name a tool only when its incumbent row has `say_rule: "may_name"`. On every other row, use the row's `ask_line`.
+- Two people in one team never get the same message. Vary the body. Start them at least 3 working days apart. A sequence is written for a persona, so the SDR does the varying. List `for_contacts` in send order. `START-HERE.md` tells the SDR to start each later name in a team 3 working days after the one before. The SDR also rewords the second paragraph.
+- Do not repeat one sentence across sequences.
 - Use `{{first_name}}` and `{{sdr_name}}` as merge fields.
 
 ## Prospect view rules (this is what the customer sees)
 - Framing: respectful, outside-in, "a first view to test with you".
 - 2–3 strengths first. Real ones, with evidence.
-- 3–5 observations, each tied to a journey stage and to `prospect_safe` evidence only.
+- 3–5 observations. Each is tied to a journey stage, 1 to 7, and to SAFE or pending evidence only.
 - 3 opportunities phrased as "what good looks like".
-- No people. No vendor names. No internal scores they could dispute as fact; indexes are labelled outside-in estimates.
-- No words like fail, broken, poor, bad, worst.
+- No people. No vendor or product names. No decision window. No rating, review score or internal score.
+- `show_experience_score` and `show_ai_score` are `false` unless S1c's brief lets you switch one on. `framing` mentions scores only when one of them is `true`.
+- Nothing from `board_agenda`, `voice_of_customer` or the incumbent scorecard is copied here. They are internal.
+- No words like fail, broken, poor, bad, worst. Say "conversations", not "interactions".
 - Sentences max 20 words.
 
 ## Then pass the code gates (S1c does this, after a.json and b.json exist)
-1. `python3 engine/merge_parts.py <work folder>` builds `dossier.json`. Fix any unknown evidence id in the part that used it.
-2. `python3 engine/validate.py <work folder>/dossier.json`. Fix every FAIL in the part file that owns the section, merge again, and re-run until it exits 0.
-3. Read the warnings and fix the cheap ones. Never weaken a fact to pass: remove the claim instead.
+| # | Step |
+|---|---|
+| 1 | `python3 engine/merge_parts.py <work folder>` builds `dossier.json`. Fix any unknown evidence id in the part that used it |
+| 2 | `python3 engine/validate.py <work folder>/dossier.json`. Fix every FAIL in the part file that owns the section. Merge again. Re-run |
+| 3 | One kind of FAIL you leave alone: a pending record cited in `prospect_view`, `contacts` or `outreach`. V6 checks those next |
+| 4 | Read the warnings and fix the cheap ones. Never weaken a fact to pass: remove the claim instead |
+
+V6 then re-checks the pending records, runs the digest, merges and validates again. It only removes. It does not repair other failures, so leave none.
 
 ## Return
-Your part's path, what you left out and why, and open questions for the SDR. S1c also returns whether the validator passed and its last lines.
+Your part's path, the sections you wrote, what you left out and why, and open questions for the SDR.

@@ -9,6 +9,26 @@
 | Agents | Read public pages, reviews, news | Contact the brand in any way |
 | The SDR | Runs 5–8 short live tests as an ordinary member of the public | Mention Sprinklr, sales, research or an audit |
 
+## Who can run each test
+
+Some tests work from anywhere. Some need a local phone. Some need a real customer. Each test in the brief says which, in `who_can_run`.
+
+| `who_can_run` | The brief says | Who can run it | Typical tests |
+|---|---|---|---|
+| `anyone_anywhere` | Anyone | Any SDR, from any country | An open web chat or assistant, public help pages, reading public social replies |
+| `in_country` | In-country | Someone in that market, with a local phone number | A domestic hotline, a local messaging number, opening hours in local time |
+| `real_customer` | Real customer | Someone who is truly a customer of the brand, with their own everyday need | Anything behind a login: in-app chat, secure messages |
+
+| If you cannot run a test | Do this |
+|---|---|
+| It is `in_country` and you are elsewhere | Ask a colleague in that market to run it. The same rules bind them. Check the local time first |
+| It is `real_customer` and you are not one | Ask a colleague who is. If nobody is, leave it |
+| Nobody can run it | Leave it blank. The question stays "unknown" and becomes a discovery question. Never guess the result |
+
+- Never open an account, borrow a login or pretend to be a customer to run a test.
+- Each test has an id, such as `LT-2`. Bring your notes back under the same id. The pack then marks that answer as seen first-hand.
+- Each test says which channel question it answers. One test, one contact, one channel.
+
 ## Your persona for live tests
 
 | Item | Rule |

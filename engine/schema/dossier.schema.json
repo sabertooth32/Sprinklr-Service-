@@ -119,6 +119,37 @@
        "maxItems": 4
       }
      }
+    },
+    "models": {
+     "type": "object",
+     "description": "Agent id -> \"model / effort\" used on this run, for example \"R1-company\": \"opus / high\"",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "connectors": {
+     "type": "array",
+     "description": "Data connectors the run tried, and whether each one answered",
+     "items": {
+      "type": "object",
+      "required": [
+       "name",
+       "reachable"
+      ],
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "reachable": {
+        "type": "boolean"
+       }
+      }
+     }
+    },
+    "reverify_by": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+     "description": "Re-check the pack before using it after this date. YYYY-MM-DD"
     }
    }
   },
@@ -203,7 +234,7 @@
       }
      },
      "minItems": 2,
-     "maxItems": 4
+     "maxItems": 6
     },
     "sprinklr_relationship": {
      "type": "object",
@@ -340,11 +371,125 @@
        "type": "string"
       },
       "description": "Evidence ids from the evidence array"
+     },
+     "board_row": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "Row of board_agenda this item supports. 1-based"
      }
     }
    },
    "minItems": 3,
    "maxItems": 7
+  },
+  "board_agenda": {
+   "type": "array",
+   "description": "Board-level problems and how customer service moves each one. Internal only. Links are our inference",
+   "maxItems": 5,
+   "items": {
+    "type": "object",
+    "required": [
+     "board_problem",
+     "link_strength",
+     "sdr_use",
+     "evidence"
+    ],
+    "properties": {
+     "board_problem": {
+      "type": "string",
+      "description": "Max 12 words"
+     },
+     "board_metric": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "value": {
+        "type": [
+         "string",
+         "number"
+        ]
+       },
+       "period": {
+        "type": "string"
+       }
+      }
+     },
+     "service_link": {
+      "type": "string",
+      "description": "How customer service moves it. Max 25 words"
+     },
+     "linked": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Channel ids or gap titles"
+     },
+     "link_strength": {
+      "enum": [
+       "direct",
+       "plausible",
+       "none_found"
+      ]
+     },
+     "sdr_use": {
+      "enum": [
+       "say",
+       "ask",
+       "know_only"
+      ],
+      "description": "say needs read = page or uploaded"
+     },
+     "owner": {
+      "type": "string",
+      "description": "Title of the executive who owns it. A title, never a name"
+     },
+     "sprinklr_angle": {
+      "type": "string",
+      "description": "Max 20 words"
+     },
+     "read": {
+      "enum": [
+       "page",
+       "uploaded",
+       "summary"
+      ],
+      "description": "How the board source was read"
+     },
+     "evidence": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Evidence ids from the evidence array"
+     }
+    }
+   }
+  },
+  "upcoming_dates": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "date",
+     "event"
+    ],
+    "properties": {
+     "date": {
+      "type": "string"
+     },
+     "event": {
+      "type": "string"
+     },
+     "use": {
+      "type": "string",
+      "description": "What the SDR does with this date"
+     }
+    }
+   }
   },
   "entry_points": {
    "type": "array",
@@ -392,6 +537,12 @@
        "type": "string"
       },
       "description": "Evidence ids from the evidence array"
+     },
+     "board_row": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "Row of board_agenda this item supports. 1-based"
      }
     }
    },
@@ -512,6 +663,17 @@
        "type": "string"
       },
       "description": "Evidence ids from the evidence array"
+     },
+     "lusha_id": {
+      "type": "string",
+      "description": "Id of this person in the contact-data connector, when one was used"
+     },
+     "career": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Earlier public roles, newest first. Professional history only"
      }
     }
    },
@@ -1012,11 +1174,306 @@
         }
        }
       }
+     },
+     "languages": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Languages this channel serves"
+     },
+     "exclude_from_index": {
+      "type": "boolean",
+      "description": "True for rows that are not sized channels, such as \"Help centre and search\". Left out of both indexes"
+     },
+     "questions": {
+      "type": "array",
+      "description": "The ten end-user questions, all ten, in this order: get_in, first_contact, identity_step, time_to_answer, finishes_here, sent_elsewhere, reach_person, context_carries, afterwards, public_failures. An unanswered question has answer null, basis unknown and how_to_see",
+      "minItems": 10,
+      "maxItems": 10,
+      "allOf": [
+       {
+        "items": {
+         "type": "object",
+         "required": [
+          "id",
+          "basis"
+         ],
+         "properties": {
+          "id": {
+           "enum": [
+            "get_in",
+            "first_contact",
+            "identity_step",
+            "time_to_answer",
+            "finishes_here",
+            "sent_elsewhere",
+            "reach_person",
+            "context_carries",
+            "afterwards",
+            "public_failures"
+           ]
+          },
+          "answer": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "description": "Null when the answer is not visible from outside"
+          },
+          "basis": {
+           "enum": [
+            "observed",
+            "disclosed",
+            "customer_reported",
+            "inferred",
+            "unknown"
+           ]
+          },
+          "evidence": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "Evidence ids from the evidence array"
+          },
+          "how_to_see": {
+           "type": "string",
+           "minLength": 1,
+           "description": "A live-test id such as \"LT-2\", or a discovery question. Required when answer is null"
+          }
+         },
+         "if": {
+          "properties": {
+           "answer": {
+            "type": "null"
+           }
+          }
+         },
+         "then": {
+          "required": [
+           "how_to_see"
+          ]
+         }
+        }
+       },
+       {
+        "prefixItems": [
+         {
+          "properties": {
+           "id": {
+            "const": "get_in"
+           }
+          }
+         },
+         {
+          "properties": {
+           "id": {
+            "const": "first_contact"
+           }
+          }
+         },
+         {
+          "properties": {
+           "id": {
+            "const": "identity_step"
+           }
+          }
+         },
+         {
+          "properties": {
+           "id": {
+            "const": "time_to_answer"
+           }
+          }
+         },
+         {
+          "properties": {
+           "id": {
+            "const": "finishes_here"
+           }
+          }
+         },
+         {
+          "properties": {
+           "id": {
+            "const": "sent_elsewhere"
+           }
+          }
+         },
+         {
+          "properties": {
+           "id": {
+            "const": "reach_person"
+           }
+          }
+         },
+         {
+          "properties": {
+           "id": {
+            "const": "context_carries"
+           }
+          }
+         },
+         {
+          "properties": {
+           "id": {
+            "const": "afterwards"
+           }
+          }
+         },
+         {
+          "properties": {
+           "id": {
+            "const": "public_failures"
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "ai_inventory": {
+      "type": "array",
+      "description": "Every AI seen on this channel. Each customer-facing AI named in the dossier appears in one channel",
+      "items": {
+       "type": "object",
+       "required": [
+        "name",
+        "kind"
+       ],
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "kind": {
+         "enum": [
+          "customer_facing",
+          "staff_side"
+         ]
+        },
+        "built_or_bought": {
+         "enum": [
+          "built",
+          "bought",
+          "mixed",
+          "unknown"
+         ]
+        },
+        "platform": {
+         "type": "string"
+        },
+        "launched": {
+         "type": "string"
+        },
+        "where_it_appears": {
+         "type": "string"
+        },
+        "says_it_completes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Tasks the brand says it finishes, in the brand's own terms"
+        },
+        "hands_off_when": {
+         "type": "string"
+        },
+        "disclosed_metrics": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "name",
+           "value"
+          ],
+          "properties": {
+           "name": {
+            "type": "string"
+           },
+           "value": {
+            "type": [
+             "string",
+             "number"
+            ]
+           },
+           "date": {
+            "type": "string"
+           },
+           "definition": {
+            "type": "string"
+           }
+          }
+         }
+        },
+        "customer_reaction": {
+         "type": "object",
+         "properties": {
+          "for": {
+           "type": "string"
+          },
+          "against": {
+           "type": "string"
+          },
+          "sample_note": {
+           "type": "string"
+          }
+         }
+        },
+        "unknowns": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "question",
+           "how_to_see"
+          ],
+          "properties": {
+           "question": {
+            "type": "string"
+           },
+           "how_to_see": {
+            "type": "string"
+           }
+          }
+         }
+        },
+        "evidence": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Evidence ids from the evidence array"
+        }
+       }
+      }
+     },
+     "top_complaints": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+       "type": "object",
+       "required": [
+        "theme"
+       ],
+       "properties": {
+        "theme": {
+         "type": "string"
+        },
+        "evidence": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Evidence ids from the evidence array"
+        }
+       }
+      }
      }
     }
    },
    "minItems": 4,
-   "maxItems": 9
+   "maxItems": 12
   },
   "incumbents": {
    "type": "array",
@@ -1065,6 +1522,361 @@
        "type": "string"
       },
       "description": "Evidence ids from the evidence array"
+     },
+     "business_unit": {
+      "type": "string"
+     },
+     "evidence_grade": {
+      "enum": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ],
+      "description": "A: brand or vendor said so, dated, within 24 months. B: credible third party, dated. C: job adverts, staff profiles, technographic database. D: one weak or old signal"
+     },
+     "candidate_vendor": {
+      "type": "string",
+      "description": "A name seen in evidence when status is possible. Printed as \"Possibly X\". Ask, never tell"
+     },
+     "since": {
+      "type": "object",
+      "properties": {
+       "date": {
+        "type": "string"
+       },
+       "kind": {
+        "enum": [
+         "signed",
+         "went_live",
+         "first_seen"
+        ]
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Evidence ids from the evidence array"
+       }
+      }
+     },
+     "last_seen": {
+      "type": "string",
+      "description": "Date of the newest evidence that the tool is in use"
+     },
+     "decision_window": {
+      "type": "object",
+      "description": "Estimated decision window. Internal only. Never a contract end date. Dates need a stated term or a vendor end-of-support date. Otherwise basis is unknown and from and to are null",
+      "required": [
+       "basis"
+      ],
+      "properties": {
+       "from": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^\\d{4}-Q[1-4]$",
+        "description": "Quarter, for example 2027-Q3"
+       },
+       "to": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^\\d{4}-Q[1-4]$",
+        "description": "Quarter, for example 2028-Q1"
+       },
+       "basis": {
+        "enum": [
+         "stated_term",
+         "vendor_end_of_support",
+         "unknown"
+        ]
+       },
+       "confidence": {
+        "enum": [
+         "high",
+         "medium",
+         "low"
+        ]
+       },
+       "arithmetic": {
+        "type": "string",
+        "description": "How the window was worked out, in one or two short sentences"
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Evidence ids from the evidence array"
+       }
+      },
+      "if": {
+       "properties": {
+        "basis": {
+         "const": "unknown"
+        }
+       },
+       "required": [
+        "basis"
+       ]
+      },
+      "then": {
+       "properties": {
+        "from": {
+         "type": "null"
+        },
+        "to": {
+         "type": "null"
+        }
+       }
+      },
+      "else": {
+       "required": [
+        "from",
+        "to",
+        "evidence"
+       ],
+       "properties": {
+        "from": {
+         "type": "string"
+        },
+        "to": {
+         "type": "string"
+        },
+        "evidence": {
+         "minItems": 1
+        }
+       }
+      }
+     },
+     "vs_sprinklr": {
+      "type": "array",
+      "description": "One row for each of the seven criteria: one_desk, ai_self_service, agent_assist, quality_analytics, social_messaging, ai_governance, speed_to_change",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+       "type": "object",
+       "required": [
+        "criterion",
+        "verdict"
+       ],
+       "properties": {
+        "criterion": {
+         "enum": [
+          "one_desk",
+          "ai_self_service",
+          "agent_assist",
+          "quality_analytics",
+          "social_messaging",
+          "ai_governance",
+          "speed_to_change"
+         ]
+        },
+        "verdict": {
+         "enum": [
+          "sprinklr_ahead",
+          "level",
+          "incumbent_ahead",
+          "unknown"
+         ]
+        },
+        "note": {
+         "type": "string"
+        },
+        "source": {
+         "type": "string",
+         "description": "A capability id or proof id from the Sprinklr facts file, an evidence id, or \"analyst: <name, date>\""
+        }
+       },
+       "if": {
+        "properties": {
+         "verdict": {
+          "enum": [
+           "sprinklr_ahead",
+           "level",
+           "incumbent_ahead"
+          ]
+         }
+        },
+        "required": [
+         "verdict"
+        ]
+       },
+       "then": {
+        "required": [
+         "source"
+        ],
+        "properties": {
+         "source": {
+          "minLength": 1
+         }
+        }
+       }
+      },
+      "allOf": [
+       {
+        "contains": {
+         "type": "object",
+         "properties": {
+          "criterion": {
+           "const": "one_desk"
+          }
+         },
+         "required": [
+          "criterion"
+         ]
+        }
+       },
+       {
+        "contains": {
+         "type": "object",
+         "properties": {
+          "criterion": {
+           "const": "ai_self_service"
+          }
+         },
+         "required": [
+          "criterion"
+         ]
+        }
+       },
+       {
+        "contains": {
+         "type": "object",
+         "properties": {
+          "criterion": {
+           "const": "agent_assist"
+          }
+         },
+         "required": [
+          "criterion"
+         ]
+        }
+       },
+       {
+        "contains": {
+         "type": "object",
+         "properties": {
+          "criterion": {
+           "const": "quality_analytics"
+          }
+         },
+         "required": [
+          "criterion"
+         ]
+        }
+       },
+       {
+        "contains": {
+         "type": "object",
+         "properties": {
+          "criterion": {
+           "const": "social_messaging"
+          }
+         },
+         "required": [
+          "criterion"
+         ]
+        }
+       },
+       {
+        "contains": {
+         "type": "object",
+         "properties": {
+          "criterion": {
+           "const": "ai_governance"
+          }
+         },
+         "required": [
+          "criterion"
+         ]
+        }
+       },
+       {
+        "contains": {
+         "type": "object",
+         "properties": {
+          "criterion": {
+           "const": "speed_to_change"
+          }
+         },
+         "required": [
+          "criterion"
+         ]
+        }
+       }
+      ]
+     },
+     "review_signal": {
+      "type": "object",
+      "description": "What users of the tool say on public review sites. It says how the tool fares. It never says who uses it",
+      "properties": {
+       "site": {
+        "type": "string"
+       },
+       "rating": {
+        "type": [
+         "number",
+         "string"
+        ]
+       },
+       "review_count": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "as_of": {
+        "type": "string"
+       },
+       "complaints": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "maxItems": 3
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Evidence ids from the evidence array"
+       }
+      }
+     },
+     "play": {
+      "enum": [
+       "displace",
+       "sit_beside",
+       "nurture",
+       "leave_alone"
+      ]
+     },
+     "pitch_when": {
+      "type": "string",
+      "description": "The moment to raise it. Max 14 words"
+     },
+     "pitch_what": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Capability ids from framework/data/sprinklr-service-facts.json"
+     },
+     "say_rule": {
+      "enum": [
+       "may_name",
+       "ask_only",
+       "never_raise"
+      ],
+      "description": "may_name needs evidence grade A or B"
+     },
+     "ask_line": {
+      "type": "string",
+      "description": "The question the SDR asks. Max 22 words"
      }
     }
    },
@@ -1097,7 +1909,9 @@
       ],
       "properties": {
        "n": {
-        "type": "integer"
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 7
        },
        "name": {
         "type": "string"
@@ -1192,6 +2006,228 @@
      },
      "minItems": 7,
      "maxItems": 7
+    },
+    "paths": {
+     "type": "array",
+     "description": "Paper paths: the steps a customer takes for one scenario, read from public pages",
+     "items": {
+      "type": "object",
+      "required": [
+       "scenario",
+       "steps"
+      ],
+      "properties": {
+       "scenario": {
+        "type": "string"
+       },
+       "steps": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "n",
+          "what_customer_does",
+          "basis"
+         ],
+         "properties": {
+          "n": {
+           "type": "integer",
+           "minimum": 1
+          },
+          "channel_id": {
+           "type": "string"
+          },
+          "what_customer_does": {
+           "type": "string"
+          },
+          "what_brand_asks": {
+           "type": "string"
+          },
+          "basis": {
+           "enum": [
+            "help_page",
+            "customer_reported",
+            "live_test"
+           ]
+          },
+          "evidence": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "Evidence ids from the evidence array"
+          }
+         }
+        }
+       },
+       "leaves_public_view_at": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "voice_of_customer": {
+   "type": "object",
+   "description": "What customers say in public. Internal only. Never quote a score to the prospect",
+   "properties": {
+    "themes": {
+     "type": "array",
+     "maxItems": 8,
+     "items": {
+      "type": "object",
+      "required": [
+       "theme",
+       "evidence"
+      ],
+      "properties": {
+       "theme": {
+        "type": "string"
+       },
+       "channel_id": {
+        "type": "string"
+       },
+       "stage": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 7,
+        "description": "Journey stage, 1 to 7"
+       },
+       "frequency": {
+        "enum": [
+         "common",
+         "recurring",
+         "occasional"
+        ]
+       },
+       "severity": {
+        "enum": [
+         1,
+         2,
+         3
+        ]
+       },
+       "paraphrase": {
+        "type": "string",
+        "description": "Never a verbatim quote. Max 25 words"
+       },
+       "source_count": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "date_range": {
+        "type": "string"
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Evidence ids from the evidence array"
+       }
+      }
+     }
+    },
+    "ratings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "platform",
+       "rating"
+      ],
+      "properties": {
+       "platform": {
+        "type": "string"
+       },
+       "market": {
+        "type": "string"
+       },
+       "rating": {
+        "type": [
+         "number",
+         "string"
+        ]
+       },
+       "review_count": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "as_of": {
+        "type": "string"
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Evidence ids from the evidence array"
+       }
+      }
+     }
+    },
+    "signals": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "date",
+       "what",
+       "source_kind"
+      ],
+      "properties": {
+       "date": {
+        "type": "string"
+       },
+       "what": {
+        "type": "string"
+       },
+       "source_kind": {
+        "enum": [
+         "regulator",
+         "ombudsman",
+         "news",
+         "status_page"
+        ]
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Evidence ids from the evidence array"
+       }
+      }
+     }
+    },
+    "strengths": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "text"
+      ],
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Evidence ids from the evidence array"
+       }
+      }
+     }
+    },
+    "not_searched": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Sources this run did not search"
     }
    }
   },
@@ -1245,7 +2281,10 @@
       "type": "string"
      },
      "stage": {
-      "type": "integer"
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 7,
+      "description": "Journey stage, 1 to 7"
      },
      "capability_ids": {
       "type": "array",
@@ -1273,6 +2312,12 @@
        "type": "string"
       },
       "description": "Evidence ids from the evidence array"
+     },
+     "board_row": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "Row of board_agenda this item supports. 1-based"
      }
     }
    },
@@ -1461,7 +2506,8 @@
     ],
     "properties": {
      "id": {
-      "type": "string"
+      "type": "string",
+      "description": "Live-test id, for example LT-2. The evidence it produces takes the same id"
      },
      "channel": {
       "type": "string"
@@ -1477,6 +2523,53 @@
      },
      "break_point_looks_like": {
       "type": "string"
+     },
+     "channel_id": {
+      "type": "string"
+     },
+     "who_can_run": {
+      "enum": [
+       "anyone_anywhere",
+       "in_country",
+       "real_customer"
+      ]
+     },
+     "feeds": {
+      "type": "array",
+      "description": "The channel questions this test answers",
+      "items": {
+       "type": "object",
+       "required": [
+        "channel_id",
+        "question_id"
+       ],
+       "properties": {
+        "channel_id": {
+         "type": "string"
+        },
+        "question_id": {
+         "enum": [
+          "get_in",
+          "first_contact",
+          "identity_step",
+          "time_to_answer",
+          "finishes_here",
+          "sent_elsewhere",
+          "reach_person",
+          "context_carries",
+          "afterwards",
+          "public_failures"
+         ]
+        }
+       }
+      }
+     },
+     "score_dimensions": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Optional. The maturity dimensions this test informs, for example speed or continuity"
      }
     }
    },
@@ -1591,7 +2684,10 @@
       ],
       "properties": {
        "stage": {
-        "type": "integer"
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 7,
+        "description": "Journey stage, 1 to 7"
        },
        "title": {
         "type": "string"
@@ -1644,6 +2740,20 @@
     },
     "show_value_band": {
      "type": "boolean"
+    },
+    "opportunities_title": {
+     "type": "string"
+    },
+    "opportunities_subtitle": {
+     "type": "string"
+    },
+    "show_experience_score": {
+     "type": "boolean",
+     "default": false
+    },
+    "show_ai_score": {
+     "type": "boolean",
+     "default": false
     }
    }
   },
@@ -1701,11 +2811,32 @@
        "confirmed",
        "corrected",
        "unverified",
-       "stale"
-      ]
+       "stale",
+       "not_checked"
+      ],
+      "description": "not_checked: no validator looked at it. unverified: a validator looked and could not confirm it"
+     },
+     "how_checked": {
+      "enum": [
+       "page",
+       "two_sources",
+       "summary",
+       "live_test",
+       "not_checked"
+      ],
+      "description": "page: a validator opened the page. two_sources: confirmed, with a second source on another domain. summary: only a search summary was seen again. live_test: an SDR saw it. Only page, two_sources and live_test can be prospect_safe"
+     },
+     "check_url": {
+      "type": "string",
+      "description": "The second source, for how_checked two_sources"
      },
      "via": {
-      "type": "string"
+      "type": "string",
+      "description": "page | search_summary | connector:<name> | sdr_live_test. first_hand needs page or sdr_live_test"
+     },
+     "retrieved_on": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
      },
      "stale": {
       "type": "boolean"
@@ -1725,6 +2856,17 @@
        "volume",
        "other"
       ]
+     },
+     "about": {
+      "enum": [
+       "account",
+       "tool"
+      ],
+      "description": "tool: a tool review or a vendor notice. It says how the tool fares, never who uses it. Never prospect_safe, never proof of use"
+     },
+     "check_date": {
+      "type": "string",
+      "description": "For a record about a person: the date of the page a validator saw this run. An older source stays fresh only with a check_date inside the 6-month window"
      }
     }
    },
@@ -1755,6 +2897,28 @@
    "items": {
     "type": "string"
    }
+  },
+  "fixes_declined": {
+   "type": "array",
+   "description": "Reviewer items the editor could not fix in the dossier, for the engine owner",
+   "items": {
+    "type": [
+     "object",
+     "string"
+    ],
+    "properties": {
+     "item": {
+      "type": "string"
+     },
+     "where": {
+      "type": "string"
+     },
+     "reason": {
+      "type": "string"
+     }
+    }
+   }
   }
- }
+ },
+ "description": "One account pack. Version 2 adds channel depth, the incumbent scorecard, the board agenda, voice of customer and paper paths. Every version 2 field is optional, so older dossiers still validate."
 }

@@ -1,6 +1,6 @@
 {% import '_macros.j2' as m %}
 {% set acct = d.meta.account %}
-{% set fl = theme.product_name ~ ' · ' ~ theme.tool_name ~ ' · ' ~ acct ~ ' · Internal. Do not forward.' %}
+{% set fl = theme.product_name ~ ' · ' ~ theme.tool_name ~ ' · ' ~ acct ~ ' · Internal. Never send to a prospect.' %}
 {% set fr = 'Built ' ~ d.meta.run_date %}
 <!doctype html>
 <html lang="en">
@@ -12,7 +12,7 @@
 </head>
 <body>
 <nav class="nav">
-  <a href="#snapshot">Snapshot</a><a href="#play">Your play</a><a href="#whynow">Why now</a><a href="#people">People</a><a href="#channels">Channels</a><a href="#journey">Journey</a><a href="#maturity">Maturity</a><a href="#gaps">Entry points</a><a href="#value">Business case</a><a href="#outreach">Outreach</a><a href="#tests">Live tests</a><a href="#proof">Proof</a>
+  <a href="#snapshot">Snapshot</a><a href="#play">Your play</a><a href="#whynow">Why now</a>{% if board %}<a href="#board">Board agenda</a>{% endif %}<a href="#people">People</a><a href="#channels">Channels</a><a href="#incumbents">Incumbents</a><a href="#journey">Journey</a>{% if path_pages %}<a href="#paths">Paper paths</a>{% endif %}<a href="#maturity">Maturity</a>{% if card_pages %}<a href="#cards">Channel cards</a>{% endif %}{% if voc %}<a href="#customers">Customers</a>{% endif %}<a href="#gaps">Entry points</a><a href="#value">Business case</a><a href="#outreach">Outreach</a><a href="#tests">Live tests</a><a href="#proof">Proof</a>
 </nav>
 
 {# ============ 1 SNAPSHOT ============ #}
@@ -23,7 +23,7 @@
       <h1>{{ acct }} <em>in one page</em></h1>
       <div class="sub">{{ d.snapshot.one_liner }}</div>
     </div>
-    <div class="tagright">{{ m.wordmark(theme, logo) }}<span class="pill internal" style="margin-top:6px">Internal</span></div>
+    <div class="tagright">{{ m.wordmark(theme, logo) }}<div style="margin-top:6px">{% if reverify_by %}<span class="pill">Re-verify by {{ reverify_by }}</span> {% endif %}<span class="pill internal">Internal</span></div></div>
   </div>
   <div class="body row">
     <div class="grow col">
@@ -49,7 +49,8 @@
             <div class="small ink2">{{ ep.pain }}</div>
             <div class="tiny"><span class="label">Who</span> {{ ep.buying_centre }}</div>
             <div class="tiny"><span class="label">Now</span> {{ ep.why_now }}</div>
-            <div>{% for c in ep.caps[:3] %}<span class="pill cap" style="margin:0 3px 3px 0">{{ c }}</span>{% endfor %}</div>
+            {% if board and board.by_n.get(ep.board_row) %}<div class="tiny"><span class="label">Board</span> {{ board.by_n[ep.board_row].board_problem }}</div>{% endif %}
+            <div>{% for c in ep.caps[:3] %}<span class="pill cap" style="margin:0 3px 3px 0">{{ c }}</span>{% endfor %}{% if ep.caps | length > 3 %}<span class="tiny muted">+{{ ep.caps | length - 3 }} more</span>{% endif %}</div>
             <div class="tiny muted">Proof: {{ ep.proof }}</div>
           </div>
           {% endfor %}
@@ -64,10 +65,11 @@
         <div><div class="label">ICP fit · out of 100</div><div class="b" style="font-size:18px">Tier {{ d.icp.tier }}</div><div class="tiny ink2">{{ d.icp.verdict }}</div></div>
       </div>
       <div class="card">
-        {{ m.gauge(exp_index, 'Experience index', 'Level ' ~ exp_level[0] ~ ' · ' ~ exp_level[1], 104) }}
-        <div style="height:8px"></div>
-        {{ m.gauge(ai_index, 'AI index', 'Level ' ~ ai_level[0] ~ ' · ' ~ ai_level[1], 104) }}
-        <div class="tiny muted" style="margin-top:6px">Outside-in estimates from {{ coverage.exp_seen + coverage.ai_seen }} of {{ coverage.exp_total + coverage.ai_total }} scores. Confirm in discovery.</div>
+        {% if early_read %}<div style="margin-bottom:5px"><span class="pill" style="border-style:dashed;border-color:var(--ink)">Early read</span> <span class="tiny b">A first guess, not a score.</span></div>{% endif %}
+        {{ m.gauge(exp_index, 'Experience index', 'Level ' ~ exp_level[0] ~ ' · ' ~ exp_level[1], 104, exp_scored) }}
+        <div style="height:{{ 3 if early_read else 8 }}px"></div>
+        {{ m.gauge(ai_index, 'AI index', 'Level ' ~ ai_level[0] ~ ' · ' ~ ai_level[1], 104, ai_scored) }}
+        <div class="tiny muted" style="margin-top:{{ 4 if early_read else 6 }}px">{% if early_read %}The main channels have few answers yet. {% endif %}Outside-in estimates from {{ coverage.exp_seen + coverage.ai_seen }} of {{ coverage.exp_total + coverage.ai_total }} scores. Confirm in discovery.</div>
       </div>
       <div class="card tint">
         <div class="label">Value at stake · per year</div>
@@ -90,15 +92,15 @@
     <div class="sub">Seven steps. About 40 minutes of prep, then one touch every few days. Everything you need is in this brief.</div></div>
     <div class="tagright">{{ m.wordmark(theme, logo) }}</div>
   </div>
-  <div class="body col" style="gap:9px">
+  <div class="body col" style="gap:7px">
     <div class="steps">
-      <div class="step"><span class="dot">1</span><div class="when">Day 0 · 15 min</div><h3>Read</h3><p>Read pages 1 to 6. Learn the why-now line and the three ways in.</p><div class="out">You can explain the account in 30 seconds.</div></div>
+      <div class="step"><span class="dot">1</span><div class="when">Day 0 · 15 min</div><h3>Read</h3><p>Read as far as the contact cards. Learn the why-now line and the three ways in.</p><div class="out">You can explain the account in 30 seconds.</div></div>
       <div class="step"><span class="dot">2</span><div class="when">Day 0 · 20 min</div><h3>Test it yourself</h3><p>Run {{ [d.mystery_shop | length, 3] | min }} live tests from the script as an ordinary customer. Never mention Sprinklr. Note what happens.</p><div class="out">You have seen it as their customer does.</div></div>
       <div class="step"><span class="dot">3</span><div class="when">Day 0 · 5 min</div><h3>Check</h3><p>Do the five pre-send checks below. Fix or stop.</p><div class="out">A clean, current contact list.</div></div>
       <div class="step"><span class="dot">4</span><div class="when">Day 1</div><h3>Send</h3><p>Send message 1 to the {{ p1 | length }} priority-1 contacts, on each person's best channel. Start with their opener. Attach the infographic.</p><div class="out">{{ p1 | length }} personal first messages sent.</div></div>
       <div class="step"><span class="dot">5</span><div class="when">Day 3 to 7</div><h3>Multi-thread</h3><p>Follow the sequence: LinkedIn, then call. Add a second buying centre.</p><div class="out">Two buying centres in play.</div></div>
       <div class="step"><span class="dot">6</span><div class="when">Day 8 to 10</div><h3>Make the ask</h3><p>Offer a short call to test our outside-in view against what they know. One clear ask.</p><div class="out">A meeting, a referral, or a clear no.</div></div>
-      <div class="step"><span class="dot">7</span><div class="when">On reply</div><h3>Hand over</h3><p>Book the meeting. Send this brief and your test notes to the AE. Log it in CRM.</p><div class="out">Qualified meeting with context.</div></div>
+      <div class="step"><span class="dot">7</span><div class="when">On reply</div><h3>Hand over</h3><p>Book the meeting. Share this brief and your test notes with the AE. Log it in CRM.</p><div class="out">Qualified meeting with context.</div></div>
     </div>
     <div class="grid" style="grid-template-columns: 1.1fr 1fr 1fr; flex:none">
       <div class="card">
@@ -119,7 +121,7 @@
           <tr><td class="b">The ask</td><td>A short call to test our outside-in view against what they know.</td></tr>
           <tr><td class="b">Contact details</td><td>Not in this brief. Use your sales tool, or ask Claude to reveal them.</td></tr>
         </table>
-        <div class="quote" style="margin-top:8px"><span class="label">Positioning</span><br>{{ d.outreach.positioning }}</div>
+        <div class="quote" style="margin-top:5px"><span class="label">Positioning</span><br>{{ d.outreach.positioning }}</div>
       </div>
       <div class="card" style="background:var(--crit-bg);border-color:transparent">
         <h2 style="color:var(--crit-ink)">Stop and ask your manager if</h2>
@@ -134,10 +136,10 @@
         <div class="tiny" style="margin-top:6px;color:var(--crit-ink)">Follow local marketing and privacy rules for each country you contact.</div>
       </div>
     </div>
-    <div class="card soft" style="padding:7px 14px;flex:none">
-      <span class="label">Words used in this brief</span>
-      <div class="tiny ink2" style="margin-top:2px;line-height:1.55">
-        {% for t, mng in glossary %}<span style="white-space:nowrap"><b>{{ t }}</b> = {{ mng }}</span>{{ ' · ' if not loop.last else '' }}{% endfor %}
+    <div class="card soft" style="padding:6px 14px;flex:none">
+      <div class="tiny ink2" style="line-height:1.42">
+        <span class="label">Words used in this brief</span>&nbsp; {% for t, mng in glossary %}<span style="white-space:nowrap"><b>{{ t }}</b> = {{ mng }}</span>{{ ' · ' if not loop.last else '' }}{% endfor %}
+        {% if d.glossary %}<br><span class="label">For this account</span> {% for g in d.glossary %}<b>{{ g.term }}</b> = {{ g.meaning }}{{ ' · ' if not loop.last else '' }}{% endfor %}{% endif %}
       </div>
     </div>
   </div>
@@ -155,40 +157,126 @@
       <h2>Triggers, most urgent first</h2>
       <table>
         <tr><th style="width:80px">When</th><th style="width:96px">Type</th><th>What happened</th><th>So what for service</th><th style="width:62px">Urgency</th></tr>
-        {% for t in d.why_now[:6] %}
-        <tr><td class="b" style="white-space:nowrap">{{ t.date }}</td><td>{{ t.type }}</td><td>{{ t.what }}</td><td class="ink2">{{ t.so_what }}</td>
+        {% for t in d.why_now %}
+        <tr><td class="b" style="white-space:nowrap">{{ t.date }}</td><td>{{ t.type }}{% if board and board.by_n.get(t.board_row) %}<div class="tiny muted">Board agenda {{ t.board_row }}</div>{% endif %}</td><td>{{ t.what }}</td><td class="ink2">{{ t.so_what }}</td>
           <td><span class="pill {{ 'brand' if t.urgency == 'now' else '' }}">{{ t.urgency | capitalize }}</span></td></tr>
         {% endfor %}
       </table>
+      {% set secondary %}
+      {% if upcoming_dates %}
+      <h2 style="margin-top:10px">Dates coming up</h2>
+      <table class="tightrows">
+        <tr><th style="width:80px">When</th><th style="width:44%">What happens</th><th>How to use it</th></tr>
+        {% for u in upcoming_dates %}<tr><td class="b" style="white-space:nowrap">{{ u.date }}</td><td>{{ u.event }}</td><td class="ink2">{{ u.use }}</td></tr>{% endfor %}
+      </table>
+      {% endif %}
+      {% if prios_here %}
       <h2 style="margin-top:10px">What leadership says it wants</h2>
-      <div class="grid" style="grid-template-columns: repeat({{ d.snapshot.strategic_priorities | length }}, 1fr); gap:10px">
-        {% for p in d.snapshot.strategic_priorities %}
-        <div class="card soft" style="padding:8px 10px"><div class="b small clamp2" style="line-height:1.25">{{ p.priority }}</div><div class="tiny ink2 clamp2" style="margin-top:3px">{{ p.so_what }}</div></div>
+      <div class="grid" style="grid-template-columns: repeat({{ [prios_here | length, 3] | min }}, 1fr); gap:8px 10px">
+        {% for p in prios_here %}
+        <div class="card soft" style="padding:8px 10px"><div class="b small" style="line-height:1.25">{{ p.priority }}</div><div class="tiny ink2" style="margin-top:3px">{{ p.so_what }}</div></div>
         {% endfor %}
       </div>
+      {% endif %}
+      {% endset %}
+      {% if not why_split %}{{ secondary }}{% endif %}
     </div>
     <div style="width:420px;flex:none">
       <h2>ICP scorecard · {{ d.icp.total | round | int }} / 100 · Tier {{ d.icp.tier }}</h2>
       <table class="tightrows">
         {% for l in d.icp.scorecard %}
         <tr><td style="width:128px" class="b">{{ l.line }}</td>
-          <td><div class="bar"><i style="width:{{ (100 * l.points / l.max) | round }}%"></i></div><div class="tiny ink2" style="margin-top:3px">{{ l.reason }}</div></td>
+          <td><div class="bar"><i style="width:{{ ((100 * l.points / l.max) if l.max else 0) | round }}%"></i></div><div class="tiny ink2" style="margin-top:2px">{{ l.reason }}</div></td>
           <td class="n b" style="width:42px">{{ l.points | round(1) | string | replace('.0', '') }}/{{ l.max | int }}</td></tr>
         {% endfor %}
       </table>
-      <div class="tiny muted" style="margin-top:6px">Hard stops checked: {{ d.icp.hard_stops | length }}. Triggered: {{ d.icp.hard_stops | selectattr('triggered') | list | length }}.</div>
-      {% if d.glossary %}<div class="card soft" style="padding:7px 11px;margin-top:8px"><span class="label">Words for this account</span>
-        <div class="tiny ink2" style="margin-top:2px;line-height:1.5">{% for g in d.glossary[:6] %}<b>{{ g.term }}</b> = {{ g.meaning }}{{ ' · ' if not loop.last else '' }}{% endfor %}</div></div>{% endif %}
+      {% set hardstops %}
+      <div class="card soft" style="padding:7px 11px;margin-top:8px">
+        <span class="label">Hard stops · {{ d.icp.hard_stops | length }} checked · {{ d.icp.hard_stops | selectattr('triggered') | list | length }} triggered</span>
+        {% for h in d.icp.hard_stops %}
+        <div class="tiny ink2" style="margin-top:2px;line-height:1.38;display:flex;gap:6px"><b style="flex:none;width:54px;color:var(--{{ 'bad-ink' if h.triggered else 'good-ink' }})">{{ '✕ Triggered' if h.triggered else '✓ Clear' }}</b><span><b style="color:var(--ink)">{{ h.stop | trim('.') }}.</b> {{ h.note }}</span></div>
+        {% endfor %}
+      </div>
+      {% endset %}
+      {% if not why_split %}{{ hardstops }}{% else %}<div class="tiny muted" style="margin-top:8px">Hard stops: {{ d.icp.hard_stops | length }} checked, {{ d.icp.hard_stops | selectattr('triggered') | list | length }} triggered. The notes are on the next page.</div>{% endif %}
     </div>
   </div>
   {{ m.foot(fl, fr) }}
 </section>
+{% if why_split %}
+<section class="page" data-title="Why now 2">
+  <div class="head">
+    <div><div class="kicker">Timing and fit · continued</div><h1>Dates, priorities <em>and hard stops</em></h1></div>
+    <div class="tagright">{{ m.wordmark(theme, logo) }}</div>
+  </div>
+  <div class="body row" style="gap:22px">
+    <div class="grow">{{ secondary }}</div>
+    <div style="width:420px;flex:none">{{ hardstops }}</div>
+  </div>
+  {{ m.foot(fl, fr) }}
+</section>
+{% endif %}
+
+{# ============ 3b BOARD AGENDA MAP ============ #}
+{% if board %}
+{% for bpage in board.pages %}
+<section class="page" {% if loop.first %}id="board"{% endif %} data-title="Board agenda map{{ (' ' ~ loop.index) if board.pages | length > 1 else '' }}">
+  <div class="head">
+    <div><div class="kicker">From the boardroom to the service floor{% if board.pages | length > 1 %} · {{ loop.index }} of {{ board.pages | length }}{% endif %}</div><h1>Board agenda map: <em>what the board tracks, and how service moves it</em></h1>
+    <div class="sub">Each row ties a problem the board reports on to something we saw in their service. The last column says what you do with it.</div></div>
+    <div class="tagright">{{ m.wordmark(theme, logo) }}{{ m.stamp('Internal. Links are our inference.') }}</div>
+  </div>
+  <div class="body col" style="gap:10px">
+    {% if bpage.rows %}
+    <table>
+      <tr><th style="width:20px">#</th><th style="width:15%">Board problem</th><th style="width:14%">Metric the board tracks</th><th style="width:24%">How service moves it</th><th style="width:82px">Link</th><th style="width:11%">Owner</th><th>Sprinklr angle</th><th style="width:104px">What you do</th></tr>
+      {% for b in bpage.rows %}
+      <tr>
+        <td><span class="avatar" style="width:20px;height:20px;font-size:10px;background:var(--brand-dark);color:#fff">{{ b.n }}</span></td>
+        <td class="b">{{ b.board_problem }}</td>
+        <td>{% if b.board_metric %}<div class="tiny ink2">{{ b.board_metric.name }}</div><div class="b" style="font-size:13px;line-height:1.2">{{ b.board_metric.value }}</div><div class="tiny muted">{{ b.board_metric.period }}</div>{% endif %}</td>
+        <td>{{ b.service_link }}
+          {% if b.seen_in %}<div class="tiny ink2" style="margin-top:3px"><b>Seen in:</b> {{ b.seen_in | join(' · ') }}</div>{% endif %}
+          {% if b.linked_text %}<div class="tiny ink2"><b>We saw:</b> {{ b.linked_text | join(' ') }}</div>{% endif %}</td>
+        <td><span class="st {{ b.strength[0] }}">{{ m.icon(b.strength[0]) }}{{ b.strength[1] }}</span></td>
+        <td class="ink2">{{ b.owner }}</td>
+        <td>{{ b.sprinklr_angle }}</td>
+        <td><span class="pill {{ 'brand' if b.use == 'say' else '' }}" style="{{ 'border-style:dashed' if b.use == 'know_only' else '' }}">{{ b.use_label }}</span>
+          <div class="tiny muted" style="margin-top:3px">{% if b.downgraded %}Was “say”. We read a summary only, so ask.{% elif b.read_label %}Source: {{ b.read_label }}.{% endif %}{% if b.evidence %} {{ b.evidence[:3] | join(', ') }}{% if b.evidence | length > 3 %} +{{ b.evidence | length - 3 }}{% endif %}{% endif %}</div></td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% elif not board.rows %}
+    <div class="card soft"><b>No board disclosure was found for this account.</b> It may be private, state-owned or a subsidiary. Ask in discovery what the board tracks, and who reports on service.</div>
+    {% endif %}
+    {% if bpage.rows %}
+    <div class="keyline" style="flex:none">
+      <b>What you do:</b> {% for label, gloss in board.uses %}<span class="k"><b>{{ label }}</b> = {{ gloss }}</span>{% endfor %}
+      <b>Link:</b> <span class="k"><b>Direct</b> = the brand ties the metric to service itself</span><span class="k"><b>Plausible</b> = our reasoning</span><span class="k"><b>None found</b> = know it, build nothing on it</span>
+      <b>Seen in:</b> <span class="k">gap and way-in numbers match the entry-point pages</span>
+    </div>
+    {% endif %}
+    {% if bpage.priorities %}
+    <div style="flex:none">
+      <h2 style="margin-bottom:6px">What leadership says it wants</h2>
+      <div class="grid" style="grid-template-columns: repeat({{ [d.snapshot.strategic_priorities | length, 1] | max }}, 1fr); gap:10px">
+        {% for p in d.snapshot.strategic_priorities %}
+        <div class="card soft" style="padding:8px 10px"><div class="b small" style="line-height:1.25">{{ p.priority }}</div><div class="tiny ink2" style="margin-top:3px">{{ p.so_what }}</div></div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {{ m.foot(fl, fr) }}
+</section>
+{% endfor %}
+{% endif %}
 
 {# ============ 4 BUYING CENTRES ============ #}
 <section class="page" id="people" data-title="Buying centres">
   <div class="head">
     <div><div class="kicker">Who decides</div><h1>Buying centres and <em>the people in them</em></h1>
-    <div class="sub">Blue bar = contact this week. Every name was re-checked by the people-check agent. Check LinkedIn again before you send.</div></div>
+    <div class="sub">Blue bar = contact this week. The people-check agent looked at each name on the run date. “Verify role” marks a role it could not confirm. Check LinkedIn again before you send.</div></div>
     <div class="tagright">{{ m.wordmark(theme, logo) }}</div>
   </div>
   <div class="body">
@@ -224,8 +312,8 @@
     <div class="tagright">{{ m.wordmark(theme, logo) }}</div>
   </div>
   <div class="body">
-    <div class="grid g3" style="grid-template-rows: repeat(2, 1fr); flex:1; min-height:0; gap:12px">
-      {% for c in page %}
+    <div class="grid g3" style="{% if page.rows == 2 %}grid-template-rows: repeat(2, 1fr); flex:1; min-height:0;{% else %}align-items:start;{% endif %} gap:12px">
+      {% for c in page.cards %}
       <div class="person">
         <div style="display:flex;gap:9px;align-items:center">
           <span class="avatar">{{ c.initials }}</span>
@@ -235,7 +323,7 @@
         <ul class="tight tiny ink2">{% for x in c.care_about[:3] %}<li>{{ x }}</li>{% endfor %}</ul>
         <div class="tiny"><span class="label">Hook</span> {{ c.hook }}</div>
         <div class="quote"><span class="label">Opener</span><br><span class="copytext">{{ c.opener }}</span></div>
-        <div class="tiny muted clamp2" style="margin-top:auto"><b class="ink2">Best channel:</b> {{ c.best_channel }}{% if c.avoid %} · <b class="ink2">Avoid:</b> {{ c.avoid[0] }}{% endif %}</div>
+        <div class="tiny muted" style="margin-top:auto"><b class="ink2">Best channel:</b> {{ c.best_channel }}{% if c.avoid %} · <b class="ink2">Avoid:</b> {{ c.avoid | join(' ') }}{% endif %}</div>
       </div>
       {% endfor %}
     </div>
@@ -290,24 +378,113 @@
   {{ m.foot(fl, fr) }}
 </section>
 
-{# ============ 6b INCUMBENTS ============ #}
-{% for page in incumbent_pages %}
-<section class="page" data-title="Incumbents {{ loop.index }}">
+{# ============ 6b INCUMBENT SCORECARD ============ #}
+{% for page in scorecard.pages %}
+<section class="page" {% if loop.first %}id="incumbents"{% endif %} data-title="Incumbent scorecard{{ (' ' ~ loop.index) if scorecard.pages | length > 1 else '' }}">
   <div class="head">
-    <div><div class="kicker">Incumbents{% if incumbent_pages | length > 1 %} · {{ loop.index }} of {{ incumbent_pages | length }}{% endif %}</div><h1>What runs their service today, <em>and what it means for you</em></h1>
-    <div class="sub">Dashed tag = our inference, not proof. Never name a vendor to the prospect unless it is marked disclosed. Ask instead.</div></div>
-    <div class="tagright">{{ m.wordmark(theme, logo) }}</div>
+    <div><div class="kicker">Incumbent scorecard{% if scorecard.pages | length > 1 %} · {{ loop.index }} of {{ scorecard.pages | length }}{% endif %}</div><h1>What runs their service today{% if scorecard.v2 %}, <em>and when it may change</em>{% endif %}</h1>
+    <div class="sub">One row per layer of their service tools. {% if scorecard.v2 %}“Possibly” means a guess. {% endif %}Ask before you name any tool.</div></div>
+    <div class="tagright">{{ m.wordmark(theme, logo) }}{{ m.stamp('Internal. Never show to a prospect.' ~ (' Windows are estimates.' if scorecard.v2 else '')) }}</div>
   </div>
-  <div class="body">
+  <div class="body col" style="gap:9px">
+    {% if scorecard.v2 %}
+    <table class="score">
+      <tr><th style="width:172px">Layer and unit</th><th style="width:184px">Tool and evidence grade</th><th style="width:92px">Since / last seen</th>
+        <th style="width:160px">Versus Sprinklr<div class="mkhead">{% for c in scorecard.criteria %}<span>{{ loop.index }}</span>{% endfor %}</div></th>
+        <th style="width:196px">Estimated decision window</th><th>Play, and what it means for you</th></tr>
+      {% for i in page %}
+      <tr>
+        <td><b>{{ i.layer }}</b>{% if i.business_unit %}<div class="tiny muted">{{ i.business_unit }}</div>{% endif %}</td>
+        <td>{% if i.tool.known or i.tool.candidate %}<b>{{ i.tool.name }}</b>{% if i.grade %} <span class="grade g{{ i.grade }}" title="Evidence grade {{ i.grade }}">{{ i.grade }}</span>{% endif %}{% else %}<span class="muted">Not public</span>{% endif %}
+          {% if i.product or i.basis_tag %}<div class="tiny muted">{{ i.product or '' }}{% if i.product and i.basis_tag %} · {% endif %}{% if i.basis_tag %}{{ i.basis_tag.label if i.product else i.basis_tag.label | capitalize }}{{ '' if i.basis_tag.checked else ', not checked' }}{% endif %}</div>{% endif %}</td>
+        <td class="tiny">{{ i.since_text }}{% if i.last_seen_text %}<div class="muted">Last seen {{ i.last_seen_text }}</div>{% endif %}</td>
+        <td>{% if i.has_marks %}<div class="marks">{% for mk in i.marks %}{{ m.mark(mk) }}{% endfor %}</div>{% else %}<span class="tiny muted">Not compared</span>{% endif %}</td>
+        <td>{% if i.window_known %}<b>{{ i.window_text }}</b><div class="tiny muted">{{ i.window_basis }}{% if i.window_confidence %} · {{ i.window_confidence }} confidence{% endif %}</div>{% else %}<b>Unknown. Ask.</b>{% if i.window_note %}<div class="tiny muted">{{ i.window_note }}</div>{% endif %}{% endif %}</td>
+        <td>{% if i.play_label %}<div class="playcell"><div class="pl"><span class="pill play {{ i.play }}">{{ i.play_label }}</span>{% if i.say_label %}<div class="tiny b">{{ i.say_label }}</div>{% endif %}</div><div class="tiny ink2">{{ i.so_what }}</div></div>{% else %}<div class="tiny ink2">{{ i.so_what }}</div>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    <div class="keyline" style="flex:none">
+      <div><b>Versus Sprinklr:</b> {% for v in scorecard.verdicts %}<span class="k"><span class="mk sm {{ v[1] }}">{{ v[0] }}</span> {{ v[2] }}</span>{% endfor %} <b>Columns:</b> {% for c in scorecard.criteria %}<span class="k"><b>{{ loop.index }}</b> {{ c[1] }}</span>{% endfor %}</div>
+      <div><b>Evidence grade:</b> {% for g in scorecard.grades %}<span class="k"><span class="grade g{{ g[0] }}">{{ g[0] }}</span> {{ g[1] }}</span>{% endfor %}</div>
+      <div><b>Play:</b> {% for pl in scorecard.plays %}<span class="k"><b>{{ pl[0] }}</b> = {{ pl[1] }}</span>{% endfor %} <b>Window:</b> <span class="k">our estimate of when they may review the tool. Never a contract date</span></div>
+    </div>
+    {% if loop.last and scorecard.timeline and scorecard.timeline.rows %}
+    {% set tl = scorecard.timeline %}
+    <div class="card soft" style="padding:7px 12px 8px;flex:none">
+      <div style="margin-bottom:3px"><span class="label">Estimated decision windows, by quarter</span> <span class="tiny muted">&nbsp;Solid bar = high confidence, lighter = medium, striped = low. A row with no bar has no known window: ask.</span></div>
+      <div class="tl" style="grid-template-columns: 300px repeat({{ tl.n }}, 1fr);">
+        <div></div>{% for y in tl.years %}<div class="tly" style="grid-column: span {{ y.span }}">{{ y.year }}</div>{% endfor %}
+        <div></div>{% for q in tl.quarters %}<div class="tlh{{ ' now' if q.now else '' }}">{{ q.label }}{{ ' · now' if q.now and tl.n < 14 else '' }}</div>{% endfor %}
+        {% for r in tl.rows %}
+        <div class="tll" style="grid-row: {{ loop.index + 2 }}; grid-column: 1"><b>{{ r.layer }}</b> · {{ r.text }}</div>
+        <div class="tlbar {{ r.confidence }}{{ ' clipped' if r.clipped else '' }}" style="grid-row: {{ loop.index + 2 }}; grid-column: {{ r.col_from + 1 }} / {{ r.col_to + 1 }}" title="{{ r.text }}"></div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    {% else %}
     <table>
-      <tr><th style="width:19%">Layer</th><th style="width:30%">Vendor or build</th><th style="width:130px">How sure</th><th>So what for your outreach</th></tr>
+      <tr><th style="width:19%">Layer</th><th style="width:30%">Vendor or build</th><th style="width:170px">Strongest evidence</th><th>So what for your outreach</th></tr>
       {% for i in page %}
       <tr><td class="b">{{ i.layer }}</td>
-        <td>{{ i.vendor }}{% if i.product %} <span class="muted">· {{ i.product }}</span>{% endif %}</td>
-        <td>{{ m.basis('disclosed' if i.status in ['confirmed', 'in-house'] else 'inferred') }} <span class="tiny muted">{{ i.status }}</span></td>
+        <td>{% if i.tool.known or i.tool.candidate %}{{ i.tool.name }}{% else %}<span class="muted">Not public</span>{% endif %}{% if i.product %} <span class="muted">· {{ i.product }}</span>{% endif %}</td>
+        <td>{% if i.basis_tag %}{{ m.basis(i.basis_tag.type) }} <span class="tiny muted">{{ i.status }}{% if i.basis_tag.newest %} · {{ i.basis_tag.newest }}{% endif %}</span>{% else %}<span class="tiny muted">{{ i.status if (i.tool.known or i.tool.candidate) else 'No tool named' }}</span>{% endif %}</td>
         <td class="ink2">{{ i.so_what }}</td></tr>
       {% endfor %}
     </table>
+    <div class="tiny muted">The tag shows the strongest evidence linked to the row. Dashed = our inference, not proof. The date is the newest source. Ask before you name any tool.</div>
+    {% endif %}
+  </div>
+  {{ m.foot(fl, fr) }}
+</section>
+{% endfor %}
+
+{# ============ 6c INCUMBENT DETAIL ============ #}
+{% for dpage in scorecard.detail_pages %}
+<section class="page" data-title="Incumbent detail{{ (' ' ~ loop.index) if scorecard.detail_pages | length > 1 else '' }}">
+  <div class="head">
+    <div><div class="kicker">Incumbent scorecard · detail{% if scorecard.detail_pages | length > 1 %} · {{ loop.index }} of {{ scorecard.detail_pages | length }}{% endif %}</div><h1>The {{ {1: 'tool', 2: 'two tools', 3: 'three tools'}[scorecard.details | length] }} to work first, <em>and what to ask</em></h1></div>
+    <div class="tagright">{{ m.wordmark(theme, logo) }}{{ m.stamp('Internal. Never show to a prospect. Windows are estimates.') }}</div>
+  </div>
+  <div class="body">
+    <div class="grid" style="grid-template-columns: repeat({{ dpage.cols }}, 1fr); gap:14px; align-items:start">
+      {% for i in dpage.cards %}
+      <div class="card dcard">
+        <div>
+          <div class="label">{{ i.layer }}</div>
+          <h3 style="margin-top:2px">{{ i.tool.name }}{% if i.grade %} <span class="grade g{{ i.grade }}" style="vertical-align:1px">{{ i.grade }}</span>{% endif %}</h3>
+          <div class="tiny muted">{{ [i.product, i.business_unit] | select | join(' · ') }}</div>
+          <div style="margin-top:5px"><span class="pill play {{ i.play }}">{{ i.play_label }}</span> <span class="pill">{{ i.say_label }}</span></div>
+        </div>
+        {% if i.ask_line %}<div class="quote"><span class="label">Ask this</span><br><b>{{ i.ask_line }}</b></div>{% endif %}
+        <div>
+          {% if i.pitch_when %}<div><span class="label">Pitch when</span> {{ i.pitch_when }}</div>{% endif %}
+          {% if i.pitch_caps %}<div style="margin-top:2px"><span class="label">Pitch what</span> {{ i.pitch_caps | join(' · ') }}</div>{% endif %}
+        </div>
+        <div>
+          <span class="label">Estimated decision window</span> <b>{{ i.window_text }}</b>
+          {% if i.window_known or i.window_arithmetic %}<div class="tiny ink2">{% if i.window_known %}{{ i.window_basis }} · {{ i.window_confidence }} confidence. {% endif %}{{ i.window_arithmetic or '' }}</div>{% endif %}
+        </div>
+        {% if i.has_marks %}
+        <div>
+          <span class="label">Versus Sprinklr</span>
+          {% for mk in i.marks if mk.known %}
+          <div class="vsrow">{{ m.mark(mk, true) }}<div><b>{{ mk.label }} · {{ mk.word }}.</b> {{ mk.note }}{% if mk.source %} <span class="refs">{{ mk.source }}</span>{% endif %}</div></div>
+          {% endfor %}
+          {% set unknown = i.marks | rejectattr('known') | map(attribute='label') | list %}
+          {% if unknown %}<div class="vsrow"><span class="mk sm unk">?</span><div class="muted">Not known: {{ unknown | join(', ') }}.</div></div>{% endif %}
+        </div>
+        {% endif %}
+        {% if i.review %}
+        <div class="card soft" style="padding:7px 10px">
+          <span class="label">What users of this tool say, anywhere</span>
+          <div>{% if i.review.rating is defined and i.review.rating is not none %}<b>{{ i.review.rating }}</b> rating{% endif %}{% if i.review.review_count %} from {{ '{:,}'.format(i.review.review_count) }} reviews{% endif %}{% if i.review.site %} · {{ i.review.site }}{% endif %}{% if i.review.as_of %} · {{ i.review.as_of }}{% endif %}.{% if i.review.complaints %} <b>They complain:</b> {{ i.review.complaints | join('; ') | trim('.') }}.{% endif %}</div>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
   </div>
   {{ m.foot(fl, fr) }}
 </section>
@@ -317,7 +494,7 @@
 <section class="page" id="journey" data-title="Journey">
   <div class="head">
     <div><div class="kicker">Experience audit · the journey</div><h1>Where the {{ acct }} service journey <em>works and where it breaks</em></h1>
-    <div class="sub">Walked from public touchpoints across {{ d.journey.scenarios | length }} everyday needs. Top two break points per stage shown.</div></div>
+    <div class="sub">Walked from public touchpoints across {{ d.journey.scenarios | length }} everyday needs. Top two break points and one bright spot per stage shown.</div></div>
     <div class="tagright">{{ m.wordmark(theme, logo) }}</div>
   </div>
   <div class="body">
@@ -349,6 +526,42 @@
   {{ m.foot(fl, fr) }}
 </section>
 
+{# ============ 7b PAPER PATHS ============ #}
+{% for page in path_pages %}
+<section class="page" {% if loop.first %}id="paths"{% endif %} data-title="Paper paths{{ (' ' ~ loop.index) if path_pages | length > 1 else '' }}">
+  <div class="head">
+    <div><div class="kicker">Experience audit · paper paths{% if path_pages | length > 1 %} · {{ loop.index }} of {{ path_pages | length }}{% endif %}</div><h1>Paper paths: <em>what a customer must do, step by step</em></h1>
+    <div class="sub">Read from help pages, customer reports and live tests. No step is invented. Each path stops where public view ends.</div></div>
+    <div class="tagright">{{ m.wordmark(theme, logo) }}{{ m.stamp('Internal. A path on paper, not a measured journey.') }}</div>
+  </div>
+  <div class="body">
+    {% for pth in page %}
+    {% set per_row = [pth.steps | length + 1, 6] | min %}
+    <div class="path">
+      <div><div class="label">Scenario {{ loop.index }}</div><div class="b" style="font-size:12.5px;line-height:1.25;margin-top:3px">{{ pth.scenario }}</div>
+        <div class="tiny muted" style="margin-top:4px">{{ pth.steps | length }} steps seen in public.</div></div>
+      <div class="psteps" style="grid-template-columns: repeat({{ [per_row, 2] | max }}, 1fr)">
+        {% for st in pth.steps %}
+        <div class="pstep">
+          <div class="pn"><i>{{ st.n or loop.index }}</i><span>{{ st.channel }}</span></div>
+          <div><b>Customer:</b> {{ st.what_customer_does }}</div>
+          {% if st.what_brand_asks %}<div style="margin-top:2px"><b>Brand asks:</b> {{ st.what_brand_asks }}</div>{% endif %}
+          <div style="margin-top:4px">{% if st.basis_label %}<span class="basis">{{ st.basis_label }}</span>{% endif %}{% if st.evidence %} <span class="refs">{{ st.evidence[:2] | join(', ') }}</span>{% endif %}</div>
+        </div>
+        {% endfor %}
+        <div class="pstep end">
+          <div class="pn"><i>?</i><span>Public view ends</span></div>
+          <div>{{ pth.leaves_public_view_at or 'Not recorded.' }}</div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+    <div class="keyline" style="margin-top:6px"><b>Where each step comes from:</b> <span class="k"><span class="basis">Help page</span> the brand's own guide</span><span class="k"><span class="basis">Customers say</span> public reviews or posts</span><span class="k"><span class="basis">Live test</span> seen by an SDR as a customer</span> <b>After the dashed box:</b> ask in discovery.</div>
+  </div>
+  {{ m.foot(fl, fr) }}
+</section>
+{% endfor %}
+
 {# ============ 8 MATURITY ============ #}
 <section class="page" id="maturity" data-title="Maturity">
   <div class="head">
@@ -359,29 +572,115 @@
     <div class="grid g2" style="gap:26px;flex:1;min-height:0">
       <div class="col" style="gap:8px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-          {{ m.gauge(exp_index, 'Experience index', 'Level ' ~ exp_level[0] ~ ' · ' ~ exp_level[1]) }}
+          {{ m.gauge(exp_index, 'Experience index', 'Level ' ~ exp_level[0] ~ ' · ' ~ exp_level[1], 120, exp_scored) }}
           <div class="small ink2" style="max-width:290px">{{ d.maturity.experience_headline }}</div>
         </div>
-        {{ m.ladder(EXP_LEVELS, exp_level[0] - 1) }}
+        {{ m.ladder(EXP_LEVELS, exp_level[0] - 1 if exp_scored else -1) }}
         {{ m.heatmap(channels, EXP, 'exp_cells', 'exp_index', 'exp_partial') }}
       </div>
       <div class="col" style="gap:8px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-          {{ m.gauge(ai_index, 'AI index', 'Level ' ~ ai_level[0] ~ ' · ' ~ ai_level[1]) }}
+          {{ m.gauge(ai_index, 'AI index', 'Level ' ~ ai_level[0] ~ ' · ' ~ ai_level[1], 120, ai_scored) }}
           <div class="small ink2" style="max-width:290px">{{ d.maturity.ai_headline }}</div>
         </div>
-        {{ m.ladder(AI_LEVELS, ai_level[0]) }}
+        {{ m.ladder(AI_LEVELS, ai_level[0] if ai_scored else -1) }}
         {{ m.heatmap(channels, AI, 'ai_cells', 'ai_index', 'ai_partial') }}
       </div>
     </div>
     <div class="row" style="flex:none;align-items:flex-start">
       <div class="card soft grow" style="padding:8px 12px"><span class="label">Genuine strengths. Say these first.</span>
         <ul class="tight small" style="margin-top:3px;columns:2;column-gap:20px">{% for s in d.maturity.strengths %}<li>{{ s }}</li>{% endfor %}</ul></div>
-      <div style="width:430px;flex:none">{{ m.heat_legend(true) }}<div class="tiny muted" style="margin-top:4px">{{ d.maturity.confidence_note }} Visible from outside: {{ coverage.exp_seen }} of {{ coverage.exp_total }} experience scores, {{ coverage.ai_seen }} of {{ coverage.ai_total }} AI scores. Index = average score × 20, weighted by channel volume.</div></div>
+      <div style="width:430px;flex:none">{{ m.heat_legend(true) }}<div class="tiny muted" style="margin-top:4px">{{ d.maturity.confidence_note }} Visible from outside: {{ coverage.exp_seen }} of {{ coverage.exp_total }} experience scores, {{ coverage.ai_seen }} of {{ coverage.ai_total }} AI scores. Index = average score × 20, weighted by channel volume.{% if index_not_covered %} Not in the indexes: {{ index_not_covered | join(', ') }}.{% endif %}{% if early_read %} <b class="ink2">Early read: the main channels have few answers yet.</b>{% endif %}{% if card_pages %} The reason for each score is on the channel cards.{% endif %}</div></div>
     </div>
   </div>
   {{ m.foot(fl, fr) }}
 </section>
+
+{# ============ 8b CHANNEL CARDS ============ #}
+{% for pg in card_pages %}
+<section class="page" {% if loop.first %}id="cards"{% endif %} data-title="Channel cards {{ loop.index }}">
+  <div class="head" style="margin-bottom:12px">
+    <div><div class="kicker">Channel cards · {{ loop.index }} of {{ card_pages | length }}</div>{% set names = pg.cards | map(attribute='name') | join(' · ') %}<h1{% if not pg.wide %} style="font-size:22px"{% endif %}>{{ names if pg.wide or names | length <= 64 else 'Channel cards: what each channel does today' }}{% if pg.part == 'ai' %} <em>· the AI in it</em>{% endif %}</h1></div>
+    <div class="tagright">{{ m.wordmark(theme, logo) }}{{ m.stamp('Internal. “Not known” rows say how to find out.') }}</div>
+  </div>
+  <div class="body">
+    {% if pg.wide %}
+    {{ m.channel_card(pg.cards[0], true, pg.part) }}
+    {% else %}
+    <div class="grid g2" style="gap:14px;align-items:start">
+      {% for c in pg.cards %}{{ m.channel_card(c) }}{% endfor %}
+    </div>
+    {% endif %}
+    <div class="keyline" style="margin-top:6px;flex:none">{% for label, gloss in q_basis_gloss %}<span class="k"><span class="basis{{ ' inferred' if label in ['Inferred', 'Not known'] else '' }}">{{ label }}</span> {{ gloss }}</span> {% endfor %}<span class="k"><b>R4-01</b> = evidence id</span></div>
+  </div>
+  {{ m.foot(fl, fr) }}
+</section>
+{% endfor %}
+
+{# ============ 8c WHAT CUSTOMERS SAY ============ #}
+{% if voc %}
+<section class="page" id="customers" data-title="What customers say">
+  <div class="head">
+    <div><div class="kicker">Voice of the customer</div><h1>What customers say <em>about getting help</em></h1>
+    <div class="sub">Paraphrased from public reviews, forums and regulator data. Use it to understand the pain. Then ask, do not tell.</div></div>
+    <div class="tagright">{{ m.wordmark(theme, logo) }}{{ m.stamp('Internal, for your understanding. Never quote a score to the prospect.') }}</div>
+  </div>
+  <div class="body col" style="gap:10px">
+    {% if voc.ratings %}
+    <div class="grid" style="grid-template-columns: repeat({{ [voc.ratings[:5] | length, 3] | max }}, 1fr); gap:10px; flex:none">
+      {% for r in voc.ratings[:5] %}
+      <div class="card soft" style="padding:8px 12px;display:flex;gap:12px;align-items:center">
+        <div class="num" style="font-size:24px">{{ r.rating }}</div>
+        <div style="min-width:0"><div class="b small" style="line-height:1.2">{{ r.platform }}</div><div class="tiny ink2">{% if r.market %}{{ r.market }} · {% endif %}{% if r.count_fmt %}{{ r.count_fmt }} reviews{% endif %}{% if r.as_of %} · as of {{ r.as_of }}{% endif %}{% if r.evidence %} <span class="refs">{{ r.evidence[:1] | join }}</span>{% endif %}</div></div>
+      </div>
+      {% endfor %}
+    </div>
+    {% if voc.ratings | length > 5 %}<div class="tiny muted" style="flex:none">+{{ voc.ratings | length - 5 }} more ratings in the dossier.</div>{% endif %}
+    {% endif %}
+    <div class="row" style="gap:22px;flex:1;min-height:0;align-items:flex-start">
+      <div class="grow">
+        <h2>Themes, most serious first</h2>
+        {% if voc.themes %}
+        <table>
+          <tr><th style="width:21%">Theme</th><th style="width:17%">Where</th><th>What customers describe</th><th style="width:70px">How often</th><th style="width:80px">Severity</th><th style="width:132px">Seen in</th></tr>
+          {% for t in voc.themes %}
+          <tr><td class="b">{{ t.theme }}</td>
+            <td class="tiny ink2">{{ t.channel }}{% if t.stage %}<br>Stage {{ t.stage }}{% if t.stage_name %} · {{ t.stage_name }}{% endif %}{% endif %}</td>
+            <td>{{ t.paraphrase }}</td>
+            <td>{{ (t.frequency or '') | capitalize }}</td>
+            <td>{% if t.severity in [1, 2, 3] %}{{ m.sev(t.severity) }}{% endif %}</td>
+            <td class="tiny ink2">{% if t.source_count is not none and t.source_count is defined %}{{ t.source_count }} sources{% endif %}{% if t.evidence %} <span class="refs">{{ t.evidence[:2] | join(', ') }}</span>{% endif %}{% if t.date_range %}<br><span style="white-space:nowrap">{{ t.date_range }}</span>{% endif %}</td></tr>
+          {% endfor %}
+        </table>
+        {% else %}<div class="card soft">No customer themes were found in this run. See what was not searched.</div>{% endif %}
+      </div>
+      <div style="width:336px;flex:none" class="col" >
+        {% if voc.signals %}
+        <div class="card" style="padding:9px 12px">
+          <div class="label">Regulator, ombudsman and news signals</div>
+          <table class="tightrows" style="font-size:10px;margin-top:3px">
+            {% for sg in voc.signals[:5] %}<tr><td style="width:70px;white-space:nowrap" class="b">{{ sg.date }}</td><td>{% if sg.kind %}<span class="basis">{{ sg.kind }}</span> {% endif %}{{ sg.what }}</td></tr>{% endfor %}
+          </table>
+          {% if voc.signals | length > 5 %}<div class="tiny muted">+{{ voc.signals | length - 5 }} more in the dossier.</div>{% endif %}
+        </div>
+        {% endif %}
+        {% if voc.strengths %}
+        <div class="card" style="padding:9px 12px;background:var(--good-bg);border-color:transparent">
+          <div class="label" style="color:var(--good-ink)">What customers praise</div>
+          <ul class="tight small" style="margin-top:3px">{% for x in voc.strengths[:4] %}<li>{{ x.text }}</li>{% endfor %}</ul>
+          {% if voc.strengths | length > 4 %}<div class="tiny muted">+{{ voc.strengths | length - 4 }} more in the dossier.</div>{% endif %}
+        </div>
+        {% endif %}
+        <div class="card soft" style="padding:9px 12px">
+          <div class="label">Not searched in this run</div>
+          <div class="small ink2" style="margin-top:3px">{% if voc.not_searched %}{{ voc.not_searched | join(' · ') }}{% else %}Nothing was listed as left out.{% endif %}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {{ m.foot(fl, fr) }}
+</section>
+{% endif %}
 
 {# ============ 9 GAP MAP ============ #}
 <section class="page" id="gaps" data-title="Entry points">
@@ -397,8 +696,8 @@
       <tr>
         <td><span class="avatar" style="width:20px;height:20px;font-size:10px;{{ 'background:var(--brand);color:#fff' if g.priority == 1 else '' }}">{{ g.priority }}</span></td>
         <td class="b">{{ g.gap }}</td>
-        <td class="tiny ink2">{{ g.channel }}<br>Stage {{ g.stage }} · {{ stages[g.stage - 1].name }}</td>
-        <td>{% for c in g.caps[:3] %}<span class="pill cap" style="margin:0 3px 3px 0">{{ c }}</span>{% endfor %}</td>
+        <td class="tiny ink2">{{ g.channel }}<br>Stage {{ g.stage }}{% if g.stage_name %} · {{ g.stage_name }}{% endif %}{% if board and board.by_n.get(g.board_row) %}<br><b>Board agenda {{ g.board_row }}</b>{% endif %}</td>
+        <td>{% for c in g.caps[:3] %}<span class="pill cap" style="margin:0 3px 3px 0">{{ c }}</span>{% endfor %}{% if g.caps | length > 3 %}<span class="tiny muted">+{{ g.caps | length - 3 }} more</span>{% endif %}</td>
         <td>{{ g.outcome }}</td>
         <td class="tiny ink2">{{ g.proof }}</td>
       </tr>
@@ -418,7 +717,7 @@
   <div class="body col" style="gap:12px">
     <div class="grid g4" style="gap:10px;flex:none">
       <div class="card soft"><div class="label">Cost to serve today · est.</div><div class="num" style="margin-top:4px">{{ value.base.cost }}</div><div class="tiny muted">{{ value.base.contacts }} assisted contacts · about {{ value.base.agents }} agents</div></div>
-      <div class="card tint" style="box-shadow:inset 0 0 0 2px var(--brand)"><div class="label">Low · quote this one first</div><div class="num" style="margin-top:4px">{{ value.low.total }}</div><div class="tiny ink2">{{ value.low.pct }} of a {{ value.low.cost }} cost base</div></div>
+      <div class="card tint" style="box-shadow:inset 0 0 0 2px var(--brand)"><div class="label">Low · for meetings, never in outreach</div><div class="num" style="margin-top:4px">{{ value.low.total }}</div><div class="tiny ink2">{{ value.low.pct }} of a {{ value.low.cost }} cost base</div></div>
       <div class="card"><div class="label">Base</div><div class="num" style="margin-top:4px">{{ value.base.total }}</div><div class="tiny muted">{{ value.base.pct }} of a {{ value.base.cost }} cost base</div></div>
       <div class="card"><div class="label">High · only with their data</div><div class="num" style="margin-top:4px">{{ value.high.total }}</div><div class="tiny muted">{{ value.high.pct }} of a {{ value.high.cost }} cost base</div></div>
     </div>
@@ -434,15 +733,15 @@
             <td class="tiny ink2" style="padding-left:16px"><b>{{ l.rates }}</b> · {{ l.applies }}. <span class="muted">{{ l.reference }}</span></td></tr>
           {% endfor %}
         </table>
-        <div class="tiny muted" style="margin-top:6px">Unit costs: {% for u in unit_rows %}{{ u.label }} {{ u.value }} ({{ u.basis }}){{ '; ' if not loop.last else '.' }}{% endfor %} Yearly cost of one agent, salary plus overheads: {{ loaded_cost }} (assumption).</div>
+        <div class="tiny muted" style="margin-top:6px">Unit costs{% if unit_scale %} ({{ unit_scale }}){% endif %}: {% for u in unit_rows %}{{ u.label }} {{ u.value }} ({{ u.basis }}){{ '; ' if not loop.last else '.' }}{% endfor %} Yearly cost of one agent, salary plus overheads: {{ loaded_cost }} (assumption).{% if currency_note %} All values: {{ currency_note }}.{% endif %}</div>
         <div class="tiny ink2" style="margin-top:5px"><b>Credibility:</b> {{ credibility_note }}</div>
       </div>
       <div style="width:400px;flex:none" class="col">
         <div>
           <h2>KPIs that move</h2>
-          <table>
+          <table class="tightrows">
             <tr><th>KPI</th><th>Today</th><th>Target</th></tr>
-            {% for k in d.business_case.kpis[:6] %}
+            {% for k in d.business_case.kpis %}
             <tr><td class="b">{{ k.kpi }}</td><td>{{ k.today }} {{ m.basis(k.today_basis) }}</td><td>{{ k.target }}</td></tr>
             {% endfor %}
           </table>
@@ -450,7 +749,8 @@
         <div class="card soft" style="padding:8px 11px">
           <span class="label">Say this about the numbers</span>
           <ul class="tight tiny ink2" style="margin-top:3px">{% for a in d.business_case.assumptions[:3] %}<li>{{ a }}</li>{% endfor %}</ul>
-          {% if d.business_case.upside_not_counted %}<div class="tiny" style="margin-top:3px"><b>Not counted:</b> {{ d.business_case.upside_not_counted[:3] | join('; ') | replace('.;', ';') | trim('.') }}.</div>{% endif %}
+          {% if d.business_case.assumptions | length > 3 %}<div class="tiny muted">+{{ d.business_case.assumptions | length - 3 }} more assumptions in the dossier.</div>{% endif %}
+          {% if d.business_case.upside_not_counted %}<div class="tiny" style="margin-top:3px"><b>Not counted:</b> {{ d.business_case.upside_not_counted[:3] | join('; ') | replace('.;', ';') | trim('.') }}{% if d.business_case.upside_not_counted | length > 3 %}; +{{ d.business_case.upside_not_counted | length - 3 }} more{% endif %}.</div>{% endif %}
         </div>
       </div>
     </div>
@@ -495,9 +795,9 @@
       <div class="card" style="padding:8px 12px;background:var(--crit-bg);border-color:transparent"><span class="label" style="color:var(--crit-ink)">Never</span><div class="small" style="margin-top:2px">Say Sprinklr. Claim an account, transaction or complaint you do not have. Pass an identity check. Fill in a form. Record a call.</div></div>
     </div>
     <table>
-      <tr><th style="width:20px">#</th><th style="width:15%">Channel</th><th style="width:25%">Ask this</th><th>Time and look for</th><th style="width:26%">A break point looks like</th></tr>
-      {% for t in d.mystery_shop %}
-      <tr><td class="b">{{ loop.index }}</td><td class="b">{{ t.channel }}</td><td>“{{ t.opening_question }}”</td><td class="ink2"><b>{{ t.time_this | trim('.') }}.</b> {{ t.look_for }}</td><td class="ink2">{{ t.break_point_looks_like }}</td></tr>
+      <tr><th style="width:36px">Test</th><th style="width:16%">Channel and who can run it</th><th style="width:25%">Ask this</th><th>Time and look for</th><th style="width:26%">A break point looks like</th></tr>
+      {% for t in tests %}
+      <tr><td class="b" style="white-space:nowrap">{{ t.ref }}</td><td><b>{{ t.channel }}</b>{% if t.who %}<div class="tiny muted">{{ t.who }}</div>{% endif %}</td><td>“{{ t.opening_question }}”</td><td class="ink2"><b>{{ t.time_this | trim('.') }}.</b> {{ t.look_for }}</td><td class="ink2">{{ t.break_point_looks_like }}</td></tr>
       {% endfor %}
     </table>
   </div>
@@ -557,56 +857,102 @@
 <section class="page" id="proof" data-title="Validation">
   <div class="head">
     <div><div class="kicker">Trust but verify</div><h1>How this brief was <em>checked</em></h1>
-    <div class="sub">Every fact has a source. Validators re-checked the ones this brief leans on. Code then tested the dossier and the page layout.</div></div>
-    <div class="tagright">{{ m.wordmark(theme, logo) }}</div>
+    <div class="sub">Every fact has a source, and a label that says how it was checked. Code then tested the dossier and the page layout.</div></div>
+    <div class="tagright">{{ m.wordmark(theme, logo) }}{% if reverify_by %}{{ m.stamp('Re-verify by ' ~ reverify_by) }}{% endif %}</div>
   </div>
   <div class="body row" style="gap:22px">
-    <div style="width:330px;flex:none" class="col">
-      <div class="grid g2" style="gap:8px">
-        <div class="card soft"><div class="label">Facts checked</div><div class="num" style="margin-top:3px">{{ v.facts_checked }}</div></div>
-        <div class="card soft"><div class="label">Confirmed</div><div class="num" style="margin-top:3px">{{ v.confirmed }}</div></div>
-        <div class="card soft"><div class="label">Corrected</div><div class="num" style="margin-top:3px">{{ v.corrected }}</div></div>
-        <div class="card soft"><div class="label">Dropped</div><div class="num" style="margin-top:3px">{{ v.dropped }}</div></div>
-        <div class="card soft"><div class="label">People checked</div><div class="num" style="margin-top:3px">{{ v.people_checked }}</div></div>
-        <div class="card soft"><div class="label">People removed</div><div class="num" style="margin-top:3px">{{ v.people_removed }}</div></div>
+    <div style="width:352px;flex:none" class="col">
+      <div class="card">
+        <div class="label">Evidence this brief uses · {{ how_total }} records</div>
+        <table class="tightrows" style="margin-top:4px;font-size:10.4px">
+          {% for h in how_rows %}
+          <tr><td style="width:92px" class="b">{{ h.label }}</td><td style="width:30px" class="n b">{{ h.n }}</td>
+            <td style="padding-left:10px"><div class="bar thin" style="margin-top:4px"><i style="width:{{ h.pct }}%"></i></div><div class="tiny muted" style="margin-top:2px">{{ h.gloss }}</div></td></tr>
+          {% endfor %}
+        </table>
+        <div class="tiny ink2" style="margin-top:5px">Only page read, two sources and live test may reach a prospect. <b>{{ report.stats.evidence_prospect_safe }}</b> of {{ report.stats.evidence_total }} records in the dossier are cleared for that.</div>
       </div>
-      <div class="card tint"><div class="label">In this dossier</div>
-        <div class="small" style="margin-top:3px"><b>{{ report.stats.evidence_total }}</b> evidence records. <b>{{ report.stats.evidence_prospect_safe }}</b> cleared for prospect content. <b>{{ report.warnings | length }}</b> open warnings.</div></div>
-      {% if v.limits %}<div class="card" style="background:var(--warn-bg);border-color:transparent"><div class="label" style="color:var(--warn-ink)">Know the limits of this run</div>
+      <div class="card soft" style="padding:8px 12px">
+        <div class="label">The research run behind it</div>
+        <div class="small" style="margin-top:3px"><b>{{ v.facts_checked }}</b> facts checked: {{ v.confirmed }} confirmed, {{ v.corrected }} corrected, {{ v.dropped }} dropped. <b>{{ v.people_checked }}</b> people checked, {{ v.people_removed }} removed. This counts all research, not only what this brief uses.</div>
+      </div>
+      {% if v.limits %}<div class="card" style="background:var(--warn-bg);border-color:transparent;padding:8px 12px"><div class="label" style="color:var(--warn-ink)">Know the limits of this run</div>
         <ul class="tight tiny" style="margin-top:3px">{% for l in v.limits %}<li>{{ l }}</li>{% endfor %}</ul></div>{% endif %}
+      {% if reverify_by %}<div class="card tint" style="padding:8px 12px"><div class="label">Re-verify by {{ reverify_by }}</div>
+        <div class="tiny ink2" style="margin-top:2px">After that date, run the pack again before you rely on people, triggers or tools.</div></div>{% endif %}
     </div>
-    <div class="grow">
-      <h2>Validation gates</h2>
-      <table>
-        <tr><th style="width:120px">Gate</th><th style="width:150px">Checked by</th><th style="width:120px">Result</th><th>Note</th></tr>
-        {% for g in v.gates %}<tr><td class="b">{{ g.gate }}</td><td>{{ g.by }}</td><td>{{ m.gate(g.status) }}</td><td class="ink2">{{ g.note }}</td></tr>{% endfor %}
-        <tr><td class="b">G5 Dossier</td><td>Code: validate.py</td><td>{{ m.gate('pass' if report.passed and not report.warnings else 'pass_with_notes' if report.passed else 'fail') }}</td><td class="ink2">Schema, sources, freshness, scores, maths. {{ report.errors | length }} errors, {{ report.warnings | length }} warnings.</td></tr>
-        <tr><td class="b">G6 Content rules</td><td>Code: validate.py</td><td>{{ m.gate('pass' if report.passed else 'fail') }}</td><td class="ink2">Prospect content uses only confirmed, dated, non-inferred facts. No people, no vendor names.</td></tr>
-        <tr><td class="b">G8 Human</td><td>You</td><td>{{ m.gate('pending') }}</td><td class="ink2">Five checks on page 2, before every send.</td></tr>
-      </table>
-      {% if report.warnings %}<div class="card soft" style="margin-top:10px;padding:8px 11px"><span class="label">Open warnings</span><ul class="tight tiny ink2" style="margin-top:3px">{% for w in report.warnings[:6] %}<li>{{ w }}</li>{% endfor %}</ul></div>{% endif %}
+    <div class="grow col" style="gap:9px">
+      <div>
+        <h2>Validation gates</h2>
+        <table class="tightrows">
+          <tr><th style="width:112px">Gate</th><th style="width:158px">Checked by</th><th style="width:116px">Result</th><th>Note</th></tr>
+          {% for g in v.gates %}<tr><td class="b">{{ g.gate }}</td><td>{{ g.by }}</td><td>{{ m.gate(g.status) }}</td><td class="ink2">{{ g.note }}</td></tr>{% endfor %}
+          <tr><td class="b">G5 Dossier</td><td>Code: validate.py</td><td>{{ m.gate('pass' if report.passed and not report.warnings else 'pass_with_notes' if report.passed else 'fail') }}</td><td class="ink2">Schema, sources, freshness, scores, maths. {{ report.errors | length }} error{{ '' if report.errors | length == 1 else 's' }}, {{ report.warnings | length }} warning{{ '' if report.warnings | length == 1 else 's' }}.</td></tr>
+          <tr><td class="b">G6 Content rules</td><td>Code: validate.py</td><td>{{ m.gate('pass' if report.passed else 'fail') }}</td><td class="ink2">Prospect content uses only facts checked on the page, by two sources or by live test. No people, no vendor names.</td></tr>
+          <tr><td class="b">G8 Human</td><td>You</td><td>{{ m.gate('pending') }}</td><td class="ink2">Five checks on page 2, before every send.</td></tr>
+        </table>
+      </div>
+      {% if report.warnings %}<div class="card soft" style="padding:7px 11px"><span class="label">Open warnings</span><ul class="tight tiny ink2" style="margin-top:3px">{% for w in warn_rows %}<li>{{ w }}</li>{% endfor %}</ul>{% if warn_more %}<div class="tiny muted">+{{ warn_more }} more in validation_report.json.</div>{% endif %}</div>{% endif %}
+      {% if model_rows or connectors %}
+      <div class="row" style="gap:12px;align-items:flex-start">
+        {% if model_rows %}
+        <div class="card grow" style="padding:8px 12px">
+          <div class="label">Model and effort, by agent</div>
+          <table class="tightrows" style="font-size:9.8px;margin-top:2px">
+            {% for setting, agents in model_rows %}<tr><td style="width:104px;padding:2.5px 8px 2.5px 0;white-space:nowrap" class="b">{{ setting }}</td><td style="padding:2.5px 0" class="ink2">{{ agents | join(' · ') }}</td></tr>{% endfor %}
+          </table>
+          <div class="tiny muted" style="margin-top:3px">Inherit = the model the run was started on.</div>
+        </div>
+        {% endif %}
+        {% if connectors %}
+        <div class="card" style="padding:8px 12px;width:236px;flex:none">
+          <div class="label">Connectors</div>
+          <div style="margin-top:4px;display:flex;flex-direction:column;gap:3px">
+            {% for c in connectors %}<div style="display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:10px"><span>{{ c.name }}</span><span class="st {{ 'works' if c.reachable else 'breaks' }}">{{ m.icon('works' if c.reachable else 'breaks') }}{{ 'Reached' if c.reachable else 'Not reached' }}</span></div>{% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
     </div>
   </div>
   {{ m.foot(fl, fr) }}
 </section>
 
 {# ============ 14b OPEN QUESTIONS ============ #}
-{% if d.open_questions %}
+{% if d.open_questions or unknown_rows %}
 <section class="page" data-title="Open questions">
   <div class="head">
     <div><div class="kicker">Only a person can close these</div><h1>Still to check <em>before you rely on it</em></h1>
     <div class="sub">The agents could not settle these points. Close the ones that touch your message before you send it.</div></div>
     <div class="tagright">{{ m.wordmark(theme, logo) }}</div>
   </div>
-  <div class="body">
-    <div class="grid g2" style="gap:10px 26px;align-content:start">
-      {% for q in d.open_questions[:12] %}
-      <div style="display:flex;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px">
+  <div class="body col" style="gap:14px">
+    {% if d.open_questions %}
+    <div class="grid g2" style="gap:8px 26px;align-content:start;flex:none">
+      {% for q in d.open_questions %}
+      <div style="display:flex;gap:10px;border-bottom:1px solid var(--line);padding-bottom:7px">
         <span style="width:16px;height:16px;border:1.5px solid var(--ink-2);border-radius:4px;flex:none;margin-top:2px"></span>
         <div style="font-size:11.5px;line-height:1.4">{{ q }}</div>
       </div>
       {% endfor %}
     </div>
+    {% endif %}
+    {% if unknown_rows %}
+    <div style="flex:none">
+      <h2>Not known yet, and how to find out</h2>
+      <div class="tiny ink2" style="margin:-2px 0 6px">From the channel cards. A live test or one discovery question closes each.</div>
+      <div class="grid g2" style="gap:0 26px;align-content:start">
+        {% for u in unknown_rows %}
+        <div style="display:flex;gap:10px;border-bottom:1px solid var(--line);padding:5px 0;font-size:10.4px;line-height:1.38">
+          <div style="width:150px;flex:none"><b>{{ u.channel }}</b></div>
+          <div><span class="ink2">{{ u.label }}</span> {{ m.how_to(u.how) }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% if unknown_more %}<div class="tiny muted" style="margin-top:5px">+{{ unknown_more }} more on the channel cards.</div>{% endif %}
+    </div>
+    {% endif %}
   </div>
   {{ m.foot(fl, fr) }}
 </section>
@@ -616,18 +962,19 @@
 {% for page in evidence_pages %}
 <section class="page" data-title="Evidence {{ loop.index }}">
   <div class="head">
-    <div><div class="kicker">Evidence log · {{ loop.index }} of {{ evidence_pages | length }}</div><h1>Sources behind <em>every claim</em></h1></div>
+    <div><div class="kicker">Evidence log · {{ loop.index }} of {{ evidence_pages | length }}</div><h1>Sources behind <em>every claim</em></h1>
+    <div class="sub">Long claims are cut to one line here. The full text is in the dossier. Each source is a link.</div></div>
     <div class="tagright">{{ m.wordmark(theme, logo) }}</div>
   </div>
   <div class="body">
     <table style="font-size:9.6px;table-layout:fixed">
-      <tr><th style="width:48px">ID</th><th>Claim</th><th style="width:30%">Source</th><th style="width:76px">Date</th><th style="width:72px">Type</th><th style="width:70px">Verdict</th><th style="width:58px">Prospect</th></tr>
+      <tr><th style="width:48px">ID</th><th>Claim</th><th style="width:25%">Source</th><th style="width:72px">Date</th><th style="width:68px">Type</th><th style="width:74px">Verdict</th><th style="width:96px">How checked</th><th style="width:66px;padding-right:0">Prospect</th></tr>
       {% for e in page %}
       <tr><td class="b" style="padding:3px 6px 3px 0">{{ e.id }}</td>
         <td style="padding:3px 6px 3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ e.claim }}</td>
         <td style="padding:3px 6px 3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" class="ink2">{% if e.source_url %}<a href="{{ e.source_url }}">{{ e.source_title or e.source_url }}</a>{% else %}{{ e.method or 'Estimate' }}{% endif %}</td>
         <td style="padding:3px 6px 3px 0;white-space:nowrap">{{ e.source_date }}</td><td style="padding:3px 6px 3px 0">{{ e.evidence_type | replace('_', ' ') }}</td>
-        <td style="padding:3px 6px 3px 0">{{ e.verdict }}</td><td style="padding:3px 0">{{ 'Safe' if e.prospect_safe else 'Internal' }}</td></tr>
+        <td style="padding:3px 6px 3px 0">{{ (e.verdict or '') | replace('_', ' ') }}</td><td style="padding:3px 6px 3px 0">{{ e.how_label }}</td><td style="padding:3px 0">{{ 'Safe' if e.prospect_safe else 'Internal' }}</td></tr>
       {% endfor %}
     </table>
   </div>

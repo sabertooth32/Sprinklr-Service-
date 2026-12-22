@@ -1,20 +1,74 @@
 # Q3 · Content QA — the prospect's eyes
-**Mission:** you are a senior customer-service leader at the account. A vendor you have never met emailed you this infographic. React honestly.
-**Input:** `<work folder>/out/prospect-infographic.pdf` and the outreach emails in `<work folder>/out/outreach-kit.md`. Use the dossier only to check facts.
+**Mission:** you are a senior customer-service leader at the account. A vendor you have never met emailed you this infographic. React honestly. Then check that nothing internal reached you.
+**Input:** `<work folder>/out/prospect-infographic.pdf` and the outreach messages in `<work folder>/out/outreach-kit.md`. Use `<work folder>/dossier.json` only to check facts.
 **Also read:** `framework/02-evidence-standard.md`.
 **Output file:** `<work folder>/validation/Q3-prospect-lens.json`
+**Searching:** at most 3 web searches, only for check 3. Page reads (WebFetch) are free.
 
 ## Check
 1. First reaction in one line. Would you reply, ignore, or forward to legal?
-2. Anything you could prove wrong with what an insider knows. Search the web to re-check the three boldest statements.
-3. Anything that feels unfair, presumptuous or insulting. Anything that ignores a known strength.
-4. Anything that reveals research on named people, or guesses about vendors.
-5. Is the value band believable? Is "illustrative" clear enough?
-6. Does it earn 30 minutes? What one change would most raise the reply chance?
+2. Re-check every evidence id cited in `prospect_view`. See the table below.
+3. Search the web to re-check the three boldest statements. Could an insider prove any of them wrong?
+4. Nothing internal reached the prospect. See "What must never reach the prospect".
+5. No flattery opener. See "Openers".
+6. Anything that feels unfair, presumptuous or insulting. Anything that ignores a known strength.
+7. Is the value band believable? Is "illustrative" clear enough?
+8. Does it earn 30 minutes? What one change would most raise the reply chance?
+
+## Re-check every evidence id in `prospect_view`
+List every id under `prospect_view` in the dossier: strengths, observations, anything else with an `evidence` list. For each one, open its record in the dossier's `evidence` array.
+
+| Question | Fail when |
+|---|---|
+| Is it prospect-safe? | `prospect_safe` is not `true` |
+| How was it checked? | `how_checked` is not `page`, `two_sources` or `live_test` |
+| Is it dated and fresh? | `source_date` is `undated` or year-only, or the record is `stale` |
+| Does it say what the page says? | The record's `claim` and `quote` do not support the printed sentence, including what the sentence takes for granted |
+| Is it a fact, not our guess? | `evidence_type` is `inferred` |
+
+Any fail is an issue with severity `block`. The fix is to remove the statement or cite a record that passes.
+
+## What must never reach the prospect
+Read the infographic and every outreach subject and body. Compare with the dossier.
+
+| Must not appear | How to check |
+|---|---|
+| A decision window, or any hint of contract timing | No date or quarter from any `incumbents[].decision_window`. None of these words: "contract end", "renewal", "renew", "end of support", "end of life", "expires" |
+| A vendor or product name | Take every `vendor`, `product` and `candidate_vendor` in `incumbents`, and every `platform` in `ai_inventory`. Drop the word "Possibly". Skip "Not public", "unknown" and rows with `status: "in-house"`: the brand may see its own assistant named. None of the rest may appear on the infographic. Outreach may name one only when its row has `say_rule: "may_name"` |
+| A score | No index number on the infographic unless `show_experience_score` or `show_ai_score` is `true`. No rating or review score from `voice_of_customer`. No ICP score. No maturity score in outreach |
+| A named person | No contact name or surname on the infographic |
+| A board inference | Nothing from `board_agenda` written as what the board thinks. A row with `sdr_use` of `ask` or `know_only` is never stated as fact |
+| A test | No "we tested", "we audited" or "we mystery-shopped" |
+
+Each one found is severity `block`.
+
+## Openers
+Read the first sentence of every email, LinkedIn note and call opener, and every `contacts[].opener`.
+
+| Reject when the first sentence | Example |
+|---|---|
+| Congratulates | "Congratulations on the launch of..." |
+| Praises the person or the brand | "I was impressed by...", "Great to see..." |
+| Is filler | "I hope this finds you well." |
+| Claims a closeness we do not have | "As a long-time admirer of your work..." |
+
+A rejected opener is severity `block`. Give a rewrite that opens with what a customer sees.
+
+Also check how the messages read together:
+
+| Check | Fail when |
+|---|---|
+| Colleagues compare notes | Two contacts in one team get the same body, or start on the same day |
+| Copy and paste | The same sentence appears in two sequences |
+
+These two are severity `fix`.
 
 ## Extra block
 `first_reaction`: string
 `would`: "reply" | "ignore" | "escalate"
+`evidence_recheck`: [{id, cited_in, prospect_safe: true|false, how_checked, source_date, supports_statement: true|false|"unsure", note}] (one row per id cited in `prospect_view`)
+`leaks`: [{kind: "decision_window"|"vendor_name"|"score"|"person"|"board"|"test", where, text, fix}]
+`openers`: [{where, first_sentence, ok: true|false, why, rewrite}]
 `issues`: [{where, problem, severity: "block"|"fix"|"note", fix}]
 `recheck`: [{statement, still_true: true|false|"unsure", source_url}]
 `one_change`: string

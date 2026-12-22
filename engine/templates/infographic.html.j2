@@ -66,22 +66,35 @@
       </div>
     </div>
 
+    {# A number is printed only when the dossier asks for it, 60% of the signals are visible, and every one rests on prospect-safe evidence. #}
     <div class="row" style="flex:none;align-items:stretch;gap:18px">
-      {% for key, title, idx, lvl, levels, on, seen_n, total_n, ok in [
-        ('exp', 'Experience maturity', exp_index, exp_level, EXP_LEVELS, exp_level[0] - 1, coverage.exp_seen, coverage.exp_total, coverage.exp_ok),
-        ('ai', 'AI in service maturity', ai_index, ai_level, AI_LEVELS, ai_level[0], coverage.ai_seen, coverage.ai_total, coverage.ai_ok)] %}
+      {% if not prospect.exp.show and not prospect.ai.show %}
       <div class="card" style="flex:1;padding:10px 14px">
-        {% if ok %}
+        <div class="row" style="gap:18px">
+          <div class="grow"><div class="label">Experience maturity · the scale we use</div>{{ m.ladder(EXP_LEVELS, -1) }}</div>
+          <div class="grow"><div class="label">AI in service maturity · the scale we use</div>{{ m.ladder(AI_LEVELS, -1) }}</div>
+        </div>
+        <div class="small ink2" style="margin-top:7px">We have not placed you on these scales. Most of what decides it is not public, and we would rather ask than guess.</div>
+      </div>
+      {% else %}
+      {% for key, title, idx, lvl, levels, on, pr in [
+        ('exp', 'Experience maturity', exp_index, exp_level, EXP_LEVELS, exp_level[0] - 1, prospect.exp),
+        ('ai', 'AI in service maturity', ai_index, ai_level, AI_LEVELS, ai_level[0], prospect.ai)] %}
+      {% if pr.show %}
+      <div class="card" style="flex:1;padding:10px 14px">
         {{ m.gauge(idx, title ~ ' · outside-in estimate', 'Level ' ~ lvl[0] ~ ' of 5 · ' ~ lvl[1], 96) }}
         {{ m.ladder(levels, on) }}
-        <div class="tiny muted" style="margin-top:5px">Based on {{ seen_n }} of {{ total_n }} signals visible from outside.</div>
-        {% else %}
+        <div class="tiny muted" style="margin-top:5px">Based on {{ pr.seen }} of {{ pr.total }} signals visible from outside.</div>
+      </div>
+      {% elif key == 'exp' %}
+      <div class="card" style="flex:1;padding:10px 14px">
         <div class="label">{{ title }} · the scale we use</div>
         {{ m.ladder(levels, -1) }}
         <div class="small ink2" style="margin-top:7px">We have not placed you on this scale. Most of what decides it is not public, and we would rather ask than guess.</div>
-        {% endif %}
       </div>
+      {% endif %}
       {% endfor %}
+      {% endif %}
       <div style="width:250px;flex:none;align-self:center" class="tiny muted">We look at each public support channel on five experience and five AI dimensions. Most of how service runs is not visible from outside. Your own data will sharpen this view.</div>
     </div>
   </div>
@@ -107,7 +120,7 @@
         <div class="label">What good looks like</div>
         <div style="font-size:11.5px;line-height:1.45">{{ o.what_good_looks_like }}</div>
         <div class="how"><span class="label" style="color:var(--brand-dark)">How {{ theme.product_name }} helps</span>
-          {% for c in o.caps[:1] %}<div style="margin-top:3px"><b>{{ c.name }}.</b> {{ c.what_it_does }}</div>{% endfor %}
+          {% for c in o.caps[:1] %}<div style="margin-top:3px"><b>{{ c.name }}.</b> {{ c.what_it_does | replace('interactions', 'conversations') | replace('Interactions', 'Conversations') | replace('interaction', 'conversation') }}</div>{% endfor %}
           {% if o.caps | length > 1 %}<div style="margin-top:3px" class="ink2">Also: {{ o.caps[1:3] | map(attribute='name') | join(', ') }}.</div>{% endif %}
         </div>
       </div>
@@ -137,7 +150,7 @@
 
     <div style="flex:none">
       <div class="label" style="margin-bottom:3px">Sources · public information only</div>
-      <div class="src">{% for s in pv_sources[:12] %}<span>{{ loop.index }}. <a href="{{ s.source_url }}">{{ s.source_title or s.claim }}</a> · {{ s.source_date }}</span>{% endfor %}</div>
+      <div class="src">{% for s in pv_sources[:12] %}<span>{{ loop.index }}. <a href="{{ s.source_url }}">{{ s.source_title or s.claim }}</a> · {{ s.source_date }}</span>{% endfor %}{% if pv_sources | length > 12 %}<span>+{{ pv_sources | length - 12 }} more, on request.</span>{% endif %}</div>
     </div>
   </div>
   {{ m.foot(fl, 'Page') }}

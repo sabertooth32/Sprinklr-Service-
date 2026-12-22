@@ -12,10 +12,10 @@
 5. State what would change your score.
 
 ## Extra block
-`scorecard`: [{line, max_points, points, reason, finding_refs[]}]
-`total`: number
-`tier`: "A"|"B"|"C"
-`hard_stops`: [{stop, triggered: true|false, evidence}]
+`scorecard`: [{line, max, points, reason, finding_refs[]}] (nine lines, framework order. The nine `max` values add up to 100. `max` is the dossier's field name)
+`total`: number, 0 to 100. The sum of `points`
+`tier`: "A"|"B"|"C". A is 75 to 100, B is 55 to 74, C is under 55. Code works the tier out from `total` again and uses the lower of the two
+`hard_stops`: [{stop, triggered: true|false, note}] (all five stops from the framework, one row each. `note` gives the evidence either way)
 `irrelevant_findings`: [finding refs]
 `entry_points`: [{rank, pain, buying_centre, why_now, finding_refs[]}]
 `score_would_change_if`: []

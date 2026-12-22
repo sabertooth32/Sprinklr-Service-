@@ -3,6 +3,21 @@
 **Purpose:** decide in one pass whether a logo deserves a full pack.
 **Rule:** score only from evidence. No evidence = 0 points for that line.
 
+## Fit, timing and difficulty are three different things
+
+The tier answers one question only: fit. Read the other two before you plan the account.
+
+| Question | What answers it | Where the brief shows it |
+|---|---|---|
+| **Fit.** Is this the kind of account Sprinklr Service serves well? | The scorecard below | The tier: A, B or C |
+| **Timing.** Is a decision likely soon? | Why-now triggers, dates ahead, and the estimated decision windows | "Why now" and the incumbent scorecard |
+| **Difficulty.** How hard is the current setup to move? | How strong, how recent and how in-house the current tools are | The "play" column of the incumbent scorecard |
+
+- **The tier is fit only.** A Tier A account can have poor timing and a hard displacement.
+- Line 7 gives a few points for a recent trigger. It does not measure the buying window.
+- A strong fit with a far-off window is a "nurture" account. A strong fit with an open window is a "go now" account. The tier is the same for both.
+- Never raise or lower a tier because of timing or difficulty. Say them beside it.
+
 ## Scorecard (100 points)
 
 | # | Signal | What "full marks" looks like | Points |
@@ -19,6 +34,12 @@
 
 Partial marks: give half points when the signal is present but below the bar. Give zero when unknown.
 
+| Scoring rule | Detail |
+|---|---|
+| The nine maximums add up to 100 | Code checks it. A scorecard that does not add up fails |
+| Line 6 needs a visible gap | A gap is a disclosed or observed fact, or a recurring customer report. An open question is not a gap: half marks at most |
+| Line 7 uses dated triggers only | Each trigger has a source and a date inside 12 months |
+
 ## Tiers
 
 | Tier | Score | Action |
@@ -28,6 +49,8 @@ Partial marks: give half points when the signal is present but below the bar. Gi
 | **C** | < 55 | Stop. Log reason. Do not send content. |
 
 ## Hard stops (any one = no outreach)
+
+Every pack lists all five, each marked triggered or not, with a note on the evidence. Code fails a pack that leaves one out.
 
 | Stop | Why |
 |---|---|
